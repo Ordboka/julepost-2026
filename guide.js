@@ -1,33 +1,33 @@
 ﻿window.guide = [
   {
-    title: "Hva er en språkmodell?",
-    body: "En stor språkmodell (LLM) er motoren i en KI-assistent. ChatGPT er for eksempel en app som bruker modeller fra GPT-familien. Den svarer på tekst du skriver, og kan skrive, forklare og lage kode. En app er verktøyet rundt motoren. Samme motor kan sitte i mange apper, men samtalene følger ikke automatisk med.",
-    example: "Skriv: «Forklar meg dette som om jeg aldri har programmert, og gi meg tre små steg.»"
+    title: "Motoren og appen",
+    body: "Språkmodellen (LLM) er motoren: den har lest enormt mye tekst og er god til å gjette hva som bør komme neste. Hva den vet om deg, avhenger blant annet av hva appen deler med den. Appen, altså chatvinduet eller et kodeverktøy, er bilen rundt. Det er appen som viser filene mine, sender dem til modellen og lagrer det som kommer tilbake.",
+    example: "Jeg kan be om: «Lag et lite jernbanelandskap med et tog som kjører rundt i en sløyfe.» Modellen svarer med kode, og appen legger den inn i riktig fil."
   },
   {
-    title: "Git: angre-knappen",
-    body: "Git husker versjonene du velger å lagre av prosjektet ditt, litt som «lagre som» med full historikk. Gjør du en feil, kan du gå tilbake. Hvert slikt øyeblikksbilde kalles en commit, og du gir den en kort beskrivelse. Det er trygt å prøve nye ting.",
-    example: "Be modellen: «Vis meg git-kommandoene for å lagre endringene mine med meldingen 'første versjon'.»"
+    title: "HTML, CSS og JavaScript",
+    body: "Nettsiden er bygget av tre slags tekst. HTML sier hva som finnes: et lerret, en tittel, en knapp. CSS sier hvordan det ser ut: nattblå himmel, farger, skrift. JavaScript sier hva som skjer: toget flytter seg litt for hvert bilde, røyken stiger, vinduene lyser. Det er bare tekstfiler, ingenting mer.",
+    example: "Hastigheten på toget er ett tall i JavaScript. Drar du spaken fra 20 til 50, kjører det mer enn dobbelt så fort. Prøv selv."
   },
   {
-    title: "GitHub og Pages",
-    body: "GitHub er en nettside der du lagrer Git-prosjektene dine, som en sky for kode. Med GitHub Pages kan du i tillegg gjøre en enkel nettside gratis tilgjengelig for hvem som helst. Perfekt for en familieside eller et lite hobbyprosjekt.",
-    example: "Spør: «Hjelp meg å publisere index.html på GitHub Pages, steg for steg, på norsk.»"
+    title: "Editoren",
+    body: "Editoren er programmet jeg skriver og ser over filene i, en slags Word for kode. Et eksempel er VS Code, som farger teksten slik at jeg ser hva som er hva. Åpner jeg siden i nettleseren ved siden av, ser jeg resultatet med en gang jeg lagrer.",
+    example: "Sier jeg «gjør grantrærne mørkere grønne», endrer modellen én fargekode i filen. Jeg laster siden på nytt, og trærne har skiftet farge."
   },
   {
-    title: "Velg en god editor",
-    body: "En editor er programmet der du skriver og ser filene dine. VS Code er gratis, vanlig og har god støtte for AI-hjelp. Åpne en mappe, ikke bare enkeltfiler, så ser du hele prosjektet. Start enkelt, og lær snarveiene etter hvert.",
-    example: "Prøv: «Hva betyr de ulike knappene i VS Code? Forklar de fem viktigste.»"
+    title: "Git og commit",
+    body: "Med Git tar jeg et øyeblikksbilde av hele prosjektet og gir det en kort beskrivelse. Det kalles en commit. Går neste forsøk dårlig, kan jeg hoppe tilbake til det siste som fungerte. Det gjør det trygt å prøve dristige ting.",
+    example: "Når toget holder seg på skinnene, lagrer jeg med beskjeden «Toget kjører gjennom dalen». Ødelegger jeg røyken senere, går jeg bare tilbake til den versjonen."
   },
   {
-    title: "Vær smart med personvern",
-    body: "Alt du skriver, sendes til en tjeneste på nett. Ikke lim inn passord, bankdetaljer, personnummer eller private dokumenter. Sjekk innstillingene for om samtalene dine brukes til trening. Fjern navn og sensitive detaljer før du spør.",
-    example: "Før du limer inn en tekst, bytt ut navn med «Person A» og fjern adresser og kontonumre."
+    title: "GitHub Pages: fra min maskin til din",
+    body: "Filene mine ligger bare på min PC til jeg legger dem et sted der andre kan nå dem. GitHub lagrer prosjektet på nett, og GitHub Pages viser det som en vanlig nettside med egen adresse. Derfor kan du åpne julekortet på telefonen uten å installere noe.",
+    example: "Endrer jeg stasjonsbygningen og sender endringen opp, ligger den nye versjonen på nett etter et minutt eller to."
   },
   {
-    title: "Sjekk svarene",
-    body: "Språkmodeller høres ofte trygge ut, selv når de tar feil. De kan finne på fakta, kilder og tall. Sjekk viktige svar hos en annen kilde, og test koden før du stoler på den. Be gjerne modellen om å si fra når den er usikker.",
-    example: "Spør: «Hvor sikker er du på dette, og hvor kan jeg sjekke det selv?»"
+    title: "Sjekk svarene, vokt privatlivet",
+    body: "Modellen høres like sikker ut når den tar feil. Et tog kan for eksempel kjøre rett gjennom tunnelen uten å forsvinne. Det ser jeg bare ved å åpne siden og se på den. Test alltid selv. Og alt du skriver sendes til en tjeneste på nett, så ingen passord, personnummer eller private dokumenter.",
+    example: "Spør gjerne: «Hva kan gå galt her, og hvordan kan jeg teste det?» Og bytt ut ekte navn med «Person A» før du limer inn noe."
   }
 ];
 
