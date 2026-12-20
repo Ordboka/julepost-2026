@@ -1,4 +1,4 @@
-const modal=$('dialog'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
+﻿const modal=$('dialog'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 let unlockedAt=-5000,seen=new Set(),choice='',sound=false,audio,route=[],target=-1,px=120,py=175,facing=3,moving=false,last=0,held=-1
 try{let data=JSON.parse(localStorage.juleby1);seen=new Set(data.seen);choice=data.choice||''}catch{}
 function save(){try{localStorage.juleby1=JSON.stringify({seen:[...seen],choice})}catch{}}
@@ -73,15 +73,34 @@ function panel(html,buttons){
 }
 function closeBox(){modal.close();info()}
 function talk(i,n=0){
- const v=villagers[i],p=providers[i]
+ const v=villagers[i],p=providers[i],total=v.lines.length
+ const [title,body,answers,correct,explanation]=v.lines[n]
+ const lastPage=n===total-1
  ding(480+i*65)
- panel(`<canvas id="portrait" width="31" height="36"></canvas><div class="person">${v.name} · ${v.job}<br><strong>${p[0]} / ${p[1]}</strong></div><p>${v.lines[n]}</p>`+(n===2?`<details><summary>Se abonnement og priser</summary>${plans(i)}</details>`:'')+`<small>${n+1} / 3</small>`,[[n?'← Forrige':'Lukk',()=>n?talk(i,n-1):closeBox()],[n===2?'Ferdig ✓':'Neste →',()=>{
- if(n<2)return talk(i,n+1)
+ panel(`<canvas id="portrait" width="31" height="36"></canvas><div class="person">${v.name} · ${v.job}<br><strong>${p[0]} / ${p[1]}</strong></div>
+ <small>${n+1} / ${total}</small><h2>${title}</h2><p>${body}</p>
+ ${answers?answers.map(text=>'<button class="wide answer">'+text+'</button>').join('')+'<div role="status" id="explain"></div>':''}
+ ${n>=total-2?`<details><summary>Se abonnement og priser</summary>${plans(i)}</details>`:''}
+ ${seen.has(i)&&!n?'<button class="wide recap">Gå til anbefalingen →</button>':''}`,[[n?'← Forrige':'Lukk',()=>n?talk(i,n-1):closeBox()],[lastPage?'Ferdig ✓':'Neste →',()=>{
+ if(!lastPage)return talk(i,n+1)
  let fresh=!seen.has(i);seen.add(i);save();closeBox()
  if(fresh){ding(523,659,784,...(seen.size===4?[1047,1319]:[]));if(seen.size===4){facing=3;unlockedAt=last}}
  }]])
+ if($('.recap'))$('.recap').onclick=()=>talk(i,total-1)
+ if(answers){
+ $('.go').textContent='Vis svar'
+ function reveal(j){
+ $('#explain').innerHTML='<p><b>'+(j===correct?'Riktig! ':j===-1?'Forklaring: ':'Ikke helt. ')+'</b>'+explanation+'</p>'
+ document.querySelectorAll('.answer').forEach((b,k)=>{b.disabled=true;if(k===correct)b.style.background='#126047'})
+ $('.go').textContent='Neste →';$('.go').onclick=()=>talk(i,n+1)
+ $('#explain').scrollIntoView({block:'nearest'})
+ }
+ $('.go').onclick=()=>reveal(-1)
+ document.querySelectorAll('.answer').forEach((b,j)=>b.onclick=()=>reveal(j))
+ }
  pen=$('#portrait').getContext('2d');person(15,34,i);pen=ctx
 }
+
 function plans(i){
  let p=providers[i]
  return '<p>'+p[4].map(([name,cost,details])=>'<b>'+name+' · '+cost+'</b><br>'+details).join('<br><br>')+'</p><small>Per måned · '+(i===3?'Norge':'USA, norsk pris kan avvike')+' · 20.12.2026</small><a href="'+p[7]+'" target="_blank" rel="noopener">Sjekk pris hos '+p[1]+' ↗</a>'
@@ -93,7 +112,7 @@ function gift(){
  panel('<h2>God jul, pappa!</h2><p>Du får et abonnement og en kveld der vi setter det opp sammen. Jeg spanderer!</p><label for="pick">Hva har du lyst på?</label><select id="pick">'+offers.flat().map(s=>'<option>'+s+'</option>').join('')+'</select><div id="summary"></div>',[['Til bygda',closeBox],['Velg gave →',()=>{choice=$('#pick').value;save();info();ending()}]])
  let pick=$('#pick');pick.value=choice||'ChatGPT Plus'
  pick.onchange=()=>{let i=offers.findIndex(a=>a.includes(pick.value)),j=offers[i].indexOf(pick.value)+1,p=providers[i][4][j]
- $('#summary').innerHTML='<p>'+p[2]+'</p><details><summary>Priser og alternativer</summary>'+plans(i)+'</details>'}
+ $('#summary').innerHTML='<p>'+p[2]+'</p><p><b>'+villagers[i].name+' sitt råd</b><br>'+villagers[i].lines.at(-1)[1]+'</p><details><summary>Priser og alternativer</summary>'+plans(i)+'</details>'}
  pick.onchange()
 }
 function ending(){
@@ -101,7 +120,7 @@ function ending(){
  panel('<h2>'+choice+'</h2><p>Sånn! Da gjenstår bare én liten ting.</p><p><b>Så mye magi er det dessverre ikke her. Du må fortsatt si fra til Benjamin om hva du har valgt!</b></p><p>Ingenting er bestilt eller sendt. Vi ordner abonnementet sammen.</p><p>God jul fra Benjamin ♥</p>',[['Velg på nytt',gift],['Til bygda',closeBox]])
 }
 function mapMenu(){
- panel('<h2>Hvor vil du gå?</h2>'+villagers.map((v,i)=>'<button class="wide">'+(seen.has(i)?'✓':'!')+' '+v.name+' · '+providers[i][0]+'</button>').join('')+(seen.size===4?'<button class="wide">★ Julegaven</button>':'')+'<details><summary>Hjelp og verktøy</summary><p>Trykk på en person for å gå bort. Du kan også gå med pilene og snakke med A. Les alle tre replikkene og trykk Ferdig.</p><p>En språkmodell (LLM) lager svar ut fra mønstre i tekst. Be om kilder og sjekk viktige svar. Hold passord og private dokumenter utenfor samtalen.</p><p>Dette spillet består av tekstfiler som kan åpnes i VS Code. Git lagrer versjoner vi kan gå tilbake til. GitHub lagrer prosjektet på nettet, og GitHub Pages gjør det spillbart på mobilen.</p><a href="https://github.com/Ordboka/julepost-2026" target="_blank">Se spillets kode ↗</a></details>',[['Lukk',closeBox]])
+ panel('<h2>Hvor vil du gå?</h2>'+villagers.map((v,i)=>'<button class="wide">'+(seen.has(i)?'✓':'!')+' '+v.name+' · '+providers[i][0]+'</button>').join('')+(seen.size===4?'<button class="wide">★ Julegaven</button>':'')+'<details><summary>Hjelp og verktøy</summary><p>Trykk på en person for å gå bort. Du kan også gå med pilene og snakke med A. Les hele samtalen og trykk Ferdig.</p><p>En språkmodell (LLM) lager svar ut fra mønstre i tekst. Be om kilder og sjekk viktige svar. Hold passord og private dokumenter utenfor samtalen.</p><p>Dette spillet består av tekstfiler som kan åpnes i VS Code. Git lagrer versjoner vi kan gå tilbake til. GitHub lagrer prosjektet på nettet, og GitHub Pages gjør det spillbart på mobilen.</p><a href="https://github.com/Ordboka/julepost-2026" target="_blank">Se spillets kode ↗</a></details>',[['Lukk',closeBox]])
  document.querySelectorAll('.wide').forEach((b,i)=>b.onclick=()=>{closeBox();visit(i)})
 }
 $('#map').onclick=mapMenu
@@ -129,3 +148,4 @@ onkeydown=e=>{if(modal.open)return
  if(e.key.toLowerCase()==='a'&&!e.repeat)$('#action').click()}
 onkeyup=onblur=()=>held=-1
 info();requestAnimationFrame(tick)
+
