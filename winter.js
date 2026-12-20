@@ -1,8 +1,8 @@
-﻿const screenArt=$('canvas'),ctx=screenArt.getContext('2d'),speed=$('input')
+const screenArt=$('canvas'),ctx=screenArt.getContext('2d'),speed={value:30}
 let w,h,track,clockTime=0,distance=0,last=0,steam=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches
 function size(){
- h=Math.round(Math.max(215,Math.min(330,innerHeight/innerWidth*400)))
- w=Math.round(innerWidth/innerHeight*h)
+ h=Math.round(Math.max(215,Math.min(330,screenArt.clientHeight/screenArt.clientWidth*400)))
+ w=Math.round(screenArt.clientWidth/screenArt.clientHeight*h)
  screenArt.width=w;screenArt.height=h;track=Math.floor(h*.79)
 }
 size();addEventListener('resize',size)
@@ -77,18 +77,6 @@ function draw(ms){
 }
 function sync(){ $('#pause').textContent=paused?'Kjør':'Stopp'}
 $('#pause').onclick=()=>{cancelAnimationFrame(frameId);paused=!paused;sync();if(!paused)frameId=requestAnimationFrame(draw)}
-speed.oninput=()=>{if(paused)$('#pause').click()}
+
 addEventListener('resize',()=>{if(paused)draw(last)})
-let audio
-$('#horn').onclick=()=>{
- steam=5;if(paused)draw(last)
- audio??=new AudioContext()
- for(let hz of [392,493,587]){
- let osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime
- osc.frequency.setValueAtTime(hz*.9,t);osc.frequency.linearRampToValueAtTime(hz,t+.12);osc.frequency.linearRampToValueAtTime(hz*.94,t+.85)
- gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.055,t+.1);gain.gain.linearRampToValueAtTime(0,t+.9)
- osc.connect(gain).connect(audio.destination);osc.start();osc.stop(t+1)}}
 sync();draw(0)
-
-
-
