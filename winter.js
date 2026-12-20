@@ -71,7 +71,7 @@ function draw(ms){
  for(let i=-1;i<w/118+2;i++){let x=i*118-distance*.55%118;village(x,track-10);pine(x+51,track-7,53,ink);pine(x+72,track-7,32,ink)}
  r(0,track,w,h,ink);r(0,track,w,2,snow)
  for(let x=-12-distance%12;x<w;x+=12)r(x,track+2,8,3,'#865963')
- train(Math.floor(w*.52))
+ train(Math.floor(Math.min(w*.52,w-91)))
  for(let i=0;i<150;i++)r((rand(i+72)*w+2*w-(distance*.6+clockTime*4)%w)%w,(rand(i+212)*h+clockTime*(5+i%10))%h,i%9?1:2,1,snow)
  if(!paused)frameId=requestAnimationFrame(draw)
 }
@@ -89,5 +89,6 @@ $('#horn').onclick=()=>{
  gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.055,t+.1);gain.gain.linearRampToValueAtTime(0,t+.9)
  osc.connect(gain).connect(audio.destination);osc.start();osc.stop(t+1)}}
 sync();draw(0)
+
 
 
