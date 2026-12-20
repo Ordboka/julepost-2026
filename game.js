@@ -72,6 +72,9 @@ function panel(html,buttons){
  modal.scrollTop=0;$('.go').focus({preventScroll:true})
 }
 function closeBox(){modal.close();info()}
+function evidence(i){
+ return '<details><summary>Kilder om bruksgrenser</summary><small>Sjekket 20.12.2026</small>'+villagers[i].sources.map(([label,url])=>`<p><a href="${url}" target="_blank" rel="noopener">${label} ↗</a></p>`).join('')+'</details>'
+}
 function talk(i,n=0){
  const v=villagers[i],p=providers[i],total=v.lines.length
  const [title,body,answers,correct,explanation]=v.lines[n]
@@ -80,6 +83,7 @@ function talk(i,n=0){
  panel(`<canvas id="portrait" width="31" height="36"></canvas><div class="person">${v.name} · ${v.job}<br><strong>${p[0]} / ${p[1]}</strong></div>
  <small>${n+1} / ${total}</small><h2>${title}</h2><p>${body}</p>
  ${answers?answers.map(text=>'<button class="wide answer">'+text+'</button>').join('')+'<div role="status" id="explain"></div>':''}
+ ${n>=5?evidence(i):''}
  ${n>=total-2?`<details><summary>Se abonnement og priser</summary>${plans(i)}</details>`:''}
  ${seen.has(i)&&!n?'<button class="wide recap">Gå til anbefalingen →</button>':''}`,[[n?'← Forrige':'Lukk',()=>n?talk(i,n-1):closeBox()],[lastPage?'Ferdig ✓':'Neste →',()=>{
  if(!lastPage)return talk(i,n+1)
@@ -87,6 +91,11 @@ function talk(i,n=0){
  if(fresh){ding(523,659,784,...(seen.size===4?[1047,1319]:[]));if(seen.size===4){facing=3;unlockedAt=last}}
  }]])
  if($('.recap'))$('.recap').onclick=()=>talk(i,total-1)
+ if(seen.has(i)&&n===0){
+ const limits=document.createElement('button')
+ limits.className='wide';limits.textContent='Bruksgrenser';limits.onclick=()=>talk(i,5)
+ $('.recap').before(limits)
+ }
  if(answers){
  $('.go').textContent='Vis svar'
  function reveal(j){
@@ -112,7 +121,7 @@ function gift(){
  panel('<h2>God jul, pappa!</h2><p>Du får et abonnement og en kveld der vi setter det opp sammen. Jeg spanderer!</p><label for="pick">Hva har du lyst på?</label><select id="pick">'+offers.flat().map(s=>'<option>'+s+'</option>').join('')+'</select><div id="summary"></div>',[['Til bygda',closeBox],['Velg gave →',()=>{choice=$('#pick').value;save();info();ending()}]])
  let pick=$('#pick');pick.value=choice||'ChatGPT Plus'
  pick.onchange=()=>{let i=offers.findIndex(a=>a.includes(pick.value)),j=offers[i].indexOf(pick.value)+1,p=providers[i][4][j]
- $('#summary').innerHTML='<p>'+p[2]+'</p><p><b>'+villagers[i].name+' sitt råd</b><br>'+villagers[i].lines.at(-1)[1]+'</p><details><summary>Priser og alternativer</summary>'+plans(i)+'</details>'}
+ $('#summary').innerHTML='<p>'+p[2]+'</p><p><b>'+villagers[i].name+' sitt råd</b><br>'+villagers[i].lines.at(-1)[1]+'</p><details><summary>Hvor fort bruker jeg opp kvoten?</summary><p>'+((i===0&&j===1)?'Go gir mer kapasitet til chat og filer enn gratisversjonen. Anslagene for Codex på Plus gjelder ikke Go.':villagers[i].lines.slice(5,7).map(line=>line[1]).join('</p><p>'))+'</p>'+evidence(i)+'</details><details><summary>Priser og alternativer</summary>'+plans(i)+'</details>'}
  pick.onchange()
 }
 function ending(){
@@ -148,4 +157,5 @@ onkeydown=e=>{if(modal.open)return
  if(e.key.toLowerCase()==='a'&&!e.repeat)$('#action').click()}
 onkeyup=onblur=()=>held=-1
 info();requestAnimationFrame(tick)
+
 
