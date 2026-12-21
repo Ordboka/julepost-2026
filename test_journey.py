@@ -25,7 +25,7 @@ with sync_playwright() as p:
    if i!=2:click('#shake')
    for k in range(6):
     click('#people button:nth-child('+str(k+1)+')')
-    if i==2:
+    if i>0:
      a.wait_for_selector('#arrival')
      assert not a.locator('dialog').is_visible()
      if k==0:
@@ -43,6 +43,7 @@ with sync_playwright() as p:
      click('dialog summary')
      assert not a.locator('dialog [data-topic],dialog .wide').count()
      click('.bar button')
+     a.wait_for_selector('#arrival')
      continue
     if k==0 and i==2:
      click('dialog .read')

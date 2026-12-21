@@ -5,9 +5,10 @@ import * as T from './vendor/three.module.min.js'
 export function destination(i,kit){
  const {group,box,ball,cone,disk,rod,thread,hot,vec,lit,light,ink,snow,gold,fir,red,present,palm,random,mesh}=kit
  const scene=new T.Scene(),world=group(scene),moving=[],tau=2*Math.PI
- const horizon=['#ed9658','#e99467','#d06876','#ed9b85','#ffaa82','#f69a59'][i]
- const zenith=['#101836','#2c1840','#130f3f','#142956','#4d2f61','#2e1544'][i]
- const floor=['#895e55','#ad6848','#48795a','#2a8299','#568359','#bc7b4f'][i]
+ const railway=!!kit.station
+ const horizon=railway?['#7999d3','#6dc4c0','#ee997a','#b882b1','#586ba3','#fa9873'][i]:['#ed9658','#e99467','#d06876','#ed9b85','#ffaa82','#f69a59'][i]
+ const zenith=railway?['#0a153b','#101937','#39204e','#231435','#060c2f','#22214a'][i]:['#101836','#2c1840','#130f3f','#142956','#4d2f61','#2e1544'][i]
+ const floor=railway?'#bcd4ec':['#895e55','#ad6848','#48795a','#2a8299','#568359','#bc7b4f'][i]
  scene.fog=new T.FogExp2(horizon,.012)
  scene.add(new T.HemisphereLight(0xffecdc,0xabadf0,1.52))
  const sun=new T.DirectionalLight(0xffd6a1,1.78);sun.position.set(-6,10,6);scene.add(sun)
@@ -18,8 +19,8 @@ export function destination(i,kit){
  #include <colorspace_fragment>
  }`})
  mesh(scene,new T.SphereGeometry(104,48,32),sky)
- const moon=ball(scene,lit('#fff7cb'),2.3,16,16,-48)
- hot(scene,moon.position.x,16,-47,16)
+ const moon=ball(scene,lit('#fff7cb'),2.3,railway&&i%2?-16:16,16,-48)
+ hot(scene,moon.position.x,16,-45,16)
  const stars=[]
  for(let j=0;j<1100;j++)stars.push((random()-.5)*130,random()*37,-45-random()*25)
  const starGeo=new T.BufferGeometry()
@@ -63,7 +64,7 @@ export function destination(i,kit){
    box(g,k%2?snow:c,.312,.11,1.86,u,2.42,0).rotation.x=.19
    ball(g,k%2?snow:c,.157,u,2.24,.9)
    ball(g,light,.05,u,2.07,.87)
-   if(i===5){
+   if(i===5&&!railway){
     ball(g,red,.135,u,1.19,.28)
     for(const d of [-1,1])box(g,fir,.07,.22,.07,u+.07*d,1.37,.28).rotation.z=-d*.55
    }else present(g,u,1.16,.15,[fir,red,'#9b4693'][k%3])
@@ -90,6 +91,9 @@ export function destination(i,kit){
   }
   star(x,h*1.04,z,h*.115)
  }
+ if(railway){
+  kit.station(i,kit,{world,moving,bulbs,windowPane,lamp,glow,star,stall,evergreen})
+ }else{
  const mountains=['#654567','#7d445d','#35485a','#404f73','#765479','#814660']
  for(let j=-9;j<=9;j++){
   const x=j*5,h=4+random()*6+(i===4?6:0)
@@ -249,8 +253,9 @@ export function destination(i,kit){
   }
  }
 
+ }
  // A guide waits beside the path. The raised arm waves on arrival.
- const g=group(world,1.06,i===3?.24:0,3.46)
+ const g=group(world,1.06,railway ? .042 : i===3 ? .24 : 0,3.46)
  const coat=[red,'#286c97','#bc2d75','#157b68','#cc4d24','#594190'][i]
  const face=['#edb47b','#905030','#c48049','#ffd5a5','#c58862','#b56d49'][i]
  const shadowPad=disk(g,'#543e45',.48,.023,0,.017,0);shadowPad.scale.z=.66
@@ -277,7 +282,7 @@ export function destination(i,kit){
  const wave=group(g,.32,.97,0)
  rod(wave,coat,vec(),vec(.38,.34,.08),.12);ball(wave,face,.136,.42,.4,.08)
  moving.push(t=>{wave.rotation.z=.38+.35*Math.sin(t*4);g.rotation.y=-.18+.08*Math.sin(t*1.4)})
- const gifts=group(world,-1.03,i===3?.26:0,3.37)
+ const gifts=group(world,-1.03,railway ? .042 : i===3 ? .26 : 0,3.37)
  gifts.scale.setScalar(2.55)
  present(gifts,0,.12,0,red);present(gifts,-.25,.12,-.12,fir);present(gifts,-.12,.36,-.04,'#7e4996')
  glow(-1,1.5,3.8,0xffaf59,5)

@@ -1,3 +1,5 @@
+import {destination as makeDestination} from './destinations.js'
+import {stationKit} from './stations.js'
 import {preparePostcards} from './postcards.js'
 import * as T from './vendor/three.module.min.js'
 const rail=level===2,canvas=$('#globe'),renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true})
@@ -277,9 +279,29 @@ for(let i=0;i<1900;i++)coords.push((Math.random()-.5)*55,(Math.random()-.5)*45,(
 points.setAttribute('position',new T.Float32BufferAttribute(coords,3))
 const dust=new T.Points(points,new T.PointsMaterial({size:rail?.064:.048,color:0xfff3cf,transparent:true,opacity:.8}));scene.add(dust)
 let angle=0,goal=0,pitch=rail?.52:.78,zoom=1,fit,drag=null,focus=null
+const kit=stationKit({group,lit,light,red,snow,gold,random:rand})
+const scenes=new Map()
+const arrival=document.createElement('button')
+arrival.id='arrival';arrival.hidden=true;document.body.append(arrival)
+arrival.onclick=()=>{if(local)visit(focus)}
+let local=null,platformTime=0
+function disembark(ms){
+ if(!scenes.has(focus))scenes.set(focus,makeDestination(focus,kit))
+ local=scenes.get(focus);local.reset();platformTime=ms
+ layout()
+ arrival.textContent='Meet '+workshop[focus].name+' · '+workshop[focus].product+' →'
+ arrival.hidden=false
+ canvas.setAttribute('aria-label','Look around the station. Tap the guide or gifts, or press Enter to talk.')
+ $('#shake').textContent='Map';$('#shake').title='Return to the railway'
+ $('#hint').textContent='Drag to look around · Tap the guide or gifts'
+ if(!reduce)canvas.animate([{opacity:.18},{opacity:1}],{duration:410,easing:'ease-out'})
+ ding(784,988,1175)
+}
 function layout(){
  const W=innerWidth,H=innerHeight,sec=$('section').getBoundingClientRect(),tray=$('.tray').getBoundingClientRect()
  const left=W>820?tray.right:0,top=W>820?0:sec.bottom,height=W>820?H:Math.max(H*.3,tray.top-top)
+ local?.layout(W,H,left,top,W-left,height)
+ arrival.style.left=(W+left)/2+'px';arrival.style.top=top+height-65+'px'
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(W,H,false)
  camera.aspect=W/H;camera.setViewOffset(W,H,-left/2,H/2-top-height/2,W,H)
  fit=Math.max(8.25*H/(W-left),7.15*H/height)/Math.tan(camera.fov*Math.PI/360)
@@ -292,12 +314,18 @@ function sync(){
 let riding=false,travel=null,train=.38,shipAngle=-.65,blend=0
 const mix=T.MathUtils.lerp,forward=new T.Vector3(),target=new T.Vector3(),flight=new T.Vector3(),destination=new T.Vector3()
 function reset(){
+ local=null;arrival.hidden=true
+ canvas.setAttribute('aria-label','Rotate the railway and tap a station to enter.')
+ $('#shake').title='Ride the train'
  zoom=1;pitch=rail?.5:.72;focus=null;riding=false;travel=null
  $('#shake').textContent=rail?'Ride':'Fly'
 }
 function aim(i,done){
  if(i===6)return done()
+ if(local&&focus===i){arrival.hidden=true;done();return}
  reset();focus=i
+ $('#hint').textContent='Next stop · '+workshop[i].product
+ $('#shake').textContent='Map'
  const a=Math.atan2(items[i].position.x,items[i].position.z)
  const from=rail?train:shipAngle
  const delta=((a-from)%tau+tau)%tau
@@ -305,19 +333,25 @@ function aim(i,done){
  if(!reduce)ding(...(rail?[440,554,659]:[392,587,784,1175]))
 }
 function spin(){
- if(travel)return
+ if(local||travel){reset();info();return}
  riding=!riding;zoom=1
  $('#shake').textContent=riding?'Map':rail?'Ride':'Fly'
  if(riding)$('#hint').textContent=rail?'Tap a passing station to stop there.':'Tap a planet to approach it.'
  else info()
  ding(523,784,1047)
 }
-$('#home').onclick=()=>{reset();goal=0;info()}
+$('#home').onclick=()=>{if(local)return local.reset();reset();goal=0;info()}
 $('#shake').onclick=spin
-window.snowGlobe={sync,focus:aim,released:()=>{if(!travel)reset()}}
+window.snowGlobe={sync,focus:aim,released:()=>{
+ if(local&&!modal.open){
+  arrival.hidden=false
+  $('#hint').textContent='Drag to look around · Map returns to the railway'
+ }else if(!travel&&!local)reset()
+}}
 
 const ray=new T.Raycaster()
 function hit(e){
+ if(local)return local.tap(ray,e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2)?focus:undefined
  ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),camera)
  let obj=ray.intersectObjects(pick,true)[0]?.object
  while(obj&&obj.userData.index===undefined)obj=obj.parent
@@ -326,13 +360,20 @@ function hit(e){
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,a:angle,p:pitch}}
 canvas.onpointermove=e=>{
  if(!drag){canvas.classList.toggle('pointing',hit(e)!==undefined);return}
+ if(local){
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y
+  if(Math.abs(dx)+Math.abs(dy)>6||drag.moved){
+   local.move(dx,dy);drag.x=e.clientX;drag.y=e.clientY;drag.moved=true
+  }
+  return
+ }
  if(riding&&Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>6){reset();info()}
  goal=angle=drag.a+(e.clientX-drag.x)*.009;pitch=T.MathUtils.clamp(drag.p+(e.clientY-drag.y)*.005,.23,1.35)
 }
 canvas.onpointercancel=()=>drag=null
 canvas.onpointerup=e=>{
  if(!drag)return
- const tap=Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8;drag=null
+ const tap=!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8;drag=null
  if(tap&&!travel){const i=hit(e);if(i===8)readNote(level-1);else if(i===7)spin();else if(i!=null)visit(i)}
 }
 canvas.addEventListener('pointerdown',e=>{
@@ -345,11 +386,22 @@ function distance(){const [a,b]=pointers.values();return Math.hypot(a[0]-b[0],a[
 canvas.addEventListener('pointermove',e=>{
  if(!pointers.has(e.pointerId))return
  pointers.set(e.pointerId,[e.clientX,e.clientY])
+ if(local&&pointers.size===2&&pinch){
+  const span=distance();local.scale(span/pinch);pinch=span;return
+ }
  if(pointers.size===2&&pinch)zoom=T.MathUtils.clamp(startZoom*distance()/pinch,.7,1.65)
 })
 for(const name of ['pointerup','pointercancel'])canvas.addEventListener(name,e=>pointers.delete(e.pointerId))
-canvas.onwheel=e=>{e.preventDefault();zoom=T.MathUtils.clamp(zoom-e.deltaY*.001,.7,1.65)}
-canvas.onkeydown=e=>{if(e.key==='Enter')nextStop();if(e.key==='ArrowRight')spin();if(e.key==='ArrowLeft')goal-=tau/(rail?7:6)}
+canvas.onwheel=e=>{e.preventDefault();if(local)return local.scale(Math.exp(-e.deltaY*.001));zoom=T.MathUtils.clamp(zoom-e.deltaY*.001,.7,1.65)}
+canvas.onkeydown=e=>{
+ if(e.key==='Enter')return local?visit(focus):nextStop()
+ if(e.key==='Escape'){reset();info();return}
+ if(local&&e.key.startsWith('Arrow')){
+  e.preventDefault();local.move(({ArrowLeft:-36,ArrowRight:36})[e.key]||0,({ArrowUp:-30,ArrowDown:30})[e.key]||0);return
+ }
+ if(e.key==='ArrowRight')goal+=tau/6
+ if(e.key==='ArrowLeft')goal-=tau/6
+}
 let lastFrame=0,followAngle=0
 function draw(ms){
  requestAnimationFrame(draw)
@@ -365,7 +417,11 @@ function draw(ms){
   const k=travel.duration?Math.min(travel.elapsed/travel.duration,1):1
   const a=mix(travel.from,travel.to,k*k*(3-2*k))
   if(rail)train=a;else shipAngle=a
-  if(k===1){const done=travel.done;travel=null;done()}
+  if(k===1){travel=null;disembark(ms)}
+ }
+ if(local){
+  local.draw(renderer,t,reduce?0:1-T.MathUtils.smoothstep(ms-platformTime,0,990))
+  return
  }
  angle+=(goal-angle)*(reduce?1:1-Math.exp(-dt*7))
  const active=riding||focus!==null
@@ -433,6 +489,11 @@ function draw(ms){
  camera.position.set(radius*Math.sin(az),mix(camera.position.y,flight.y,blend),radius*Math.cos(az))
  target.lerp(destination,blend);camera.lookAt(target)
 
+ // Keep the station facades upright, facing the current viewing position.
+ items.forEach(stop=>{
+  const dx=camera.position.x-stop.position.x,dz=camera.position.z-stop.position.z
+  stop.rotation.y=Math.atan2(dx,dz)
+ })
  renderer.render(scene,camera)
 }
 addEventListener('resize',layout);new ResizeObserver(layout).observe($('.tray'))
