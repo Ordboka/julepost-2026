@@ -1,6 +1,6 @@
-const $=s=>document.querySelector(s),world=$('#world'),ctx=world.getContext('2d')
+﻿const $=s=>document.querySelector(s),world=$('#world'),ctx=world.getContext('2d')
 let pen=ctx
-const ink='#20213e',white='#fff8df',ice='#aac6ed',yellow='#ffce52',pine='#154550',coats=['#eb614e','#7657c4','#168374','#3670be','#b72844']
+const ink='#20213e',white='#fff8df',ice='#aac6ed',yellow='#ffce52',pine='#154550',coats=['#eb614e','#7657c4','#168374','#3670be','#bf407d','#19708e','#b72844']
 function r(x,y,w,h,c){pen.fillStyle=c;pen.fillRect(Math.round(x),Math.round(y),w,h)}
 function box(x,y,w,h,c){r(x,y,w,h,ink);r(x+1,y+1,w-2,h-2,c)}
 function shadow(x,y,w){r(x-w,y,w*2,3,'#839fce');r(x-w+3,y-1,w*2-6,5,'#839fce')}
@@ -31,57 +31,91 @@ function house(x,y,i){
  box(x-7,y-19,14,20,'#523146');r(x-4,y-16,8,6,yellow);r(x+2,y-7,2,2,yellow);box(x-9,y-1,18,4,'#c38569')
 }
 function person(x,y,i,leg=0,face=3){
- let c=coats[i],skin=['#ffbf89','#dc8e5d','#aa6046','#ffc59c','#ffbb82'][i],hair=['#9c4026','#542e29','#332238','#ebe4d2','#643a2b'][i]
+ let c=coats[i],skin=['#ffbf89','#dc8e5d','#aa6046','#ffc59c','#cf855c','#fac295','#ffbb82'][i],hair=['#9c4026','#542e29','#332238','#ebe4d2','#382445','#964328','#643a2b'][i]
  shadow(x,y-1,8)
  for(let d of [-1,1]){let a=x+d*4-2;box(a,y-5-(leg===d?2:0),5,6,ink);r(a+1,y-4,3,2,'#48517a')}
  box(x-7,y-12,15,10,c);box(x-9,y-10,4,6,skin);box(x+6,y-10,4,6,skin)
- r(x-1,y-9,2,6,ink);r(x-6,y-12,13,3,i===4?yellow:white)
+ r(x-1,y-9,2,6,ink);r(x-6,y-12,13,3,i===6?yellow:white)
  box(x-8,y-23,17,13,hair)
  if(face!==0){r(x-6,y-20,13,8,skin);r(x-5,y-12,11,1,skin)
  for(let a of [-3,3]){r(x+a+(face===1?-1:face===2?1:0),y-18,2,3,ink);r(x+a-1,y-14,2,1,'#d47259')}
  if(i===3)r(x-4,y-13,9,2,hair)
  r(x-7,y-20,3,4,hair);r(x+6,y-20,2,4,hair)}
- box(x-7,y-26,15,6,c);r(x-5,y-27,10,2,ink);r(x-4,y-26,8,2,c);box(x-9,y-22,19,4,i===4?white:c)
- if(i!==1)box(x-2,y-31,6,6,i===4?white:yellow)
+ box(x-7,y-26,15,6,c);r(x-5,y-27,10,2,ink);r(x-4,y-26,8,2,c);box(x-9,y-22,19,4,i===6?white:c)
+ if(i!==1)box(x-2,y-31,6,6,i===6?white:yellow)
 }
-const spots=[[3,5],[11,5],[3,14],[11,14],[7,11]]
-const ground=document.createElement('canvas');ground.width=240;ground.height=304;pen=ground.getContext('2d')
-r(0,0,240,304,'#d6eafa')
-let seed=482
-function rnd(){return (seed=seed*16807%2147483647)/2147483647}
-for(let i=0;i<900;i++)r(rnd()*240,rnd()*304,1+i%3,1,i%2?white:'#bad7f4')
-for(let x of [56,184])r(x-13,87,27,170,'#efd5ad')
-r(96,166,48,84,'#efd5ad');for(let y of [104,168,248])r(43,y-11,155,23,'#efd5ad')
-for(let i=0;i<1400;i++){let x=rnd()*240|0,y=rnd()*304|0
- if(pen.getImageData(x,y,1,1).data[0]===239)r(x,y,3,2,i%2?'#e2bc98':'#f8e1bf')}
-for(let x=0;x<260;x+=21){tree(x,25);tree(x+7,290);tree(x,309)}
-for(let y=41;y<285;y+=23){tree(7,y);tree(233,y)}
-for(let [x,y] of [[120,53],[99,68],[141,68],[26,149],[214,149],[28,171],[212,171]])tree(x,y)
-spots.slice(0,4).forEach(([x,y],i)=>house(x*16+8,y*16-4,i))
-tree(120,152,true)
-for(let x of [38,202])for(let y of [124,260]){
+const spots=[[7,15],[19,15],[7,6],[19,6],[7,24],[19,24],[13,16]]
+let cameraX=0,cameraY=0
+const ground=document.createElement('canvas')
+ground.width=432;ground.height=496
+function landscape(){
+ pen=ground.getContext('2d')
+ let seed=482+level
+ function rnd(){return (seed=seed*16807%2147483647)/2147483647}
+ r(0,0,432,496,['#d6eafa','#f9e1d5','#c3d0ef'][level-1])
+ for(let i=0;i<2600;i++)r(rnd()*432,rnd()*496,1+i%3,1,i%2?white:'#bad7f4')
+ const road=level===1?'#efd5ad':'#c7abb0'
+ for(let x of [168,264])r(x-9,120,19,288,road)
+ for(let y of [120,264,408])r(107,y-12,218,25,road)
+ for(let i=0;i<3200;i++){
+ let x=rnd()*432|0,y=rnd()*496|0
+ if(pen.getImageData(x,y,1,1).data[0]===parseInt(road.slice(1,3),16))r(x,y,3,2,i%2?'#bd967c55':'#fffceb60')
+ }
+ for(let x=0;x<450;x+=20)for(let y of [20,40,466,490,504])tree(x+rnd()*7,y+rnd()*6)
+ for(let y=55;y<465;y+=22)for(let x of [8,31,55,378,401,424])tree(x+rnd()*6,y+rnd()*8)
+ for(let y of [66,177,335,442])for(let x of [183,206,228,250])tree(x,y+rnd()*14)
+ spots.slice(0,6).forEach(([x,y],i)=>house(x*16+8,y*16-4,(i+level-1)%6))
+ tree(216,233,true)
+ for(let x of [148,284])for(let y of [103,247,391]){
  box(x-2,y-19,5,20,'#445475');box(x-5,y-28,11,12,yellow);r(x-3,y-26,6,6,white);box(x-7,y-31,15,5,white)}
-pen=ctx
+ pen=ctx
+}
 function render(t){
+ cameraX=Math.round(Math.max(0,Math.min(192,px-120)))
+ cameraY=Math.round(Math.max(0,Math.min(192,py-152)))
+ ctx.save()
+ ctx.translate(-cameraX,-cameraY)
  ctx.drawImage(ground,0,0)
+ if(level===3){
+ r(0,0,432,496,"#17296355")
+ for(let x of [148,284])for(let y of [103,247,391]){
+ const glow=ctx.createRadialGradient(x,y-22,1,x,y-22,31)
+ glow.addColorStop(0,"#ffed99ee");glow.addColorStop(1,"#ffbd4200")
+ r(x-31,y-53,62,62,glow)
+ }
+ }
  let pulse=reduce?0:Math.round(Math.sin(t/260)*2)
- spots.slice(0,4).forEach(([a,b],i)=>{
+ spots.slice(0,6).forEach(([a,b],i)=>{
  let x=a*16+8,y=b*16+15
+ // Light each roof as its conversation is discovered.
+ if(seen.has(i)){
+ for(let k=-6;k<=6;k++){
+ let u=x+k*5,v=y-53+Math.round(3*Math.cos(k*.54))
+ r(u-2,v,5,1,ink)
+ r(u-1,v+1,3,3,[yellow,'#ff7365','#6ae2ab'][(k+6)%3])
+ if(!reduce&&Math.sin(t/340+k+i)>.8)star(u,v+2,white)
+ }
+ }
+ if(!reduce)for(let k=0;k<4;k++){
+ let phase=(t/1200+k+i*.7)%4
+ r(x+17+Math.sin(phase*2)*2+phase,y-76-phase*4,3+Math.floor(phase),3,'#ffffff88')
+ }
  person(x,y,i)
  box(x-8,y-48+pulse,17,16,seen.has(i)?'#6ae2ab':yellow)
  pen.fillStyle=ink;pen.font='bold 13px monospace';pen.textAlign='center';pen.fillText(seen.has(i)?'✓':'!',x,y-36+pulse)
  })
- if(seen.size===4){
+ if(seen.size===6){ctx.save();ctx.translate(96,89)
  let dt=(t-unlockedAt)/1000
  if(!reduce&&dt<2)for(let i=0;i<55;i++){
  let dx=Math.sin(i*43)*(25+i%90),dy=-60-i%10*14
  r(120+dx*dt,180+dy*dt+95*dt*dt,3,3,[yellow,white,'#ee3050','#38c69b'][i%4])
  }
- let y=179+pulse
+ if(level<3){box(104,166,33,21,yellow);pen.fillStyle=ink;pen.font="bold 13px monospace";pen.textAlign="center";pen.fillText("L"+(level+1),120,181)}else{let y=179+pulse
  shadow(120,190,12);box(109,y-7,23,18,'#cd2748');box(107,y-10,27,7,'#f44049')
  r(118,y-9,5,19,yellow);box(112,y-16,8,7,yellow);box(120,y-16,8,7,yellow)
  for(let i=0;i<6;i++){let a=i*1.047+(reduce?0:t/750);star(120+20*Math.cos(a),y+17*Math.sin(a),i%2?white:yellow)}
  }
- person(px,py,4,moving?Math.sign(Math.sin(t/65)):0,facing)
- if(!reduce)for(let i=0;i<74;i++)r((i*137+t*.009)%240,(i*43+t*(.012+i%4*.006))%304,2,2,'#ffffffcc')
+ ctx.restore()}
+ person(px,py,6,moving?Math.sign(Math.sin(t/65)):0,facing)
+ ctx.restore(); if(!reduce)for(let i=0;i<74;i++)r((i*137+t*.009)%240,(i*43+t*(.012+i%4*.006))%304,2,2,'#ffffffcc')
 }
