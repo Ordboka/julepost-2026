@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#071226">
+<title>Christmas Village · For Dad</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%E2%9D%84%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="globe.css?v=1">
+</head>
+<body>
+<canvas id="globe" tabindex="0" role="img" aria-label="A snow globe holding the Christmas village. Drag to turn it, pinch or scroll to zoom, and tap a cabin to meet a guide. Every guide is also listed in the panel."></canvas>
+<svg id="land" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1000 600" aria-hidden="true"></svg>
+<div class="vignette" aria-hidden="true"></div>
+<div id="veil" aria-hidden="true"></div>
+<main>
+ <section>
+  <small>✦  CHRISTMAS VILLAGE  /  2026</small>
+  <h1>Merry Christmas, <i>Dad!</i></h1>
+  <p id="story">Explore three levels of AI, from the basics to choosing a model.</p>
+  <header><strong>Guides</strong><span id="score">0 / 6</span><button id="sound" aria-pressed="false">♫ Off</button></header>
+ </section>
+ <div class="tray">
+  <div id="people"></div>
+  <p id="hint" aria-live="polite"></p>
+  <nav class="dock" aria-label="Village controls">
+   <button id="map">Book</button>
+   <button id="home" title="Show the whole snow globe"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="3.6" ry="8.5"/><path d="M3.5 12h17"/></svg><span class="lbl">Globe</span></button>
+   <button id="shake" title="Shake the snow globe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6M9.5 4l2.5 2.5L14.5 4M9.5 20l2.5-2.5 2.5 2.5M4 10.5l3.4.9-.9 3.4M20 10.5l-3.4.9.9 3.4"/></svg><span class="lbl">Shake</span></button>
+   <button id="next"></button>
+  </nav>
+  <p class="foot">Drag to turn · pinch or scroll to zoom · <a id="classic" href="index.html?page=2">contents</a></p>
+ </div>
+</main>
+<p id="nogl" hidden>The 3D snow globe needs WebGL, which this browser has switched off. Every guide is still in the list, or try the <a href="classic.html">pixel village</a>.</p>
+<dialog aria-label="Conversation"></dialog>
+<script src="academy.js?v=2"></script>
+<script src="globe-core.js?v=1"></script>
+<script src="case.js?v=6"></script>
+<script src="activities.js"></script><script type="module" src="journey.js"></script>
+</body>
+</html>

@@ -139,7 +139,7 @@ const S=1024,toC=(x,z)=>[(x/20+.5)*S,(.5-z/20)*S],wpx=v=>v/20*S
 const guideAngle=i=>deg(30+i*60),CABIN_R=6.1,GUIDE_R=4.45
 const lampSpots=[60,120,180,240,300].map(d=>at(5.25,deg(d))).concat([[-1.05,7.6],[1.05,7.6]])
 const pond={a:deg(120),r:7.05,size:1.15},snowmanSpot=at(7,deg(180)),sledSpot=at(7.1,deg(242))
-const noteSpots=[at(6.9,deg(62)),at(5.9,deg(196)),at(6.15,deg(258))]
+const noteSpots=[at(8.15,deg(190)),at(6.9,deg(62)),at(6.15,deg(258))]
 const groundTex=paint(S,S,(g)=>{
  g.fillStyle='#eef3fa';g.fillRect(0,0,S,S)
  for(let i=0;i<5000;i++){const[x,y]=[rand()*S,rand()*S];g.fillStyle=rand()<.5?'rgba(190,210,235,.35)':'rgba(255,255,255,.8)';g.fillRect(x,y,1+rand()*2,1+rand()*2)}
@@ -386,7 +386,7 @@ const envelopes=noteSpots.map(([x,z],n)=>{
  const seal=mesh(new THREE.CylinderGeometry(.075,.075,.03,14),std('#cd2748',{roughness:.4}),body,0,.02,.035);seal.rotation.x=Math.PI/2
  const sparkle=new THREE.Sprite(new THREE.SpriteMaterial({map:sparkTex,color:'#ffe9a8',transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}))
  sparkle.scale.setScalar(.9);e.add(sparkle)
- pickable(e,{type:'note',n})
+ e.scale.setScalar(1.65);if(n===0)pickable(e,{type:'note',n});else e.visible=false
  return {e,body,seal,sparkle,phase:n*2.1}
 })
 
@@ -551,6 +551,7 @@ function pickAt(x,y){
  const b=canvas.getBoundingClientRect()
  ndc.set((x-b.left)/b.width*2-1,-(y-b.top)/b.height*2+1)
  raycaster.setFromCamera(ndc,camera)
+ if(raycaster.intersectObject(envelopes[0].e,true).length)return {type:"note",n:0}
  for(const hit of raycaster.intersectObjects(pickables,true)){
   if(!hit.object.visible)continue
   let o=hit.object;while(o&&!o.userData.pick)o=o.parent

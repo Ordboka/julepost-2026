@@ -1,43 +1,44 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#071226">
-<title>Christmas Village · For Dad</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%E2%9D%84%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="globe.css?v=1">
+<meta name="theme-color" content="#1c110c">
+<title>Christmas Storybook · For Dad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..800&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%23a8262d%27/%3E%3Cpath d=%27M16 5l-8 13h5l-6 9h18l-6-9h5z%27 fill=%27%23f1cd7c%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="book.css?v=1">
 </head>
 <body>
-<canvas id="globe" tabindex="0" role="img" aria-label="A snow globe holding the Christmas village. Drag to turn it, pinch or scroll to zoom, and tap a cabin to meet a guide. Every guide is also listed in the panel."></canvas>
-<svg id="land" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1000 600" aria-hidden="true"></svg>
-<div class="vignette" aria-hidden="true"></div>
-<div id="veil" aria-hidden="true"></div>
-<main>
- <section>
-  <small>✦  CHRISTMAS VILLAGE  /  2026</small>
-  <h1>Merry Christmas, <i>Dad!</i></h1>
-  <p id="story">Explore three levels of AI, from the basics to choosing a model.</p>
-  <header><strong>Guides</strong><span id="score">0 / 6</span><button id="sound" aria-pressed="false">♫ Off</button></header>
- </section>
- <div class="tray">
-  <div id="people"></div>
-  <p id="hint" aria-live="polite"></p>
-  <nav class="dock" aria-label="Village controls">
-   <button id="map">Map</button>
-   <button id="home" title="Show the whole snow globe"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="3.6" ry="8.5"/><path d="M3.5 12h17"/></svg><span class="lbl">Globe</span></button>
-   <button id="shake" title="Shake the snow globe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6M9.5 4l2.5 2.5L14.5 4M9.5 20l2.5-2.5 2.5 2.5M4 10.5l3.4.9-.9 3.4M20 10.5l-3.4.9.9 3.4"/></svg><span class="lbl">Shake</span></button>
-   <button id="next"></button>
-  </nav>
-  <p class="foot">Drag to turn · pinch or scroll to zoom · <a id="classic" href="classic.html">pixel version</a></p>
+<div class="desk" aria-hidden="true"><div class="glow"></div><svg class="sprig s1" viewBox="0 0 300 300"><g fill="none" stroke-linecap="round"><path d="M20 280Q120 200 260 60" stroke="#4a2f22" stroke-width="5"/><path d="M20 280l-3 -40" stroke="#2c5a3b" stroke-width="4.5"/><path d="M20 280l40 6" stroke="#2c5a3b" stroke-width="4.5"/><path d="M29 267l-3 -42" stroke="#244a31" stroke-width="4.5"/><path d="M29 267l42 7" stroke="#244a31" stroke-width="4.5"/><path d="M38 254l-3 -44" stroke="#356b46" stroke-width="4.5"/><path d="M38 254l44 7" stroke="#356b46" stroke-width="4.5"/><path d="M48 240l-3 -46" stroke="#2c5a3b" stroke-width="4.5"/><path d="M48 240l46 7" stroke="#2c5a3b" stroke-width="4.5"/><path d="M57 228l-3 -48" stroke="#244a31" stroke-width="4.5"/><path d="M57 228l48 8" stroke="#244a31" stroke-width="4.5"/><path d="M66 215l-4 -50" stroke="#356b46" stroke-width="4.5"/><path d="M66 215l50 8" stroke="#356b46" stroke-width="4.5"/><path d="M75 203l-4 -52" stroke="#2c5a3b" stroke-width="4.5"/><path d="M75 203l51 8" stroke="#2c5a3b" stroke-width="4.5"/><path d="M85 191l-4 -53" stroke="#244a31" stroke-width="4.5"/><path d="M85 191l53 8" stroke="#244a31" stroke-width="4.5"/><path d="M94 179l-4 -55" stroke="#356b46" stroke-width="4.5"/><path d="M94 179l54 9" stroke="#356b46" stroke-width="4.5"/><path d="M103 168l-4 -56" stroke="#2c5a3b" stroke-width="4.5"/><path d="M103 168l55 9" stroke="#2c5a3b" stroke-width="4.5"/><path d="M112 158l-4 -57" stroke="#244a31" stroke-width="4.5"/><path d="M112 158l56 9" stroke="#244a31" stroke-width="4.5"/><path d="M122 148l-4 -57" stroke="#356b46" stroke-width="4.5"/><path d="M122 148l57 9" stroke="#356b46" stroke-width="4.5"/><path d="M131 139l-4 -58" stroke="#2c5a3b" stroke-width="4.5"/><path d="M131 139l57 9" stroke="#2c5a3b" stroke-width="4.5"/><path d="M140 130l-4 -58" stroke="#244a31" stroke-width="4.5"/><path d="M140 130l57 9" stroke="#244a31" stroke-width="4.5"/><path d="M149 122l-4 -58" stroke="#356b46" stroke-width="4.5"/><path d="M149 122l57 9" stroke="#356b46" stroke-width="4.5"/><path d="M158 114l-4 -57" stroke="#2c5a3b" stroke-width="4.5"/><path d="M158 114l57 9" stroke="#2c5a3b" stroke-width="4.5"/><path d="M168 107l-4 -57" stroke="#244a31" stroke-width="4.5"/><path d="M168 107l56 9" stroke="#244a31" stroke-width="4.5"/><path d="M177 101l-4 -56" stroke="#356b46" stroke-width="4.5"/><path d="M177 101l55 9" stroke="#356b46" stroke-width="4.5"/><path d="M186 95l-4 -55" stroke="#2c5a3b" stroke-width="4.5"/><path d="M186 95l54 9" stroke="#2c5a3b" stroke-width="4.5"/><path d="M195 89l-4 -53" stroke="#244a31" stroke-width="4.5"/><path d="M195 89l53 8" stroke="#244a31" stroke-width="4.5"/><path d="M205 84l-4 -52" stroke="#356b46" stroke-width="4.5"/><path d="M205 84l51 8" stroke="#356b46" stroke-width="4.5"/><path d="M214 80l-4 -50" stroke="#2c5a3b" stroke-width="4.5"/><path d="M214 80l50 8" stroke="#2c5a3b" stroke-width="4.5"/><path d="M223 75l-3 -48" stroke="#244a31" stroke-width="4.5"/><path d="M223 75l48 8" stroke="#244a31" stroke-width="4.5"/><path d="M232 71l-3 -46" stroke="#356b46" stroke-width="4.5"/><path d="M232 71l46 7" stroke="#356b46" stroke-width="4.5"/><path d="M242 67l-3 -44" stroke="#2c5a3b" stroke-width="4.5"/><path d="M242 67l44 7" stroke="#2c5a3b" stroke-width="4.5"/><path d="M251 64l-3 -42" stroke="#244a31" stroke-width="4.5"/><path d="M251 64l42 7" stroke="#244a31" stroke-width="4.5"/></g><g><circle cx="150" cy="175" r="11" fill="#c8312f"/><circle cx="146" cy="171" r="2.8" fill="#fff6"/><circle cx="168" cy="186" r="9" fill="#a82525"/><circle cx="165" cy="183" r="2.2" fill="#fff6"/><circle cx="138" cy="192" r="10" fill="#d23a35"/><circle cx="135" cy="189" r="2.5" fill="#fff6"/></g></svg><svg class="sprig s2" viewBox="0 0 300 300"><g fill="none" stroke-linecap="round"><path d="M20 280Q120 200 260 60" stroke="#4a2f22" stroke-width="5"/><path d="M20 280l-3 -40" stroke="#2c5a3b" stroke-width="4.5"/><path d="M20 280l40 6" stroke="#2c5a3b" stroke-width="4.5"/><path d="M29 267l-3 -42" stroke="#244a31" stroke-width="4.5"/><path d="M29 267l42 7" stroke="#244a31" stroke-width="4.5"/><path d="M38 254l-3 -44" stroke="#356b46" stroke-width="4.5"/><path d="M38 254l44 7" stroke="#356b46" stroke-width="4.5"/><path d="M48 240l-3 -46" stroke="#2c5a3b" stroke-width="4.5"/><path d="M48 240l46 7" stroke="#2c5a3b" stroke-width="4.5"/><path d="M57 228l-3 -48" stroke="#244a31" stroke-width="4.5"/><path d="M57 228l48 8" stroke="#244a31" stroke-width="4.5"/><path d="M66 215l-4 -50" stroke="#356b46" stroke-width="4.5"/><path d="M66 215l50 8" stroke="#356b46" stroke-width="4.5"/><path d="M75 203l-4 -52" stroke="#2c5a3b" stroke-width="4.5"/><path d="M75 203l51 8" stroke="#2c5a3b" stroke-width="4.5"/><path d="M85 191l-4 -53" stroke="#244a31" stroke-width="4.5"/><path d="M85 191l53 8" stroke="#244a31" stroke-width="4.5"/><path d="M94 179l-4 -55" stroke="#356b46" stroke-width="4.5"/><path d="M94 179l54 9" stroke="#356b46" stroke-width="4.5"/><path d="M103 168l-4 -56" stroke="#2c5a3b" stroke-width="4.5"/><path d="M103 168l55 9" stroke="#2c5a3b" stroke-width="4.5"/><path d="M112 158l-4 -57" stroke="#244a31" stroke-width="4.5"/><path d="M112 158l56 9" stroke="#244a31" stroke-width="4.5"/><path d="M122 148l-4 -57" stroke="#356b46" stroke-width="4.5"/><path d="M122 148l57 9" stroke="#356b46" stroke-width="4.5"/><path d="M131 139l-4 -58" stroke="#2c5a3b" stroke-width="4.5"/><path d="M131 139l57 9" stroke="#2c5a3b" stroke-width="4.5"/><path d="M140 130l-4 -58" stroke="#244a31" stroke-width="4.5"/><path d="M140 130l57 9" stroke="#244a31" stroke-width="4.5"/><path d="M149 122l-4 -58" stroke="#356b46" stroke-width="4.5"/><path d="M149 122l57 9" stroke="#356b46" stroke-width="4.5"/><path d="M158 114l-4 -57" stroke="#2c5a3b" stroke-width="4.5"/><path d="M158 114l57 9" stroke="#2c5a3b" stroke-width="4.5"/><path d="M168 107l-4 -57" stroke="#244a31" stroke-width="4.5"/><path d="M168 107l56 9" stroke="#244a31" stroke-width="4.5"/><path d="M177 101l-4 -56" stroke="#356b46" stroke-width="4.5"/><path d="M177 101l55 9" stroke="#356b46" stroke-width="4.5"/><path d="M186 95l-4 -55" stroke="#2c5a3b" stroke-width="4.5"/><path d="M186 95l54 9" stroke="#2c5a3b" stroke-width="4.5"/><path d="M195 89l-4 -53" stroke="#244a31" stroke-width="4.5"/><path d="M195 89l53 8" stroke="#244a31" stroke-width="4.5"/><path d="M205 84l-4 -52" stroke="#356b46" stroke-width="4.5"/><path d="M205 84l51 8" stroke="#356b46" stroke-width="4.5"/><path d="M214 80l-4 -50" stroke="#2c5a3b" stroke-width="4.5"/><path d="M214 80l50 8" stroke="#2c5a3b" stroke-width="4.5"/><path d="M223 75l-3 -48" stroke="#244a31" stroke-width="4.5"/><path d="M223 75l48 8" stroke="#244a31" stroke-width="4.5"/><path d="M232 71l-3 -46" stroke="#356b46" stroke-width="4.5"/><path d="M232 71l46 7" stroke="#356b46" stroke-width="4.5"/><path d="M242 67l-3 -44" stroke="#2c5a3b" stroke-width="4.5"/><path d="M242 67l44 7" stroke="#2c5a3b" stroke-width="4.5"/><path d="M251 64l-3 -42" stroke="#244a31" stroke-width="4.5"/><path d="M251 64l42 7" stroke="#244a31" stroke-width="4.5"/></g><g><circle cx="150" cy="175" r="11" fill="#c8312f"/><circle cx="146" cy="171" r="2.8" fill="#fff6"/><circle cx="168" cy="186" r="9" fill="#a82525"/><circle cx="165" cy="183" r="2.2" fill="#fff6"/><circle cx="138" cy="192" r="10" fill="#d23a35"/><circle cx="135" cy="189" r="2.5" fill="#fff6"/></g></svg></div>
+<div id="garland"></div>
+<nav id="bar" aria-label="Book">
+ <button id="toc" title="Contents">☰ <span>Contents</span></button>
+ <div id="where" aria-live="off"></div>
+ <button id="notes" title="Christmas notes found">✉ 0/3</button>
+ <button id="snd" data-act="sound" aria-pressed="true">♪ Sound on</button>
+</nav>
+<main id="stage">
+ <div id="book" tabindex="-1" aria-label="Storybook">
+  <div class="slot left" id="L"></div>
+  <div class="slot right" id="R"></div>
  </div>
 </main>
-<p id="nogl" hidden>The 3D snow globe needs WebGL, which this browser has switched off. Every guide is still in the list, or try the <a href="classic.html">pixel village</a>.</p>
-<dialog aria-label="Conversation"></dialog>
+<div id="turns">
+ <button id="prev" aria-label="Previous page">‹</button>
+ <span id="pageno"></span>
+ <button id="next" aria-label="Next page">›</button>
+</div>
+<div id="live" class="sr" aria-live="polite"></div>
+<div id="toast" role="status"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<dialog id="card" aria-label="Card"></dialog>
 <script src="academy.js?v=2"></script>
-<script src="globe-core.js?v=1"></script>
-<script src="case.js?v=6"></script>
-<script type="module" src="globe3d.js?v=1"></script>
+<script src="models.js?v=1"></script>
+<script src="book-art.js?v=1"></script>
+<script src="book.js?v=1"></script>
 </body>
 </html>

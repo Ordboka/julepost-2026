@@ -1,0 +1,44 @@
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+ b=p.chromium.launch(channel='chrome',args=['--enable-unsafe-swiftshader'])
+ for w,h in [(1280,820),(390,844)]:
+  a=b.new_page(viewport={'width':w,'height':h},reduced_motion='reduce')
+  errors=[]
+  a.on('pageerror',lambda e:errors.append(str(e)))
+  a.set_default_timeout(12000)
+  url='http://127.0.0.1:8214/'
+  a.goto(url,wait_until='domcontentloaded')
+  def click(s):
+   try:
+    a.wait_for_selector(".leaf",state="detached")
+    a.locator(s).first.click()
+   except:
+    print(a.url,errors,a.locator('body').inner_text()[:450].encode());raise
+  click('[data-act=open]')
+  if w<500:click('#next')
+  click('[data-act=toc][data-to="3"]')
+  for i in range(3):
+   if w<500:click('[data-act=intro]')
+   click('[data-act=enter]')
+   a.wait_for_function('!!window.snowGlobe')
+   print(w,a.locator('h1').inner_text(),flush=True)
+   click('#shake')
+   for k in range(6):
+    click('#people button:nth-child('+str(k+1)+')')
+    if i==1:
+     click('dialog .wide')
+     click('.bar .go')
+    if k==0 and i==2:
+     click('dialog .read')
+     a.wait_for_selector('.pair')
+     click('.bar button')
+    click('[data-topic]')
+    click('.bar button')
+   click('#next')
+   a.wait_for_url('**/index.html?page=*',wait_until='domcontentloaded')
+  for _ in range(2):click('[data-act=gift]')
+  if w<500:click('#next')
+  click('[data-act=choose]')
+  print(a.evaluate('JSON.parse(localStorage.villageLevels)'),errors,flush=True)
+  assert not errors
+  a.close()

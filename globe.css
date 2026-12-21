@@ -123,3 +123,10 @@ select{width:100%;padding:10px;margin:8px 0;background:#fff;color:inherit;border
  #hint{margin:4px 2px}
 }
 @media (prefers-reduced-motion:reduce){#veil{transition:none}dialog[open]{animation:none}}
+
+.rail{background:radial-gradient(ellipse at 65% 44%,#ba6636,#512026 50%,#160e1d);--glass:linear-gradient(145deg,#51251ff5,#220e18db)}
+.sky{background:radial-gradient(ellipse at 60% 52%,#453175,#131733 51%,#06081c)}
+.rail #globe,.sky #globe{background:none}
+.rail #shake,.sky #shake{width:auto;font-size:13px}
+@media(max-width:820px){.rail #shake,.sky #shake{padding:5px}}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px}.pair p{font-size:15px}@media(max-width:520px){.pair{display:block}}

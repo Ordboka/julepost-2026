@@ -15,14 +15,20 @@ try{
 }catch{try{choice=JSON.parse(localStorage.juleby2)?.choice||''}catch{}}
 while(progress.length<3)progress.push(new Set())
 if(![1,2,3].includes(level))level=1
+const requested=Number(new URLSearchParams(location.search).get('chapter'))
+if([1,2,3].includes(requested)&&progress.slice(0,requested-1).every(s=>s.size===6))level=requested
 seen=progress[level-1]
+save()
+try{sound=localStorage.storySound!=='off'}catch{}
 function save(){try{localStorage.villageLevels=JSON.stringify({level,found:[...found],visits:progress.map(s=>[...s]),choice})}catch{}}
 function ding(...notes){
  if(!sound)return
  audio??=new AudioContext();audio.resume()
  notes.forEach((hz,i)=>{let a=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.105;a.type='triangle';a.frequency.value=hz;g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.0001,t+.35);a.connect(g).connect(audio.destination);a.start(t);a.stop(t+.4)})
 }
-$('#sound').onclick=function(){sound=!sound;this.textContent=sound?'♫ On':'♫ Off';this.setAttribute('aria-pressed',sound);ding(523,659,784)}
+$('#sound').textContent=sound?'♫ On':'♫ Off'
+$('#sound').setAttribute('aria-pressed',sound)
+$('#sound').onclick=function(){sound=!sound;try{localStorage.storySound=sound?'on':'off'}catch{}this.textContent=sound?'♫ On':'♫ Off';this.setAttribute('aria-pressed',sound);ding(523,659,784)}
 function panel(html,buttons){
  modal.innerHTML=html+'<div class="bar"></div>'
  buttons.forEach(([text,fn],i)=>{let b=document.createElement('button');b.textContent=text;b.onclick=fn;if(i===buttons.length-1)b.className='go';$('.bar').append(b)})
@@ -42,7 +48,7 @@ function readNote(i){
  window.snowGlobe?.sync()
  panel(`<small class="kicker">Christmas note #${i+1} · ${found.size} of ${notes} found</small>
  <h2>For Dad</h2><p>This note gives you <strong>15 minutes of consulting time with me</strong>, worth <strong>1,000 NOK</strong>. Bring any question you like!</p>
- <p>Merry Christmas!<br>Benjamin</p>`,[['Back to the village',closeBox]])
+ <p>Merry Christmas!<br>Benjamin</p>`,[['Back',closeBox]])
 }
 function landscape(){window.snowGlobe?.rebuild()}
 function tick(time){last=time;requestAnimationFrame(tick)}
