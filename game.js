@@ -1,15 +1,18 @@
 ﻿const modal=$('dialog'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 let unlockedAt=-5000,seen=new Set(),choice='',sound=false,audio,route=[],target=-1,px=216,py=287,facing=3,moving=false,last=0,held=-1
 let level=1,progress=[new Set(),new Set(),new Set()]
+const vouchers=[[2,8],[24,17],[3,26]]
+let found=new Set()
 try{
  const state=JSON.parse(localStorage.villageLevels)
+ found=new Set(state.found)
  progress=state.visits.map(ids=>new Set(ids))
  if(progress.length===2)progress.splice(1,0,new Set())
  level=state.level
  choice=state.choice
 }catch{try{choice=JSON.parse(localStorage.juleby2)?.choice||''}catch{}}
 seen=progress[level-1]
-function save(){try{localStorage.villageLevels=JSON.stringify({level,visits:progress.map(s=>[...s]),choice})}catch{}}
+function save(){try{localStorage.villageLevels=JSON.stringify({level,found:[...found],visits:progress.map(s=>[...s]),choice})}catch{}}
 function ding(...notes){
  if(!sound)return
  audio??=new AudioContext();audio.resume()
@@ -18,7 +21,7 @@ function ding(...notes){
 $('#sound').onclick=function(){sound=!sound;this.textContent=sound?'♫ On':'♫ Off';ding(523,659,784)}
 const dirs=[[0,-1],[-1,0],[1,0],[0,1]]
 function free(x,y){
- if(x<4||x>22||y<3||y>27)return false
+ if(x<2||x>24||y<3||y>27)return false
  if(x>=11&&x<=15&&[3,4,9,10,11,12,19,20,21,26,27].includes(y))return false
  if(x>=12&&x<=14&&y>=13&&y<=14)return false
  if(x===13&&y===16&&seen.size===6)return false
@@ -46,6 +49,12 @@ function visit(i){
  if(i===6&&seen.size<6)return
  let [x,y]=spots[i];walk(x,y+(i===6?-1:1),i)
 }
+function readNote(i){
+ if(!found.has(i)){found.add(i);save();ding(659,784,1047)}
+ panel(`<small>Christmas note #${i+1} ? ${found.size} of ${vouchers.length} found</small>
+ <h2>For Dad</h2><p>This note gives you <strong>15 minutes of consulting time with me</strong>, worth <strong>1,000 NOK</strong>. Bring any question you like!</p>
+ <p>Merry Christmas!<br>Benjamin</p>`,[['Back to the village',closeBox]])
+}
 function move(i){
  if(modal.open||route.length)return
  let [x,y]=tile(),[a,b]=dirs[i];facing=i
@@ -56,7 +65,7 @@ function tick(time){
  if(!modal.open){
  if(!route.length&&target>=0){
  let id=target;target=-1;facing=id===6?3:0
- if(id===6)finishLevel();else talk(id)
+ if(id>=spots.length)readNote(id-spots.length);else if(id===6)finishLevel();else talk(id)
  }else if(held>=0&&!route.length)move(held)
  moving=!!route.length
  if(moving){
@@ -78,11 +87,19 @@ function panel(html,buttons){
 }
 function closeBox(){modal.close();info()}
 $('#action').onclick=()=>{
- let [x,y]=tile(),ids=spots.map(([a,b],i)=>[i,Math.abs(a-x)+Math.abs(b-y)]).filter(([i])=>i<6||seen.size===6).sort((a,b)=>a[1]-b[1])
+ let [x,y]=tile()
+ let note=vouchers.findIndex(([a,b])=>Math.abs(a-x)+Math.abs(b-y)<=1)
+ if(note>=0)return readNote(note)
+ let ids=spots.map(([a,b],i)=>[i,Math.abs(a-x)+Math.abs(b-y)]).filter(([i])=>i<6||seen.size===6).sort((a,b)=>a[1]-b[1])
  visit(ids[0][1]<=1?ids[0][0]:ids.find(([i])=>!seen.has(i))[0])
 }
 world.onclick=e=>{
  const b=world.getBoundingClientRect(),x=cameraX+(e.clientX-b.left)*240/b.width,y=cameraY+(e.clientY-b.top)*304/b.height
+ let note=vouchers.findIndex(([a,b])=>Math.abs(x-a*16-8)<=12&&Math.abs(y-b*16-7)<=12)
+ if(note>=0){
+ const [a,b]=vouchers[note]
+ return walk(a,b+1,spots.length+note)
+ }
  let id=spots.findIndex(([a,c],i)=>Math.abs(x-(a*16+8))<31&&y>=c*16-(i===6?25:75)&&y<c*16+23)
  if(id>=0&&(id!==6||seen.size===6))return visit(id)
  let gx=Math.floor(x/16),gy=Math.floor(y/16)

@@ -47,22 +47,24 @@ function person(x,y,i,leg=0,face=3){
 const spots=[[7,15],[19,15],[7,6],[19,6],[7,24],[19,24],[13,16]]
 let cameraX=0,cameraY=0
 const ground=document.createElement('canvas')
-ground.width=432;ground.height=496
+const margin=32
+ground.width=432+2*margin;ground.height=496
 function landscape(){
  pen=ground.getContext('2d')
+ pen.setTransform(1,0,0,1,margin,0)
  let seed=482+level
  function rnd(){return (seed=seed*16807%2147483647)/2147483647}
- r(0,0,432,496,['#d6eafa','#f9e1d5','#c3d0ef'][level-1])
- for(let i=0;i<2600;i++)r(rnd()*432,rnd()*496,1+i%3,1,i%2?white:'#bad7f4')
+ r(-margin,0,ground.width,496,['#d6eafa','#f9e1d5','#c3d0ef'][level-1])
+ for(let i=0;i<2600;i++)r(rnd()*ground.width-margin,rnd()*496,1+i%3,1,i%2?white:'#bad7f4')
  const road=level===1?'#efd5ad':'#c7abb0'
  for(let x of [168,264])r(x-9,120,19,288,road)
  for(let y of [120,264,408])r(107,y-12,218,25,road)
  for(let i=0;i<3200;i++){
- let x=rnd()*432|0,y=rnd()*496|0
- if(pen.getImageData(x,y,1,1).data[0]===parseInt(road.slice(1,3),16))r(x,y,3,2,i%2?'#bd967c55':'#fffceb60')
+ let x=rnd()*ground.width-margin|0,y=rnd()*496|0
+ if(pen.getImageData(x+margin,y,1,1).data[0]===parseInt(road.slice(1,3),16))r(x,y,3,2,i%2?'#bd967c55':'#fffceb60')
  }
- for(let x=0;x<450;x+=20)for(let y of [20,40,466,490,504])tree(x+rnd()*7,y+rnd()*6)
- for(let y=55;y<465;y+=22)for(let x of [8,31,55,378,401,424])tree(x+rnd()*6,y+rnd()*8)
+ for(let x=-margin;x<450+margin;x+=20)for(let y of [20,40,466,490,504])tree(x+rnd()*7,y+rnd()*6)
+ for(let y=55;y<465;y+=22)for(let x of [-24,-1,22,410,433,456])tree(x+rnd()*6,y+rnd()*8)
  for(let y of [66,177,335,442])for(let x of [183,206,228,250])tree(x,y+rnd()*14)
  spots.slice(0,6).forEach(([x,y],i)=>house(x*16+8,y*16-4,(i+level-1)%6))
  tree(216,233,true)
@@ -71,13 +73,13 @@ function landscape(){
  pen=ctx
 }
 function render(t){
- cameraX=Math.round(Math.max(0,Math.min(192,px-120)))
+ cameraX=Math.round(Math.max(-margin,Math.min(192+margin,px-120)))
  cameraY=Math.round(Math.max(0,Math.min(192,py-152)))
  ctx.save()
  ctx.translate(-cameraX,-cameraY)
- ctx.drawImage(ground,0,0)
+ ctx.drawImage(ground,-margin,0)
  if(level===3){
- r(0,0,432,496,"#17296355")
+ r(-margin,0,ground.width,496,"#17296355")
  for(let x of [148,284])for(let y of [103,247,391]){
  const glow=ctx.createRadialGradient(x,y-22,1,x,y-22,31)
  glow.addColorStop(0,"#ffed99ee");glow.addColorStop(1,"#ffbd4200")
@@ -116,6 +118,17 @@ function render(t){
  for(let i=0;i<6;i++){let a=i*1.047+(reduce?0:t/750);star(120+20*Math.cos(a),y+17*Math.sin(a),i%2?white:yellow)}
  }
  ctx.restore()}
+ vouchers.forEach(([a,b],i)=>{
+ let x=a*16+8,y=b*16+7
+ shadow(x,y+6,7)
+ box(x-7,y-5,15,11,white)
+ for(let j=0;j<5;j++){
+ r(x-6+j,y-4+j,2,1,'#b58759')
+ r(x+5-j,y-4+j,2,1,'#b58759')
+ }
+ r(x-2,y-1,5,4,found.has(i)?'#168374':'#cd2748')
+ if(!found.has(i))star(x+6,y-10+pulse,yellow)
+ })
  person(px,py,6,moving?Math.sign(Math.sin(t/65)):0,facing)
  ctx.restore(); if(!reduce)for(let i=0;i<74;i++)r((i*137+t*.009)%240,(i*43+t*(.012+i%4*.006))%304,2,2,'#ffffffcc')
 }
