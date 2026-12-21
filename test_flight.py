@@ -1,4 +1,4 @@
-﻿from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
  b=p.chromium.launch(channel='chrome',args=['--enable-unsafe-swiftshader'])
  a=b.new_page(viewport={'width':390,'height':844})
@@ -15,10 +15,10 @@ with sync_playwright() as p:
  a.goto(url+'globe.html?chapter=3')
  a.wait_for_function('!!window.snowGlobe')
  a.click('#shake')
- for i,city in enumerate(a.evaluate('stops.map(s=>s.city)')):
-  a.locator('#arrival').filter(has_text=city).wait_for(timeout=7500)
-  print(city.encode(),flush=True)
+ for i,tool in enumerate(a.evaluate('people.map(s=>s.product)')):
+  a.locator('#arrival').filter(has_text=tool).wait_for(timeout=7500)
+  print(tool.encode(),flush=True)
   if i==5:
    a.click('#arrival')
-   assert city in a.locator('.postcard').inner_text()
+   assert a.evaluate("stops[5].story") in a.locator('.postcard').inner_text()
  assert not errors,errors

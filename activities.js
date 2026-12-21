@@ -17,7 +17,7 @@ const examples=[
 function station(i){
  if(!seen.has(i)){seen.add(i);save();info();ding(523,659,784)}
  const v=workshop[i]
- panel(`<small>STATION 0${i+1} / 06 &nbsp; · &nbsp; ${v.name}</small><h2>${v.product}</h2><p>${v.intro}</p>
+ panel(`${postcard(i)}<small>STATION 0${i+1} / 06 &nbsp; · &nbsp; ${v.name}</small><h2>${v.product}</h2><p>${v.intro}</p>
  <div class="sample"><b>Try this prompt</b><p>${examples[i]}</p></div>
  ${v.topics.map(([,a],j)=>`<details><summary>${headings[i][j]}</summary><p>${a}</p></details>`).join('')}`,
  [['Railway',closeBox],[$('#next').textContent,nextStop]])
@@ -29,8 +29,7 @@ window.talk=function(i,n=null){
  if(level!==3)return
  $('.bar button').textContent='Sleigh'
  if(n!==null)return
- const stop=stops[i]
- modal.insertAdjacentHTML('afterbegin',`<div class="postcard"><small>✦ &nbsp; ${stop.city} · ${stop.country}</small><p>${stop.story}</p><a href="${stop.url}" target="_blank" rel="noopener">Explore the tradition ↗</a></div>`)
+ modal.insertAdjacentHTML('afterbegin',postcard(i))
  const b=document.createElement('button')
  b.className='wide read'
  b.textContent='Compare '+people[i].product+' with another tool'
@@ -41,4 +40,11 @@ function compare(i,j){
  const card=k=>`<article><h2>${people[k].product}</h2><p>${verdicts[k]}</p></article>`
  panel(`<label>Compare ${people[i].product} with<select>${people.map((v,k)=>k===i?'':`<option value="${k}" ${k===j?'selected':''}>${v.product}</option>`).join('')}</select></label><div class="pair">${card(i)}${card(j)}</div>`,[['Back',()=>talk(i)],['Visit '+people[j].product,()=>{closeBox();visit(j)}]])
  modal.querySelector('select').onchange=e=>compare(i,+e.target.value)
+}
+
+function postcard(i){
+ const story=level===2?stationStories[i]:stops[i].story
+ const photo=window.stopPicture?.(i)
+ const image=photo?`<img alt="" src="${photo}">`:''
+ return `<div class="postcard">${image}<p>${story}</p></div>`
 }

@@ -7,8 +7,8 @@ document.body.insertAdjacentHTML('afterbegin',Art.DEFS)
 const worlds=['The Snow Globe','The Toy Railway','The Christmas Flight']
 const stories=[
  'Dad, a whole village fits inside this glass ball. Give it a shake and watch the snow settle on the roofs. Behind six little doors, the villagers will show you how an AI finds its words.',
- 'A little red engine whistles in the valley. Climb aboard, Dad. At each of six stations someone has left you a way to put AI to work, along with a prompt you can try at home.',
- 'The train has reached the end of the line, Dad. I hear sleigh bells! From the snowy roofs of Bergen to a summer evening in Sydney, six guides are waiting to show you their Christmas and help you choose your gift.'
+ 'Climb aboard, Dad. I’ve put six places along this little railway. See how many you recognise from the window. At every stop there’s an idea for using AI and a prompt to try at home.',
+ 'The train has reached the end of the line, Dad. I hear sleigh bells! Follow the lights from a winter market to a warm summer harbour. Six more places to recognise, six presents to deliver, and one last gift waiting for you.'
 ]
 const CH=[
  {roster:instructors,title:'AI Foundations',html:'AI <i>Foundations</i>',word:'One',roman:'I',sub:'How AI works',

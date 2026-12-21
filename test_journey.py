@@ -25,6 +25,9 @@ with sync_playwright() as p:
    click('#shake')
    for k in range(6):
     click('#people button:nth-child('+str(k+1)+')')
+    if i>0:
+     a.wait_for_function("document.querySelector('.postcard img')?.naturalWidth>0")
+     assert a.evaluate("! /Bergen|Lalibela|San Fernando|Sydney|Oaxaca|Qu?bec|Oslo|Trondheim|Seattle|Portland|Madrid|Santiago/i.test(document.body.innerText)")
     if i==1:
      click('dialog summary')
      assert not a.locator('dialog [data-topic],dialog .wide').count()

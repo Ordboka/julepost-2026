@@ -8,16 +8,10 @@ window.info=()=>{
  original()
  $('section small').textContent='✦  CHAPTER '+['I','II','III'][level-1]+'   /   '+levelTitle()
  $('h1').textContent=names[level-1]
- $('#story').textContent=['Shake the snow, then tap a cabin to meet the people inside.','Ride the night train across the viaduct. Stop at a station to discover a practical use for AI.','Follow the sleigh around Earth. Each stop brings a local Christmas tradition and a guide to one AI tool.'][level-1]
- $('#hint').textContent=seen.size===6?'Return to the book to turn the page.':['Find the letter near the snowman.','Tap a station or ride aboard the engine.','Drag the globe or choose a city to visit.'][level-1]
- $('#next').textContent=seen.size===6?(level===3?'Unwrap gift →':'Next chapter →'):['Next cabin →','Next stop →','Next city →'][level-1]
- if(level===3){
-  $('header strong').textContent='Deliveries'
-  document.querySelectorAll('#people button').forEach((el,i)=>{
-   el.lastChild.firstChild.textContent=stops[i].city+(seen.has(i)?' ✓':'')
-   el.querySelector('span').textContent=people[i].product
-  })
- }
+ $('#story').textContent=['Shake the snow, then tap a cabin to meet the people inside.','Ride the night train across the viaduct. Stop at a station to discover a practical use for AI.','Follow the sleigh around Earth. Look for familiar sights as you deliver presents and meet six guides.'][level-1]
+ $('#hint').textContent=seen.size===6?'Return to the book to turn the page.':['Find the letter near the snowman.','Tap a station or ride aboard the engine.','Spin the globe or choose a guide.'][level-1]
+ $('#next').textContent=seen.size===6?(level===3?'Unwrap gift →':'Next chapter →'):['Next cabin →','Next stop →','Next stop →'][level-1]
+ if(level===3)$('header strong').textContent='Deliveries'
  window.snowGlobe?.sync()
 }
 info()

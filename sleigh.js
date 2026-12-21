@@ -1,3 +1,4 @@
+import {preparePostcards} from './postcards.js'
 import * as T from './vendor/three.module.min.js'
 import land from './coasts.js'
 const canvas=$('#globe'),renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true})
@@ -141,15 +142,34 @@ nodes.forEach((v,i)=>{
  land.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(up.clone().cross(v).normalize(),v,v.clone().cross(up.clone().cross(v)).normalize()))
  islands.push(land);clickable(land,i)
  disk(land,gold,1.12,.11,0,-.04,0)
- disk(land,[snow,'#b76841','#68ac61','#61babc','#daa14e',snow][i],1.1,.1,0,.035,0)
+ disk(land,['#d6ae8a','#b76841','#68ac61','#61babc','#b5a36b','#daa14e'][i],1.1,.1,0,.035,0)
  const o=group(land,0,.09,0)
  if(i===0){
+  // Arcaded market square, paired slate spires and a tree of lights.
+  box(o,'#bc4c37',1.72,.75,.4,0,.39,-.35)
+  box(o,ink,1.81,.09,.5,0,.79,-.35)
   for(const d of [-1,1]){
-   cone(o,'#557699',.56,1.35,d*.35,.6,-.38)
-   cone(o,snow,.33,.8,d*.35,.9,-.38)
+   box(o,'#b74e3b',.29,.96,.46,d*.66,.49,-.35)
+   cone(o,ink,.24,.55,d*.66,1.23,-.35)
+   ball(o,light,.035,d*.66,1.52,-.35)
+   box(o,'#be573b',.25,.7,.83,d*.8,.36,.21)
+   box(o,ink,.29,.08,.87,d*.8,.75,.21)
+   box(o,red,.34,.21,.32,d*.48,.13,.41)
+   box(o,gold,.4,.07,.37,d*.48,.26,.41)
   }
-  for(let j=0;j<3;j++)house(o,(j-1)*.49,.17,[red,'#cf8131','#b0412c'][j],.49+j*.08)
-  tree(o,.8,-.16,.82)
+  for(let j=-4;j<=4;j++){
+   box(o,light,.085,.13,.04,j*.18,.61,-.105)
+   box(o,ink,.117,.21,.04,j*.18,.11,-.105)
+   ball(o,ink,.059,j*.18,.21,-.105)
+  }
+  cone(o,fir,.32,.93,0,.47,.2)
+  for(let j=0;j<28;j++){
+   const r=.32-j*.01
+   ball(o,light,.026,r*Math.sin(j),.09+j*.029,.2+r*Math.cos(j))
+  }
+  hot(o,0,.99,.2,.46)
+  ball(o,light,.075,0,.99,.2)
+
  }else if(i===1){
   for(let j=0;j<4;j++)cone(o,'#a34f32',.44,.88+Math.sin(j)*.29,j*.38-.57,.35,-.54)
   for(let k=0;k<2;k++){
@@ -183,6 +203,25 @@ nodes.forEach((v,i)=>{
   for(let j=2;j<16;j+=2)rod(o,gold,arcPts[j],vec(arcPts[j].x,.3,-.45),.018)
   palm(o,.78,.03)
  }else if(i===4){
+  // High snowy ridges behind the glass tower and hillside cableway.
+  for(let j=-2;j<=2;j++){
+   const h=1.29+.29*Math.cos(j*2.3)
+   cone(o,'#986b87',.42,h,j*.32,h/2,-.42)
+   cone(o,snow,.18,h*.42,j*.32,h*.8,-.42)
+  }
+  const hill=ball(o,'#64744c',.46,-.48,.07,.12)
+  hill.scale.set(.51,.48,.48)
+  for(let j=0;j<4;j++){
+   const h=[.43,1.18,.62,.35][j]
+   box(o,'#297d9b',.18,h,.23,.06+j*.21,h/2,.15)
+   for(let k=1;k<h*10;k++)box(o,'#9ddce0',.182,.024,.24,.06+j*.21,k*.095,.15)
+  }
+  rod(o,ink,vec(-.77,.24,.32),vec(-.77,1.03,.32),.027)
+  rod(o,ink,vec(-.77,1.03,.32),vec(.7,.53,.44),.013)
+  box(o,red,.27,.24,.19,-.31,.69,.36)
+  box(o,light,.28,.095,.2,-.31,.723,.36)
+
+ }else{
   for(let j=0;j<3;j++){
    const x=(j-1)*.56
    box(o,['#ef8151','#ffc547','#23938c'][j],.52,.6,.58,x,.3,-.21)
@@ -194,20 +233,10 @@ nodes.forEach((v,i)=>{
    ball(o,red,.14,j*.33,.17,.56)
    for(const d of [-1,1])box(o,fir,.067,.17,.05,j*.33+d*.05,.35,.56).rotation.z=-d*.52
   }
- }else{
-  tree(o,0,-.2,1.55)
-  for(const d of [-1,1]){
-   house(o,.61*d,.12,'#803721',.4)
-   box(o,gold,.52,.08,.18,.61*d,.26,.44)
-  }
-  for(let j=0;j<15;j++){
-   const y=j*.072+.21,r=.45-y*.21
-   ball(o,j%2?light:red,.05,Math.sin(j*2.2)*r,y,Math.cos(j*2.2)*r-.2)
-  }
  }
  const label=sprite(land,paint(512,116,c=>{
   c.fillStyle='#651933';c.strokeStyle='#ffcf77';c.lineWidth=7;c.beginPath();c.roundRect(5,5,502,106,52);c.fill();c.stroke()
-  c.fillStyle='#fff2ce';c.font='bold 65px Georgia';c.textAlign='center';c.fillText(stops[i].city,256,79,440)
+  c.fillStyle='#fff2ce';c.font='bold 65px Georgia';c.textAlign='center';c.fillText(people[i].product,256,79,440)
  }),2.68,.61,0,2.03,0)
  label.material.depthTest=false;label.renderOrder=5;labels.push(label)
  presents.push(present(o,0,.13,.83,red))
@@ -305,7 +334,7 @@ function depart(i,done){
  if(tangent.lengthSq()>.0001)heading=tangent.normalize()
  travel={i,from,to,done,continuing:arrived>=0,start:performance.now(),duration:reduce?0:(done?950:3800)+from.angleTo(to)*(done?490:1800),landed:0}
  arrived=-1;tag.hidden=true;zoom=1
- $('#hint').textContent='Flying to '+stops[i].city+' · '+stops[i].country
+ $('#hint').textContent='Delivery '+(i+1)+' of 6 · '+people[i].product
  $('#shake').textContent='Map'
  ding(988,1319,1568)
 }
@@ -387,7 +416,7 @@ function draw(ms){
    if(!travel.landed){
     travel.landed=ms;arrived=i;wait=ms+5200
     lat=Math.asin(position.y)/rad;lon=Math.atan2(position.x,position.z)/rad
-    tag.textContent=stops[i].city+' · '+stops[i].country+'  →';tag.hidden=false
+    tag.textContent='Meet '+people[i].name+' · '+people[i].product+'  →';tag.hidden=false
     $('#hint').textContent='Meet '+people[i].name+' · '+people[i].product
     ding(784,988,1175)
    }
@@ -434,3 +463,5 @@ function draw(ms){
 }
 addEventListener('resize',layout);new ResizeObserver(layout).observe($('.tray'))
 layout();sync();draw(0);$('#veil').classList.add('gone')
+
+preparePostcards(renderer,islands,false)

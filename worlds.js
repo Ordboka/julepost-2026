@@ -1,3 +1,4 @@
+import {preparePostcards} from './postcards.js'
 import * as T from './vendor/three.module.min.js'
 const rail=level===2,canvas=$('#globe'),renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true})
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(37,1,.1,200)
@@ -124,7 +125,9 @@ if(rail){
  }
  for(let j=0;j<80;j++){
   const a=j*2.4,r=5.8+rand()*4.3
-  pine(peaks,r*Math.sin(a),-2.7,r*Math.cos(a),2.6+rand()*3.1)
+  const h=2.6+rand()*3.1
+  const offset=a%(tau/6)-tau/12
+  if(Math.hypot(r*Math.sin(offset),r*Math.cos(offset)-8.9)>3.2)pine(peaks,r*Math.sin(a),-2.7,r*Math.cos(a),h)
  }
  batch(peaks)
  northernLights()
@@ -150,19 +153,9 @@ if(rail){
   items.push(stop);clickable(stop,i)
   cyl(stop,'#284660',2.48,3.45,0,-2.25)
   cyl(stop,snow,2.55,.35,0,-.38)
-  box(stop,palette[i],3.2,2.15,2.25,0,.84)
-  for(const side of [-1,1]){
-   box(stop,'#542839',2.26,.21,2.84,side*.88,2.33).rotation.z=-side*.61
-   box(stop,snow,2.3,.22,2.89,side*.88,2.52).rotation.z=-side*.61
-   box(stop,light,.68,.87,.05,side*1.03,.96,1.14)
-   box(stop,dark,.07,.87,.07,side*1.03,.96,1.17)
-   box(stop,dark,.68,.07,.07,side*1.03,.96,1.17)
-  }
-  box(stop,'#552935',.81,1.56,.15,0,.61,1.17)
-  box(stop,'#913f35',.5,1.3,.55,1.03,2.56,-.44)
-  box(stop,snow,.62,.19,.67,1.03,3.24,-.44)
+  stationModel(stop,i)
   const lamp=halo(stop,3,0,1,1.5,'#ffad34');windows.push(lamp)
-  mark(stop,i,4.26)
+  mark(stop,i,[3.58,4.8,3.73,4.01,4.88,4.41][i])
  }
  for(let i=1;i<=3;i++){
   const o=group(root);cars.push(o);clickable(o,7)
@@ -444,3 +437,111 @@ function draw(ms){
 }
 addEventListener('resize',layout);new ResizeObserver(layout).observe($('.tray'))
 layout();sync();draw(0);$('#veil').classList.add('gone')
+
+function stationModel(stop,i){
+ const p=group(stop,0,-.2,0)
+ const cone=(r,h,c,x,y,z)=>mesh(p,new T.ConeGeometry(r,h,8),c,x,y,z)
+ function timber(x,z,w,h,c){
+  box(p,c,w,h,1,x,h/2,z)
+  for(const d of [-1,1]){
+   box(p,snow,w*.76,.095,1.22,x+d*w*.28,h+w*.23,z).rotation.z=-d*.72
+   for(let k=0;k<2;k++)box(p,light,w*.18,.3,.055,x+d*w*.21,h*(.32+.43*k),z+.51)
+  }
+ }
+ function fir(x,z,h){
+  for(let k=0;k<3;k++){
+   cone(h*(.28-k*.045),h*.54,'#125246',x,h*(.29+k*.216),z)
+   cone(h*(.22-k*.041),h*.42,snow,x,h*(.39+k*.216),z)
+  }
+ }
+ function beam(a,b,r,c){
+  const delta=b.clone().sub(a)
+  const m=cyl(p,c,r,delta.length())
+  m.position.lerpVectors(a,b,.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize())
+ }
+ function ferry(x,z){
+  box(p,dark,1.44,.19,.53,x,.16,z)
+  box(p,snow,1.27,.29,.49,x,.38,z)
+  box(p,'#136458',.85,.21,.45,x,.62,z)
+  for(let k=-2;k<=2;k++)box(p,light,.13,.135,.02,x+k*.22,.38,z+.25)
+ }
+ const v=(x,y,z)=>new T.Vector3(x,y,z)
+ if(i!==5)cyl(p,'#3e95a6',2.51,.09,0,.035,0)
+ if(i===0){
+  // Sloping waterfront opera house and the twin brick towers behind it.
+  for(const x of [-1.14,-.26]){
+   box(p,'#9c4734',.74,2.39,.68,x,1.25,-1.19)
+   box(p,snow,.79,.1,.73,x,2.47,-1.19)
+   for(let j=0;j<3;j++)box(p,light,.11,.23,.05,x+.2*(j-1),2.12,-.835)
+  }
+  cyl(p,light,.2,.06,-1.14,1.68,-.84).rotation.x=Math.PI/2
+  box(p,'#246181',2.85,.79,1.64,.05,.56,.14)
+  for(let j=0;j<11;j++)box(p,'#90d5dd',.056,.76,.04,j*.26-1.25,.57,.98)
+  box(p,snow,3.88,.16,1.28,.12,.64,1.03).rotation.z=.32
+  box(p,snow,3.38,.17,1.54,.08,1.15,-.08).rotation.z=.105
+  box(p,snow,1.17,.15,1.04,.8,1.51,-.15).rotation.z=-.17
+  fir(1.71,-.91,2.26)
+ }else if(i===1){
+  box(p,'#596f74',2.72,1.48,1.13,0,.97,-.71)
+  for(const x of [-1,0,1]){
+   const h=x===0?2.55:1.91
+   box(p,'#66777d',.68,h,.77,x,h/2,-.32)
+   cone(.59,x===0?1.47:.96,'#206456',x,h+(x===0?.7:.46),-.32)
+   box(p,light,.16,.78,.04,x,1.34,.081)
+  }
+  cyl(p,light,.31,.065,0,2.06,.09).rotation.x=Math.PI/2
+  box(p,'#693626',4.1,.21,.86,0,.46,1.1)
+  for(const x of [-1.26,1.26]){
+   for(const z of [.71,1.49])box(p,red,.16,1.61,.17,x,.85,z)
+   box(p,red,.26,.19,1.32,x,1.65,1.1)
+   box(p,snow,.3,.09,1.38,x,1.79,1.1)
+  }
+  for(const z of [.72,1.48])box(p,red,4,.13,.11,0,.86,z)
+ }else if(i===2){
+  const paint=['#b9342b','#f4b944','#f9e0a3','#b85829','#942636']
+  paint.forEach((c,j)=>timber((j-2)*.79,-.32,.77,1.59+(j%3)*.24,c))
+  box(p,'#75442b',4.1,.29,.52,0,.22,.52)
+  ferry(.5,1.38)
+ }else if(i===3){
+  const green='#278875'
+  fir(-1.72,-.52,2.8);fir(.13,-1.11,3.2);fir(1.79,-.67,2.1)
+  for(const x of [-1.21,1.21]){
+   for(const dx of [-.23,.23]){
+    box(p,green,.17,2.57,.41,x+dx,1.37,.39)
+    cone(.16,.57,green,x+dx,2.89,.39)
+   }
+   box(p,green,.56,.17,.41,x,2.32,.39)
+  }
+  box(p,green,4.4,.23,.67,0,.81,.39)
+  for(let j=-6;j<6;j++){
+   const y=k=>1.46+k*k*.03
+   beam(v(j*.2,y(j),.7),v((j+1)*.2,y(j+1),.7),.047,green)
+   box(p,green,.036,y(j)-.89,.04,j*.2,(y(j)+.89)/2,.7)
+  }
+  box(p,red,1,.41,.42,-.22,1.12,.51)
+  box(p,light,.78,.19,.05,-.22,1.16,.73)
+  const wreath=ring(p,green,.102,.037,1.12);wreath.position.set(.21,1.12,.76);wreath.rotation.x=0
+ }else if(i===4){
+  fir(-1.39,-.43,2.02);fir(1.57,-.43,2.34)
+  for(const d of [-1,1])beam(v(d*.71,.1,0),v(-d*.19,2.84,0),.105,snow)
+  cyl(p,snow,.09,3.97,0,2,0)
+  cone(1.03,.53,snow,0,2.81,0).rotation.x=Math.PI
+  cyl(p,light,.87,.24,0,3.11,0)
+  cone(1.09,.39,'#ff693a',0,3.42,0)
+  ball(p,light,.098,0,4,0)
+  ferry(-.57,1.37)
+ }else{
+  box(p,'#a75842',2.93,1.75,.91,0,.94,-.83)
+  for(const x of [-1.18,0,1.18]){
+   const h=x?1.85:2.6
+   cyl(p,'#b06b48',.46,h,x,h/2,-.46)
+   cone(.66,1.09,'#248474',x,h+.54,-.46)
+   for(let j=0;j<3;j++)box(p,light,.15,.22,.07,x,.54+j*.52,.014)
+  }
+  for(const d of [-1,1])timber(d*1.21,.86,1,.81,'#8d4230')
+  fir(0,1.14,2.06)
+  for(let j=0;j<12;j++)ball(p,j%2?light:red,.075,.35*Math.sin(j*2),.42+j*.115,1.47)
+ }
+}
+
+preparePostcards(renderer,items,true)
