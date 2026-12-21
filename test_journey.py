@@ -26,8 +26,10 @@ with sync_playwright() as p:
    for k in range(6):
     click('#people button:nth-child('+str(k+1)+')')
     if i==1:
-     click('dialog .wide')
-     click('.bar .go')
+     click('dialog summary')
+     assert not a.locator('dialog [data-topic],dialog .wide').count()
+     click('.bar button')
+     continue
     if k==0 and i==2:
      click('dialog .read')
      a.wait_for_selector('.pair')

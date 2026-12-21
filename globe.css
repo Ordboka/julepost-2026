@@ -130,3 +130,7 @@ select{width:100%;padding:10px;margin:8px 0;background:#fff;color:inherit;border
 .rail #shake,.sky #shake{width:auto;font-size:13px}
 @media(max-width:820px){.rail #shake,.sky #shake{padding:5px}}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:20px}.pair p{font-size:15px}@media(max-width:520px){.pair{display:block}}
+
+.rail{background:radial-gradient(ellipse at 63% 48%,#756292 4%,#28305a 47%,#080c21 88%);--glass:linear-gradient(145deg,#242242ed,#11142de6)}
+.sample{padding:16px 20px;border:1px dashed #ba833b;border-radius:9px;background:#ffe9b3}.sample p{margin-bottom:0}
+.rail dialog summary{cursor:pointer;font-weight:bold}.rail dialog details{margin:13px 0}
