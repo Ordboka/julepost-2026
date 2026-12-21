@@ -1,4 +1,4 @@
-﻿import * as T from './vendor/three.module.min.js'
+import * as T from './vendor/three.module.min.js'
 
 // Reuse the active WebGL context to photograph each miniature once, without
 // the passing train, labels, or other stops obscuring the view.
@@ -7,7 +7,7 @@ export function preparePostcards(renderer,models,rail){
  window.stopPicture=i=>{
   if(pictures.has(i))return pictures.get(i)
   const scene=new T.Scene(),model=models[i].clone()
-  model.position.set(0,0,0);model.quaternion.identity();model.visible=true
+  model.position.set(0,0,0);model.quaternion.identity();model.scale.setScalar(1);model.visible=true
   model.traverse(o=>{
    if(o.isSprite&&o.renderOrder>=5)o.visible=false
   })

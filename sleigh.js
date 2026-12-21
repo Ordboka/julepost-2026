@@ -1,3 +1,4 @@
+import {destination} from './destinations.js'
 import {preparePostcards} from './postcards.js'
 import * as T from './vendor/three.module.min.js'
 import land from './coasts.js'
@@ -307,6 +308,26 @@ clickable(mail,8)
 let fit,width,zoom=1,lon=7,lat=29,drag=null,travel=null,tour=false,arrived=-1,wait=0
 let position=geo(4,4),heading=geo(0,94),last=0
 const ray=new T.Raycaster()
+const locations=new Map()
+let local=null,entryTime=0
+function landAt(i,ms){
+ if(!locations.has(i))locations.set(i,destination(i,{group,box,ball,cone,disk,rod,thread,hot,vec,lit,light,ink,snow,gold,red,fir,present,palm,random,mesh}))
+ local=locations.get(i);local.reset();entryTime=ms
+ if(!reduce)canvas.animate([{opacity:.22},{opacity:1}],{duration:410,easing:'ease-out'})
+ layout()
+ $('#hint').textContent='Drag to look around · Tap the guide or gifts'
+ $('#home').title='Reset view'
+ $('#shake').title='Return to Earth'
+ canvas.setAttribute('aria-label','Explore the scene. Drag to look around, zoom, or press Enter to meet your guide.')
+}
+function leave(){
+ local=null
+ $('#shake').title='Fly the Christmas route'
+ canvas.setAttribute('aria-label','Christmas flight. Rotate the globe and choose a stop.')
+}
+function pauseTour(){
+ tour=false;travel=null
+}
 const tag=document.createElement('button')
 tag.id='arrival';tag.hidden=true;document.body.append(tag)
 tag.onclick=()=>{if(arrived>=0)visit(arrived)}
@@ -314,6 +335,7 @@ function layout(){
  const W=innerWidth,H=innerHeight,sec=$('section').getBoundingClientRect(),tray=$('.tray').getBoundingClientRect()
  const left=W>820?tray.right:0,top=W>820?0:sec.bottom,height=W>820?H:Math.max(H*.25,tray.top-top)
  width=W-left
+ local?.layout(W,H,left,top,width,height)
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(W,H,false)
  camera.aspect=W/H;camera.setViewOffset(W,H,-left/2,H/2-top-height/2,W,H)
  fit=Math.max(8.65*H/width,8.45*H/height)/Math.tan(camera.fov*rad/2)
@@ -325,10 +347,11 @@ function sync(){
  envelope.material.opacity=found.has(2)?.45:1
 }
 function overview(){
- tour=false;travel=null;tag.hidden=true;zoom=1;arrived=-1
+ leave();tour=false;travel=null;tag.hidden=true;zoom=1;arrived=-1
  $('#shake').textContent='Fly';info()
 }
 function depart(i,done){
+ leave()
  const from=position.clone(),to=nodes[i]
  const tangent=to.clone().addScaledVector(from,-from.dot(to))
  if(tangent.lengthSq()>.0001)heading=tangent.normalize()
@@ -341,30 +364,36 @@ function depart(i,done){
 function focus(i,done){
  if(i===6)return done()
  tour=false
- if(arrived===i){tag.hidden=true;travel=null;done();return}
+ if(arrived===i){tag.hidden=true;pauseTour();done();return}
  depart(i,done)
 }
 function fly(){
  if(travel||tour||arrived>=0)return overview()
  tour=true;depart(Math.max(0,nodes.findIndex((_,i)=>!seen.has(i))))
 }
-$('#home').onclick=()=>{overview();lat=29;lon=7}
+$('#home').onclick=()=>{if(local){pauseTour();local.reset();return}overview();lat=29;lon=7;draw(performance.now(),false)}
 $('#shake').onclick=fly
-window.snowGlobe={sync,focus,released:()=>{if(!travel)overview()}}
+window.snowGlobe={sync,focus,released:()=>{
+ if(local&&!travel&&!modal.open){
+  tag.hidden=false;$('#hint').textContent='Drag to look around · Map returns to the sleigh'
+ }else if(!travel&&!local)overview()
+}}
 function hit(e){
  ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),camera)
+ if(local)return local.tap(ray,e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2)?arrived:undefined
  const results=ray.intersectObjects([earth,...pick],true)
  for(const h of results){
   let o=h.object
   if(o===earth)return
   while(o&&o.userData.stop===undefined&&o.visible)o=o.parent
-  if(o?.visible&&o.userData.stop!==undefined)return o.userData.stop
+  if(o?.visible&&o.userData.stop!==undefined&&h.object.visible)return o.userData.stop
  }
 }
 const pointers=new Map()
 let pinch
 function distance(){const [a,b]=pointers.values();return Math.hypot(a.x-b.x,a.y-b.y)}
 canvas.onpointerdown=e=>{
+ if(local)pauseTour()
  canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,e)
  drag={x:e.clientX,y:e.clientY,lat,lon}
  if(pointers.size>1){drag=null;pinch=zoom/distance()}
@@ -372,9 +401,18 @@ canvas.onpointerdown=e=>{
 canvas.onpointermove=e=>{
  if(!pointers.has(e.pointerId)){canvas.classList.toggle('pointing',hit(e)!==undefined);return}
  pointers.set(e.pointerId,e)
+ if(local&&pointers.size===2){
+  const span=distance();local.scale(span*pinch/zoom);pinch=zoom/span;return
+ }
  if(pointers.size===2){zoom=T.MathUtils.clamp(pinch*distance(),.76,1.92);return}
  if(!drag)return
  const dx=e.clientX-drag.x,dy=e.clientY-drag.y
+ if(local){
+  if(Math.abs(dx)+Math.abs(dy)>6||drag.moved){
+   local.move(dx,dy);drag.x=e.clientX;drag.y=e.clientY;drag.moved=true
+  }
+  return
+ }
  if(Math.abs(dx)+Math.abs(dy)>7){
   if(travel||tour||arrived>=0)overview()
   lon=drag.lon-dx*190/width;lat=T.MathUtils.clamp(drag.lat+dy*135/width,-80,80)
@@ -384,22 +422,25 @@ canvas.onpointercancel=e=>{pointers.delete(e.pointerId);drag=null}
 canvas.onpointerup=e=>{
  pointers.delete(e.pointerId)
  if(!drag)return
- const tap=Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8;drag=null
+ const tap=!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8;drag=null
  if(!tap)return
  const i=hit(e)
  if(i===8){overview();readNote(2)}
  else if(i===7)fly()
  else if(i!=null)visit(i)
 }
-canvas.onwheel=e=>{e.preventDefault();zoom=T.MathUtils.clamp(zoom-e.deltaY*.001,.76,1.92)}
+canvas.onwheel=e=>{e.preventDefault();if(local){pauseTour();local.scale(Math.exp(-e.deltaY*.001));return}zoom=T.MathUtils.clamp(zoom-e.deltaY*.001,.76,1.92)}
 canvas.onkeydown=e=>{
- if(e.key==='Enter')return nextStop()
+ if(e.key==='Enter')return local?visit(arrived):nextStop()
+ if(local&&e.key.startsWith('Arrow')){
+  e.preventDefault();pauseTour();local.move(({ArrowLeft:-36,ArrowRight:36})[e.key]||0,({ArrowUp:-30,ArrowDown:30})[e.key]||0);return
+ }
  if(e.key==='Escape')return overview()
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){overview();lon+=e.key==='ArrowRight'?18:-18}
 }
-function draw(ms){
- requestAnimationFrame(draw)
- if(modal.open&&ms-last<120)return
+function draw(ms,schedule=true){
+ if(schedule)requestAnimationFrame(draw)
+ if(modal.open&&ms-last<175)return
  last=ms
  const t=reduce?0:ms*.001
  let height=1.29,close=0,flight=0
@@ -417,13 +458,17 @@ function draw(ms){
     travel.landed=ms;arrived=i;wait=ms+5200
     lat=Math.asin(position.y)/rad;lon=Math.atan2(position.x,position.z)/rad
     tag.textContent='Meet '+people[i].name+' · '+people[i].product+'  →';tag.hidden=false
-    $('#hint').textContent='Meet '+people[i].name+' · '+people[i].product
+    landAt(i,ms)
     ding(784,988,1175)
    }
-   if(done&&(reduce||ms-travel.landed>850)){travel=null;tag.hidden=true;done()}
+   if(done){travel=null}
    else if(!done&&tour&&!reduce&&ms>wait)depart((i+1)%6)
   }
  }else if(arrived>=0){close=flight=1}
+ if(local){
+  local.draw(renderer,t,reduce?0:1-T.MathUtils.smoothstep(ms-entryTime,0,990))
+  return
+ }
  if(!travel&&arrived<0){
   const a=4+4*Math.sin(t*.32)
   position=geo(4+.85*Math.sin(t*.65),a);heading=geo(0,a+90)
@@ -445,17 +490,30 @@ function draw(ms){
  const center=geo(lat,lon),look=vec()
  camera.position.copy(center).multiplyScalar(fit/zoom)
  if(flight>0){
-  const distance=fit*(.33-.118*close)/zoom
+  const distance=fit*(.33-.19*close)/zoom
   const chase=position.clone().multiplyScalar(R+distance).addScaledVector(north,-distance*(.52+.28*close)).addScaledVector(east,distance*.18)
   // Blend in spherical coordinates to keep the camera outside the Earth.
   camera.position.copy(arc(center,chase.clone().normalize(),flight)).multiplyScalar(T.MathUtils.lerp(fit/zoom,chase.length(),flight))
   look.copy(position).multiplyScalar(flight*(R+1.1-.5*close))
  }
  camera.lookAt(look)
+ if(!flight)team.quaternion.copy(camera.quaternion).multiply(new T.Quaternion().setFromAxisAngle(vec(1,0,0),.22))
  key.position.copy(camera.position).add(vec(-8,9,1))
  labels.forEach((s,i)=>{
-  islands[i].visible=nodes[i].dot(flight>.5?position:center)>-.21
-  s.visible=flight<.2&&nodes[i].dot(center)>.15
+  // Treat each miniature as an upright pop-up anchored to its latitude
+  // and longitude. Its front follows the camera, even south of the equator.
+  const visible=nodes[i].dot(flight>.5?position:center)
+  const island=islands[i]
+  island.visible=visible>.035
+  island.quaternion.copy(camera.quaternion)
+  island.rotateX(.39)
+  island.position.copy(nodes[i]).multiplyScalar(R+.47)
+  island.scale.setScalar(T.MathUtils.smoothstep(visible,.035,.23))
+  if(island.visible){
+   const toward=camera.position.clone().sub(island.position).normalize()
+   island.position.addScaledVector(toward,.76)
+  }
+  s.visible=flight<.2&&visible>.19
   const w=width<510?3.38:2.55;s.scale.set(w,w*.23,1)
  })
  aurora.uniforms.time.value=t

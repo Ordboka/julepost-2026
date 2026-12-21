@@ -22,9 +22,20 @@ with sync_playwright() as p:
    click('[data-act=enter]')
    a.wait_for_function('!!window.snowGlobe')
    print(w,a.locator('h1').inner_text(),flush=True)
-   click('#shake')
+   if i!=2:click('#shake')
    for k in range(6):
     click('#people button:nth-child('+str(k+1)+')')
+    if i==2:
+     a.wait_for_selector('#arrival')
+     assert not a.locator('dialog').is_visible()
+     if k==0:
+      a.mouse.move(w*.64,h*.5)
+      a.mouse.down()
+      a.mouse.move(w*.72,h*.48,steps=3)
+      a.mouse.up()
+      a.mouse.wheel(0,-100)
+      click('#home')
+     click('#arrival')
     if i>0:
      a.wait_for_function("document.querySelector('.postcard img')?.naturalWidth>0")
      assert a.evaluate("! /Bergen|Lalibela|San Fernando|Sydney|Oaxaca|Qu?bec|Oslo|Trondheim|Seattle|Portland|Madrid|Santiago/i.test(document.body.innerText)")
@@ -39,6 +50,7 @@ with sync_playwright() as p:
      click('.bar button')
     click('[data-topic]')
     click('.bar button')
+    if i==2:a.wait_for_selector('#arrival')
    click('#next')
    a.wait_for_url('**/index.html?page=*',wait_until='domcontentloaded')
   for _ in range(2):click('[data-act=gift]')
