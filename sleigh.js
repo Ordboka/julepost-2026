@@ -2,8 +2,12 @@ import {destination} from './destinations.js'
 import {preparePostcards} from './postcards.js'
 import * as T from './vendor/three.module.min.js'
 import land from './coasts.js'
+import {film} from './film.js'
+import {fireworks} from './fireworks.js'
+import {skies} from './skies.js'
 const canvas=$('#globe'),renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true})
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.05,190)
+const look=film(renderer,{strength:.75,onChange:()=>layout()})
 const tau=Math.PI*2,rad=Math.PI/180,R=6,up=new T.Vector3(0,1,0),pick=[],labels=[],presents=[],lanterns=[]
 const vec=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 function geo(lat,lon){return vec(Math.cos(lat*rad)*Math.sin(lon*rad),Math.sin(lat*rad),Math.cos(lat*rad)*Math.cos(lon*rad))}
@@ -98,7 +102,7 @@ for(let i=0;i<3400;i++){
  stars.push(v.x,v.y,v.z)
 }
 const glitter=new T.BufferGeometry();glitter.setAttribute('position',new T.Float32BufferAttribute(stars,3))
-scene.add(new T.Points(glitter,new T.PointsMaterial({size:.085,color:0xffedcb})))
+scene.add(new T.Points(glitter,new T.PointsMaterial({size:1.7,sizeAttenuation:false,color:0xffedcb})))
 for(let j=0;j<6;j++){
  const points=[]
  for(let k=0;k<=60;k++)points.push(arc(nodes[j],nodes[(j+1)%6],k/60).multiplyScalar(R+.1+.31*Math.sin(k*Math.PI/60)))
@@ -286,7 +290,7 @@ for(const d of [-1,1]){
   rod(o,'#673321',a.clone().lerp(b,.47),vec(.39,.74,side*.167),.022)
   for(const x of [-.21,.21]){
    const leg=group(o,x,-.08,side*.091)
-   legs.push({leg,phase:x*7+side+d})
+   leg.name=String(x*7+side+d);legs.push({leg,phase:x*7+side+d})
    box(leg,coat,.067,.33,.069,0,-.158)
    box(leg,ink,.084,.085,.08,.012,-.337)
   }
@@ -305,17 +309,35 @@ const envelope=sprite(mail,paint(256,160,c=>{
 }),1.05,.66,0,0,0)
 clickable(mail,8)
 
-let fit,width,zoom=1,lon=7,lat=29,drag=null,travel=null,tour=false,arrived=-1,wait=0
+// Eighteen stars wait along the route for anyone who takes the reins.
+const starShape=new T.Shape()
+for(let k=0;k<10;k++){const r=k%2?.075:.17,a=k*Math.PI/5;starShape[k?'lineTo':'moveTo'](r*Math.sin(a),r*Math.cos(a))}
+const starGeo=new T.ExtrudeGeometry(starShape,{depth:.05,bevelEnabled:false}).center(),starField=group(root),catchable=[]
+starField.visible=false
+for(let j=0;j<6;j++)for(let k=0;k<3;k++){
+ const a=nodes[j],b=nodes[(j+1)%6],p=arc(a,b,.24+k*.26),side=a.clone().cross(b).normalize()
+ p.addScaledVector(side,.13*Math.sin(j*2.1+k*2.4)).normalize()
+ const o=group(starField);o.position.copy(p).multiplyScalar(R+1.29);mesh(o,starGeo,light);hot(o,0,0,-.02,.85)
+ catchable.push({o,p,got:false})
+}
+const sparks=fireworks(root,{max:3400,size:.12}),buffer=new T.Vector2()
+const air=skies({root,group,mesh,ball,box,cone,disk,rod,vec,geo,arc,nodes,islands,present,earth,land,R,sparks,lit,say})
+air.changed=()=>{sync();gift.lastChild.textContent=air.delivered.size+' / 6'}
+let reins=null,glide=null
+let middle=0,horizon=0,fit,width,zoom=1,lon=7,lat=29,drag=null,travel=null,tour=false,arrived=-1,wait=0
 let position=geo(4,4),heading=geo(0,94),last=0
 const ray=new T.Raycaster()
 const locations=new Map()
 let local=null,entryTime=0
+// A copy of the sleigh for the scenes to send across their own sky.
+function rider(){const o=team.clone();o.scale.setScalar(1);o.quaternion.identity();o.visible=true;return o}
 function landAt(i,ms){
- if(!locations.has(i))locations.set(i,destination(i,{group,box,ball,cone,disk,rod,thread,hot,vec,lit,light,ink,snow,gold,red,fir,present,palm,random,mesh}))
+ reinsButton.hidden=true
+ if(!locations.has(i))locations.set(i,destination(i,{group,box,ball,cone,disk,rod,thread,hot,vec,lit,light,ink,snow,gold,red,fir,present,palm,random,mesh,rider}))
  local=locations.get(i);local.reset();entryTime=ms
  if(!reduce)canvas.animate([{opacity:.22},{opacity:1}],{duration:410,easing:'ease-out'})
  layout()
- $('#hint').textContent='Drag to look around · Tap the guide or gifts'
+ $('#hint').textContent=reduce?'Drag to look around · Tap the guide or gifts':'Tap to drop presents, or tap the sky! '+(local.hint||'')
  $('#home').title='Reset view'
  $('#shake').title='Return to Earth'
  canvas.setAttribute('aria-label','Explore the scene. Drag to look around, zoom, or press Enter to meet your guide.')
@@ -330,32 +352,135 @@ function pauseTour(){
 }
 const tag=document.createElement('button')
 tag.id='arrival';tag.hidden=true;document.body.append(tag)
-tag.onclick=()=>{if(arrived>=0)visit(arrived)}
+tag.onclick=()=>{
+ if(reins){const i=reins.near;if(i>=0){tour=false;depart(i)}return}
+ if(arrived>=0)visit(arrived)
+}
+const reinsButton=document.createElement('button')
+reinsButton.id='reins';reinsButton.textContent='★ Take the reins';reinsButton.hidden=true;document.body.append(reinsButton)
+const caught=()=>catchable.filter(s=>s.got).length
+// A passing remark takes over the hint line for a moment.
+let remark=0
+function say(text){if(!reins)return;clearTimeout(remark);$('#hint').textContent=text;remark=setTimeout(()=>{remark=0;if(reins)reinsHint()},3600)}
+function reinsHint(){if(remark)return;$('#hint').textContent=caught()===catchable.length?'Every star caught! Keep flying as long as you like.':(matchMedia('(pointer:coarse)').matches?'Hold where you want to fly':'← → steer · ↑ faster · or hold the mouse')+' · ★ '+caught()+' / '+catchable.length}
+// Ease the camera and sleigh out of wherever they are, so changing mode never jumps.
+function ease(ms=1100){if(!reduce)glide={at:performance.now(),ms,camera:camera.position.clone(),turn:camera.quaternion.clone(),team:team.position.clone(),teamTurn:team.quaternion.clone(),size:team.scale.x}}
+reinsButton.onclick=()=>{
+ overview();ease()
+ position=nodes[0].clone().lerp(geo(8,-18),.55).normalize()
+ const to=catchable[0].p;heading=to.clone().addScaledVector(position,-position.dot(to)).normalize()
+ reins={turn:0,keys:new Set(),drag:0,push:0,speed:.2,near:-1,view:heading.clone(),goal:null,boost:0}
+ air.start(position,heading);gift.hidden=false
+ if(caught()===catchable.length)catchable.forEach(s=>{s.got=false;s.o.visible=true})
+ starField.visible=true;reinsButton.hidden=true;canvas.classList.add('steering')
+ $('#shake').textContent='Map';$('#shake').title='Return to the globe';reinsHint();canvas.focus({preventScroll:true})
+ window.Carols?.mood({bells:1});ding(784,988,1175,1568)
+}
+const steering={ArrowLeft:-1,a:-1,A:-1,ArrowRight:1,d:1,D:1},throttle={ArrowUp:'fast',w:'fast',W:'fast',ArrowDown:'slow',s:'slow',S:'slow'}
+// An arrow under the title always points to the closest star.
+const compass=document.createElement('div')
+compass.id='compass';compass.hidden=true;compass.setAttribute('aria-hidden','true')
+compass.innerHTML='<svg viewBox="0 0 48 48"><path d="M24 5l12 22-12-6-12 6z"/></svg><b>★</b>';document.body.append(compass)
+// The present button works anywhere. Over a stop, the parcel finds its own way down.
+const gift=document.createElement('button')
+gift.id='gift';gift.hidden=true;gift.title='Drop a present (Space)';gift.setAttribute('aria-label','Drop a present')
+gift.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><path class="lid" d="M4 11h24v5H4z"/><path class="box" d="M6 16h20v12H6z"/><path class="tie" d="M14 11h4v17h-4zM16 11c-7 0-9-7-5-8 3-.6 5 4 5 8 0-4 2-8.600 5-8 4 1 2 8-5 8z"/></svg><span>0 / 6</span>'
+document.body.append(gift)
+function dropPresent(){if(reins&&!modal.open)air.drop(team.position,position,heading,reins.near)}
+gift.onclick=()=>{dropPresent();canvas.focus({preventScroll:true})}
+// Press where you want to go: left or right of the sleigh turns, higher up flies faster.
+function aimAt(e){
+ const x=(e.clientX-middle)/Math.max(110,width*.3),y=(e.clientY-horizon)/(innerHeight*.3)
+ reins.drag=T.MathUtils.clamp(Math.sign(x)*Math.max(0,Math.abs(x)-.08),-1,1);reins.push=T.MathUtils.clamp(-y,-.5,1)
+}
+addEventListener('keydown',e=>{
+ if(!reins||modal.open)return
+ if(e.key==='Escape')return overview()
+ if(e.key===' '&&!e.target.closest?.('button')){e.preventDefault();if(!e.repeat)dropPresent();return}
+ if(e.key in steering){e.preventDefault();reins.keys.add(steering[e.key])}
+ if(e.key in throttle){e.preventDefault();reins.keys.add(throttle[e.key])}
+})
+addEventListener('keyup',e=>{reins?.keys.delete(steering[e.key]??throttle[e.key])})
+addEventListener('blur',()=>{if(reins){reins.keys.clear();reins.drag=reins.push=0}})
+function steer(dt,t){
+ const keys=reins.keys,hands=(keys.has(1)?1:0)-(keys.has(-1)?1:0)+reins.drag
+ // Keep one star as the goal until it is caught or another is clearly closer.
+ let best=null
+ for(const s of catchable)if(!s.got&&(!best||s.p.angleTo(position)<best.p.angleTo(position)))best=s
+ if(!reins.goal||reins.goal.got||best&&best.p.angleTo(position)<reins.goal.p.angleTo(position)-.2)reins.goal=best
+ let bearing=0,assist=0
+ compass.hidden=!reins.goal
+ if(reins.goal){
+  const p=reins.goal.p,to=p.clone().addScaledVector(position,-p.dot(position)),gap=p.angleTo(position)
+  bearing=Math.atan2(to.dot(heading.clone().cross(position)),to.dot(heading))
+  compass.firstChild.style.transform=`rotate(${bearing}rad)`
+  // The reindeer know the way: with loose reins they lean toward a star just ahead.
+  if(!hands&&gap<.75&&Math.abs(bearing)<.7)assist=T.MathUtils.clamp(bearing*1.3,-.45,.45)
+ }
+ const want=T.MathUtils.clamp(hands+assist,-1,1),throttled=(keys.has('fast')?1:0)-(keys.has('slow')?.55:0)+reins.push
+ // Ease into a turn and straighten up a little quicker.
+ reins.turn+=(want-reins.turn)*(1-Math.exp(-dt*(Math.abs(want)>Math.abs(reins.turn)?3.4:6)))
+ const cruise=.3*(1+.75*T.MathUtils.clamp(throttled,-.55,1))*(1-.2*Math.abs(reins.turn))*(1+.6*reins.boost)
+ reins.boost=Math.max(0,reins.boost-dt/2.8)
+ reins.speed+=(cruise-reins.speed)*(1-Math.exp(-dt*2.2))
+ heading.applyAxisAngle(position,-reins.turn*1.2*dt)
+ const axis=position.clone().cross(heading).normalize(),step=reins.speed*dt
+ position.applyAxisAngle(axis,step).normalize()
+ heading.applyAxisAngle(axis,step).addScaledVector(position,-heading.dot(position)).normalize()
+ reins.view.lerp(heading,1-Math.exp(-dt*4.2)).addScaledVector(position,-reins.view.dot(position)).normalize()
+ for(const s of catchable){
+  if(s.got)continue
+  // Nearby stars drift over to meet the sleigh, so a near miss still counts.
+  const gap=s.p.angleTo(position)
+  if(gap<.27)s.o.position.lerp(team.position,1-Math.exp(-dt*(.27-gap)*26))
+  else s.o.position.lerp(s.p.clone().multiplyScalar(R+1.29),1-Math.exp(-dt*3))
+  if(gap>.14)continue
+  s.got=true;s.o.visible=false
+  const n=caught();window.Carols?.star(n-1);reinsHint()
+  sparks.burst(s.o.position,{scale:.75,n:70,palette:sparks.palettes[0]})
+  if(n===catchable.length)for(let k=0;k<9;k++){
+   const p=position.clone().multiplyScalar(R+3.1).addScaledVector(heading,3.5).addScaledVector(heading.clone().cross(position),(k%3-1)*2.4)
+   sparks.burst(p,{shape:['star','ball','heart'][k%3],scale:1.7,delay:.3+k*.42,n:170});window.Carols?.sfx('boom',.3+k*.42)
+  }
+ }
+ const near=nodes.findIndex(n=>n.angleTo(position)<.34)
+ if(near!==reins.near){
+  reins.near=near;tag.hidden=near<0
+  gift.classList.toggle('ready',near>=0&&!air.delivered.has(near));if(near>=0){tag.textContent='Land here · '+people[near].product;ding(988,1319);if(!air.delivered.size)say(matchMedia('(pointer:coarse)').matches?'Tap the parcel to drop a present here.':'Press Space to drop a present here.')}
+ }
+}
 function layout(){
  const W=innerWidth,H=innerHeight,sec=$('section').getBoundingClientRect(),tray=$('.tray').getBoundingClientRect()
  const left=W>820?tray.right:0,top=W>820?0:sec.bottom,height=W>820?H:Math.max(H*.25,tray.top-top)
  width=W-left
  local?.layout(W,H,left,top,width,height)
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(W,H,false)
+ renderer.setPixelRatio(look.ratio());renderer.setSize(W,H,false)
  camera.aspect=W/H;camera.setViewOffset(W,H,-left/2,H/2-top-height/2,W,H)
  fit=Math.max(8.65*H/width,8.45*H/height)/Math.tan(camera.fov*rad/2)
  document.documentElement.style.setProperty('--cx',(W+left)*50/W+'%')
- tag.style.left=(left+width/2)+'px';tag.style.top=(top+height-65)+'px'
+ middle=left+width/2;horizon=top+height*.62;compass.style.left=middle+'px';compass.style.top=top+18+'px'
+ for(const b of [tag,reinsButton]){b.style.left=(left+width/2)+'px';b.style.top=(top+height-65)+'px'}
+ gift.style.left=left+width-(W>820?104:70)+'px';gift.style.top=top+height-(W>820?150:142)+'px'
 }
 function sync(){
- presents.forEach((o,i)=>{o.visible=seen.has(i);labels[i].material.color.set(seen.has(i)?'#91ffb7':'white')})
+ presents.forEach((o,i)=>{o.visible=seen.has(i)||air.delivered.has(i);labels[i].material.color.set(seen.has(i)?'#91ffb7':'white')})
  envelope.material.opacity=found.has(2)?.45:1
 }
 function overview(){
- leave();tour=false;travel=null;tag.hidden=true;zoom=1;arrived=-1
+ if(!local&&(travel||reins||arrived>=0))ease()
+ leave();tour=false;stopSteering();reinsButton.hidden=reduce
+ travel=null;tag.hidden=true;zoom=1;arrived=-1
  $('#shake').textContent='Fly';info()
 }
+function stopSteering(){reins=null;compass.hidden=gift.hidden=true;clearTimeout(remark);remark=0;catchable.forEach(s=>s.o.position.copy(s.p).multiplyScalar(R+1.29));canvas.classList.remove('steering');starField.visible=false;window.Carols?.mood({bells:0})}
 function depart(i,done){
- leave()
+ const flying=!!reins
+ if(!local)ease(700)
+ leave();stopSteering();reinsButton.hidden=true;window.Carols?.mood({bells:.7})
  const from=position.clone(),to=nodes[i]
  const tangent=to.clone().addScaledVector(from,-from.dot(to))
  if(tangent.lengthSq()>.0001)heading=tangent.normalize()
- travel={i,from,to,done,continuing:arrived>=0,start:performance.now(),duration:reduce?0:(done?950:3800)+from.angleTo(to)*(done?490:1800),landed:0}
+ travel={i,from,to,done,continuing:arrived>=0||flying,start:performance.now(),duration:reduce?0:(done?950:3800)+from.angleTo(to)*(done?490:1800),landed:0}
  arrived=-1;tag.hidden=true;zoom=1
  $('#hint').textContent='Delivery '+(i+1)+' of 6 · '+people[i].product
  $('#shake').textContent='Map'
@@ -368,7 +493,7 @@ function focus(i,done){
  depart(i,done)
 }
 function fly(){
- if(travel||tour||arrived>=0)return overview()
+ if(travel||tour||arrived>=0||reins)return overview()
  tour=true;depart(Math.max(0,nodes.findIndex((_,i)=>!seen.has(i))))
 }
 $('#home').onclick=()=>{if(local){pauseTour();local.reset();return}overview();lat=29;lon=7;draw(performance.now(),false)}
@@ -395,12 +520,14 @@ function distance(){const [a,b]=pointers.values();return Math.hypot(a.x-b.x,a.y-
 canvas.onpointerdown=e=>{
  if(local)pauseTour()
  canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,e)
+ if(reins){drag={steer:true};aimAt(e);return}
  drag={x:e.clientX,y:e.clientY,lat,lon}
  if(pointers.size>1){drag=null;pinch=zoom/distance()}
 }
 canvas.onpointermove=e=>{
  if(!pointers.has(e.pointerId)){canvas.classList.toggle('pointing',hit(e)!==undefined);return}
  pointers.set(e.pointerId,e)
+ if(drag?.steer){if(reins)aimAt(e);return}
  if(local&&pointers.size===2){
   const span=distance();local.scale(span*pinch/zoom);pinch=zoom/span;return
  }
@@ -418,19 +545,22 @@ canvas.onpointermove=e=>{
   lon=drag.lon-dx*190/width;lat=T.MathUtils.clamp(drag.lat+dy*135/width,-80,80)
  }
 }
-canvas.onpointercancel=e=>{pointers.delete(e.pointerId);drag=null}
+canvas.onpointercancel=e=>{pointers.delete(e.pointerId);drag=null;if(reins)reins.drag=reins.push=0}
 canvas.onpointerup=e=>{
  pointers.delete(e.pointerId)
+ if(drag?.steer){drag=null;if(reins)reins.drag=reins.push=0;return}
  if(!drag)return
  const tap=!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8;drag=null
  if(!tap)return
  const i=hit(e)
+ if(local&&i==null){if(!reduce)local.play(ray,e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);return}
  if(i===8){overview();readNote(2)}
  else if(i===7)fly()
  else if(i!=null)visit(i)
 }
 canvas.onwheel=e=>{e.preventDefault();if(local){pauseTour();local.scale(Math.exp(-e.deltaY*.001));return}zoom=T.MathUtils.clamp(zoom-e.deltaY*.001,.76,1.92)}
 canvas.onkeydown=e=>{
+ if(reins)return
  if(e.key==='Enter')return local?visit(arrived):nextStop()
  if(local&&e.key.startsWith('Arrow')){
   e.preventDefault();pauseTour();local.move(({ArrowLeft:-36,ArrowRight:36})[e.key]||0,({ArrowUp:-30,ArrowDown:30})[e.key]||0);return
@@ -441,6 +571,7 @@ canvas.onkeydown=e=>{
 function draw(ms,schedule=true){
  if(schedule)requestAnimationFrame(draw)
  if(modal.open&&ms-last<175)return
+ const dt=Math.min(.06,(ms-last)/1000);look.pace(ms,modal.open)
  last=ms
  const t=reduce?0:ms*.001
  let height=1.29,close=0,flight=0
@@ -453,12 +584,14 @@ function draw(ms,schedule=true){
   height+=Math.sin(u*Math.PI)*.86
   flight=travel.continuing?1:T.MathUtils.smoothstep(f,0,.34)
   close=Math.max(travel.continuing?1-T.MathUtils.smoothstep(f,0,.3):0,T.MathUtils.smoothstep(f,.58,1))
+  // One present goes ahead of the sleigh, down to the square below.
+  if(!reduce&&!travel.sent&&f>.7){travel.sent=true;air.deliver(team.position,i,Math.max(.5,duration*.27/1000))}
   if(f===1){
    if(!travel.landed){
     travel.landed=ms;arrived=i;wait=ms+5200
     lat=Math.asin(position.y)/rad;lon=Math.atan2(position.x,position.z)/rad
     tag.textContent='Meet '+people[i].name+' · '+people[i].product+'  →';tag.hidden=false
-    landAt(i,ms)
+    window.Carols?.mood({bells:0});landAt(i,ms)
     ding(784,988,1175)
    }
    if(done){travel=null}
@@ -467,9 +600,11 @@ function draw(ms,schedule=true){
  }else if(arrived>=0){close=flight=1}
  if(local){
   local.draw(renderer,t,reduce?0:1-T.MathUtils.smoothstep(ms-entryTime,0,990))
+  look.glow(.85)
   return
  }
- if(!travel&&arrived<0){
+ if(reins){if(!modal.open)steer(dt,t);flight=1}
+ else if(!travel&&arrived<0){
   const a=4+4*Math.sin(t*.32)
   position=geo(4+.85*Math.sin(t*.65),a);heading=geo(0,a+90)
  }
@@ -479,7 +614,7 @@ function draw(ms,schedule=true){
  team.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(tangent,position,side))
  team.position.copy(position).multiplyScalar(R+height+.09*Math.sin(t*2.2)).addScaledVector(east,-1.03*close).addScaledVector(north,1.34*close)
  team.quaternion.slerp(new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(east,position,north.clone().negate())),close)
- team.rotateX(-1.54*(1-flight)-.34*close)
+ team.rotateX(-1.54*(1-flight)-.34*close+(reins?reins.turn*.42:0))
  team.scale.setScalar(1.28-.63*flight-.12*close)
  team.rotateZ(.042*Math.sin(t*2))
  legs.forEach(({leg,phase})=>leg.rotation.z=Math.sin(t*9+phase)*.54)
@@ -487,17 +622,39 @@ function draw(ms,schedule=true){
  sparkles.forEach((s,i)=>s.scale.setScalar(.01+.037*(.5+.5*Math.sin(t*5+i))))
  lanterns[0].rotation.z=t*.47
  envelope.position.y=.095*Math.sin(t*1.5)
- const center=geo(lat,lon),look=vec()
+ const center=geo(lat,lon),gaze=vec()
  camera.position.copy(center).multiplyScalar(fit/zoom)
- if(flight>0){
+ camera.up.copy(up)
+ if(reins){
+  // Ride just behind and above the sleigh, looking over the curve of the Earth.
+  const back=T.MathUtils.clamp(fit*.15,4.2,7.4)/zoom
+  camera.position.copy(position).multiplyScalar(R+1.5+back*.5).addScaledVector(reins.view,-back)
+  gaze.copy(position).multiplyScalar(R+1.15).addScaledVector(reins.view.clone().lerp(heading,.5),1.7);camera.up.copy(position)
+  const spin=t*2
+  catchable.forEach((s,i)=>{if(!s.got){s.o.quaternion.copy(camera.quaternion);s.o.children[0].rotation.y=spin+i}})
+ }else if(flight>0){
   const distance=fit*(.33-.19*close)/zoom
   const chase=position.clone().multiplyScalar(R+distance).addScaledVector(north,-distance*(.52+.28*close)).addScaledVector(east,distance*.18)
   // Blend in spherical coordinates to keep the camera outside the Earth.
   camera.position.copy(arc(center,chase.clone().normalize(),flight)).multiplyScalar(T.MathUtils.lerp(fit/zoom,chase.length(),flight))
-  look.copy(position).multiplyScalar(flight*(R+1.1-.5*close))
+  gaze.copy(position).multiplyScalar(flight*(R+1.1-.5*close))
  }
- camera.lookAt(look)
+ camera.lookAt(gaze)
  if(!flight)team.quaternion.copy(camera.quaternion).multiply(new T.Quaternion().setFromAxisAngle(vec(1,0,0),.22))
+ if(glide){
+  const f=(performance.now()-glide.at)/glide.ms,k=f*f*(3-2*f)
+  if(f>=1)glide=null
+  else{
+   // Swing around the Earth, never through it.
+   const r=T.MathUtils.lerp(glide.camera.length(),camera.position.length(),k)
+   camera.position.copy(arc(glide.camera.clone().normalize(),camera.position.clone().normalize(),k)).multiplyScalar(r)
+   camera.quaternion.slerpQuaternions(glide.turn,camera.quaternion.clone(),k)
+   const h=T.MathUtils.lerp(glide.team.length(),team.position.length(),k)
+   team.position.copy(arc(glide.team.clone().normalize(),team.position.clone().normalize(),k)).multiplyScalar(h)
+   team.quaternion.slerpQuaternions(glide.teamTurn,team.quaternion.clone(),k)
+   team.scale.setScalar(T.MathUtils.lerp(glide.size,team.scale.x,k))
+  }
+ }
  key.position.copy(camera.position).add(vec(-8,9,1))
  labels.forEach((s,i)=>{
   // Treat each miniature as an upright pop-up anchored to its latitude
@@ -508,18 +665,23 @@ function draw(ms,schedule=true){
   island.quaternion.copy(camera.quaternion)
   island.rotateX(.39)
   island.position.copy(nodes[i]).multiplyScalar(R+.47)
-  island.scale.setScalar(T.MathUtils.smoothstep(visible,.035,.23))
+  // Stops duck a little as the sleigh passes over, so they never block the way ahead.
+  const over=reins?T.MathUtils.smoothstep(Math.acos(Math.min(1,visible)),.08,.5):1
+  island.scale.setScalar(T.MathUtils.smoothstep(visible,.035,.23)*(.5+.5*over))
   if(island.visible){
    const toward=camera.position.clone().sub(island.position).normalize()
-   island.position.addScaledVector(toward,.76)
+   island.position.addScaledVector(toward,reins?.76*over:.76)
   }
-  s.visible=flight<.2&&visible>.19
-  const w=width<510?3.38:2.55;s.scale.set(w,w*.23,1)
+  s.visible=reins?visible>.6&&visible<.93&&nodes[i].dot(reins.view)>.2:flight<.2&&visible>.19
+  const w=reins?1.9:width<510?3.38:2.55;s.scale.set(w,w*.23,1)
  })
  aurora.uniforms.time.value=t
- renderer.render(scene,camera)
+ team.updateMatrixWorld();air.update(t,dt,{reins,position,heading,team,flying:glide?0:reins?1:flight*(1-close),camera})
+ sparks.update(t,renderer.getDrawingBufferSize(buffer).y)
+ renderer.render(scene,camera);look.glow()
 }
 addEventListener('resize',layout);new ResizeObserver(layout).observe($('.tray'))
+reinsButton.hidden=reduce
 layout();sync();draw(0);$('#veil').classList.add('gone')
 
 preparePostcards(renderer,islands,false)

@@ -28,7 +28,9 @@ function ding(...notes){
 }
 $('#sound').textContent=sound?'♫ On':'♫ Off'
 $('#sound').setAttribute('aria-pressed',sound)
-$('#sound').onclick=function(){sound=!sound;try{localStorage.storySound=sound?'on':'off'}catch{}this.textContent=sound?'♫ On':'♫ Off';this.setAttribute('aria-pressed',sound);ding(523,659,784)}
+$('#sound').onclick=function(){sound=!sound;try{localStorage.storySound=sound?'on':'off'}catch{}this.textContent=sound?'♫ On':'♫ Off';this.setAttribute('aria-pressed',sound);ding(523,659,784);Carols.enable(sound)}
+Carols.ready(['globe','rail','sleigh'][level-1],sound)
+Carols.mood({wind:level===3?.8:.45})
 function panel(html,buttons){
  modal.innerHTML=html+'<div class="bar"></div>'
  buttons.forEach(([text,fn],i)=>{let b=document.createElement('button');b.textContent=text;b.onclick=fn;if(i===buttons.length-1)b.className='go';$('.bar').append(b)})

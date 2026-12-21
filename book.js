@@ -82,6 +82,17 @@ function rustle(){
 function musicBox(){chime([784,784,784,0,784,784,784,0,784,988,659,698,784],.16,.06,'sine')}
 function thump(){const a=audio();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(60,t+.15);g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.25)}
 
+// The sky show plays once the lid is off. It needs WebGL and is skipped for reduced motion.
+const canShow=!reduce&&(()=>{try{const g=document.createElement('canvas').getContext('webgl2');g?.getExtension('WEBGL_lose_context')?.loseContext();return !!g}catch{return false}})()
+let showing=false,showModule=null
+const loadShow=()=>showModule??=import('./finale.js').catch(e=>{showModule=null;throw e})
+function sky(after){
+ if(showing)return
+ showing=true
+ const done=()=>{showing=false;Carols.play('book');after?.()}
+ loadShow().then(m=>document.fonts.load('700 40px Fraunces').catch(()=>{}).then(()=>m.finale({button:choice?'Back to the book →':'Choose your present →',onClose:done}))).catch(done)
+}
+
 // ---------- page rendering ----------
 const order=(c,i)=>{const o=CH[c].roster[i].topics.map((_,j)=>j);if(c===2&&i<lineups.length)o.unshift(o.pop());return o}
 const key=(c,i,n)=>(c+1)+'-'+i+'-'+n
@@ -132,10 +143,11 @@ const R={
 function noteAt(id){return id in NOTES?NOTES[id]:null}
 function giftCaption(){return !allDone()?'Meet all eighteen villagers to open it.':giftStage===0?'Tap the bow to untie it.':giftStage===1?'Now lift the lid.':'Merry Christmas!'}
 function giftText(){
+ const again=canShow?' <button class="plain" data-act="sky">See the fireworks again</button>':''
  if(!allDone())return `<div class="kick">The Gift</div><h2>Not yet…</h2><p class="lede">There is a present under the tree with your name on it. Meet all eighteen villagers to open it.</p>`
  if(!choice&&giftStage<2)return `<div class="kick">The Gift</div><h2>Merry Christmas, <i>Dad!</i></h2><p class="lede drop">There is a present under the tree with your name on it. Untie the ribbon and lift the lid to see what’s inside.</p><p class="hand">Go on, it’s for you.</p>`
  if(choice&&!changing)return `<div class="kick">Your choice</div><div class="chosen"><h2>${esc(choice)}</h2><div class="wax" aria-hidden="true">✓</div></div>
-  <p>Tell Benjamin which subscription you chose. Nothing has been ordered or sent. We’ll set it up together.</p><p class="sign">Merry Christmas!<br>Benjamin</p><button class="plain" data-act="change">Change gift</button>`
+  <p>Tell Benjamin which subscription you chose. Nothing has been ordered or sent. We’ll set it up together.</p><p class="sign">Merry Christmas!<br>Benjamin</p><button class="plain" data-act="change">Change gift</button>${again}`
  const v=people.find(v=>v.plans[pending])
  return `<div class="kick">The Gift</div><h2 class="small">Merry Christmas, <i>Dad!</i></h2><p>I’m giving you an AI subscription and an evening together to set it up. Pick whichever one sounds most useful to you.</p>
   <div class="tickets" role="radiogroup" aria-label="Your subscription">${offers.map(o=>{const w=people.find(v=>v.plans[o]);return `<button role="radio" aria-checked="${o===pending}" class="ticket${o===pending?' sel':''}" data-act="pick" data-plan="${esc(o)}"><b>${esc(o)}</b><small>${w.company}</small></button>`}).join('')}</div>
@@ -380,17 +392,19 @@ const ACT={
  moon:el=>{flash(el,'shooting',1300);chime([1760,2349],.15,.03,'sine')},
  gift:()=>{
   if(!allDone())return toast('Meet all eighteen villagers to open your present.')
-  if(giftStage>=2)return bells()
+  if(giftStage>=2)return canShow?sky():bells()
   giftStage++
   $$('.giftart').forEach(s=>{s.classList.toggle('untied',giftStage>0);s.classList.toggle('open',giftStage>1)})
   $$('.gcap').forEach(s=>s.textContent=giftCaption())
-  if(giftStage===1)chime([659,523],.12,.06)
+  if(giftStage===1){chime([659,523],.12,.06);if(canShow)loadShow().catch(()=>{})}
+  else if(canShow){setTimeout(()=>sky(()=>{if(mode==='single')next()}),650);refresh(['gift-text'])}
   else{musicBox();confetti(220);refresh(['gift-text']);if(mode==='single')toast('Turn the page to choose your gift →')}
  },
+ sky:()=>sky(),
  pick:el=>{pending=el.dataset.plan;chime([880],.1,.04);refresh(['gift-text'])},
  choose:()=>{choice=pending;changing=false;save();chime([523,659,784,1047],.1);confetti(160);refresh(['gift-text','contents'])},
  change:()=>{changing=true;pending=choice;refresh(['gift-text'])},
- sound:()=>{sound=!sound;try{localStorage.storySound=sound?'on':'off'}catch{};soundUi();chime([523,659,784])},
+ sound:()=>{sound=!sound;try{localStorage.storySound=sound?'on':'off'}catch{};soundUi();chime([523,659,784]);Carols.enable(sound)},
  bulb:el=>{flash(el,'ping',600);chime([+el.dataset.hz],.1,.06,'sine')}
 }
 document.addEventListener('click',e=>{
@@ -409,7 +423,7 @@ document.addEventListener('click',e=>{
  else if(mode==='single'&&x<.08&&at>0)prev()
 })
 addEventListener('keydown',e=>{
- if(card.open||e.altKey||e.ctrlKey||e.metaKey)return
+ if(card.open||showing||e.altKey||e.ctrlKey||e.metaKey)return
  if(['ArrowRight','PageDown'].includes(e.key)){e.preventDefault();next()}
  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev()}
  else if(e.key==='Home'){e.preventDefault();turnTo(at===0?0:2)}
@@ -459,5 +473,6 @@ function tickConfetti(){
 addEventListener('resize',()=>{if(busy)return;const ch=layout();if(ch){L.dataset.n='';Rs.dataset.n=''}show(false)})
 layout();at=0;show(true)
 if(new URLSearchParams(location.search).has('page')){const p=+new URLSearchParams(location.search).get('page');if(Number.isInteger(p)&&p>=0&&p<=LAST&&reachable(p)){at=p;show(false)}}
+Carols.ready('book',sound)
 window.storybook={turnTo,get at(){return at},pages,progress,found,get mode(){return mode},get busy(){return busy}}
 })()

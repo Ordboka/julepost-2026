@@ -2,6 +2,8 @@
 // Lessons, conversations and the gift stay in academy.js and case.js; this file only
 // draws the village and turns taps on cabins, the tree and notes into visit() calls.
 import * as THREE from './vendor/three.module.min.js'
+import {film} from './film.js'
+import {secrets} from './globe-secrets.js'
 
 const canvas=$('#globe')
 const baseInfo=window.info
@@ -21,7 +23,8 @@ function start(){
 const R=10,FLOOR=-3,TAU=Math.PI*2
 const coarse=matchMedia('(pointer:coarse)').matches
 const lowPower=coarse||Math.min(screen.width,screen.height)<700
-renderer.setPixelRatio(Math.min(devicePixelRatio,lowPower?1.6:2))
+const look=film(renderer,{strength:.6,maxRatio:lowPower?1.6:2,onChange:()=>layout()})
+renderer.setPixelRatio(look.ratio())
 renderer.toneMapping=THREE.ACESFilmicToneMapping
 renderer.shadowMap.enabled=true
 renderer.shadowMap.type=THREE.PCFSoftShadowMap
@@ -76,7 +79,8 @@ const bokeh=[]
 for(let i=0;i<90;i++){
  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:bokehTex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}))
  const a=rand()*TAU,r=70+rand()*60
- s.position.set(Math.cos(a)*r,-14+rand()*48,Math.sin(a)*r);s.scale.setScalar(3+rand()*9)
+ const h=rand(),size=3+rand()*9
+ s.position.set(Math.cos(a)*r,-7+size*.6+h*38,Math.sin(a)*r);s.scale.setScalar(size)
  s.userData={base:.12+rand()*.3,phase:rand()*TAU,speed:.3+rand()*.7,k:i};bokeh.push(s);scene.add(s)
 }
 const aurora=new THREE.Mesh(new THREE.CylinderGeometry(110,110,80,128,1,true),new THREE.ShaderMaterial({
@@ -132,7 +136,7 @@ const plaqueTex=paint(1024,170,(g,w,h)=>{
  g.strokeStyle='#6d4a1d';g.lineWidth=5;g.strokeRect(12,12,w-24,h-24)
  g.fillStyle='#3d260c';g.textAlign='center';g.textBaseline='middle';g.font='italic 64px Georgia,serif';g.fillText('For Dad  ✦  Christmas 2026',w/2,h/2+4)
 })
-mesh(new THREE.CylinderGeometry(10.83,11.07,1.05,48,1,true,-.42,.84),std('#fff',{map:plaqueTex,metalness:.65,roughness:.35}),scene,0,-5.5,0)
+const plaque=mesh(new THREE.CylinderGeometry(10.83,11.07,1.05,48,1,true,-.42,.84),std('#fff',{map:plaqueTex,metalness:.65,roughness:.35}),scene,0,-5.5,0)
 
 // ---------- snowy ground inside the globe ----------
 const S=1024,toC=(x,z)=>[(x/20+.5)*S,(.5-z/20)*S],wpx=v=>v/20*S
@@ -202,8 +206,7 @@ function cabin(i){
   const c=mesh(new THREE.BoxGeometry(len*.97,.17,2.48),snowMat,g,cx+n[0]*.14,cy+n[1]*.14,0);c.rotation.z=-s*angle
   for(let k=0;k<7;k++){const ic=mesh(new THREE.ConeGeometry(.05,.18+((k*37+i*11)%5)*.05,5),iceMat,g,s*1.38,1.42,-1.1+k*.37);ic.rotation.x=Math.PI;ic.castShadow=false}
  }
- mesh(new THREE.BoxGeometry(.38,.95,.38),std('#7c3b33'),g,.62,2.5,-.45)
- mesh(new THREE.BoxGeometry(.5,.12,.5),snowMat,g,.62,3.0,-.45)
+ const flue=[mesh(new THREE.BoxGeometry(.38,.95,.38),std('#7c3b33'),g,.62,2.5,-.45),mesh(new THREE.BoxGeometry(.5,.12,.5),snowMat,g,.62,3.0,-.45)]
  mesh(new THREE.BoxGeometry(.62,1.05,.08),std('#4a2a3a'),g,0,.53,1.06)
  mesh(new THREE.SphereGeometry(.04,8,6),brass,g,.2,.5,1.11)
  const wreath=mesh(new THREE.TorusGeometry(.16,.06,8,18),std('#1f6b3a'),g,0,.74,1.12)
@@ -225,7 +228,7 @@ function cabin(i){
  for(let k=0;k<9;k++){const t=k/8;bulb(-1.52*(1-t),1.44+(apex-1.44)*t+.12,1.32,k);bulb(1.52*(1-t),1.44+(apex-1.44)*t+.12,1.32,k+2)}
  for(let k=0;k<8;k++){bulb(-1.5,1.4,-1.1+k*.32,k+1);bulb(1.5,1.4,-1.1+k*.32,k+3)}
  const light=new THREE.PointLight('#ffb35c',2,5,1.6);light.position.set(0,1.3,1.8);g.add(light)
- return {g,wall,roof,bulbs,light,glows,chimney:new THREE.Vector3(.62,3.05,-.45)}
+ return {g,wall,roof,bulbs,light,glows,flue,chimney:new THREE.Vector3(.62,3.05,-.45)}
 }
 function villager(i,scale=1.15){
  const g=new THREE.Group(),coat=std(coats[i],{roughness:.9}),skin=std(skins[i],{roughness:.65}),hair=std(hairs[i]),white=std('#fff8ec')
@@ -245,7 +248,7 @@ function villager(i,scale=1.15){
  const arm=s=>{const p=new THREE.Group();p.position.set(s*.3,.86,0);g.add(p);const a=mesh(new THREE.CapsuleGeometry(.085,.36,4,8),coat,p,0,-.24,0);mesh(new THREE.SphereGeometry(.095,10,8),white,p,0,-.5,0);p.rotation.z=s*.38;return p}
  const left=arm(-1),right=arm(1)
  g.scale.setScalar(scale)
- return {g,head,left,right}
+ return {g,head,hat,left,right}
 }
 function marker(){
  const c=document.createElement('canvas');c.width=360;c.height=128
@@ -266,8 +269,8 @@ function drawMarker(s,title,sub,state){
  if(state==='done'){g.beginPath();g.moveTo(x+33,52);g.lineTo(x+43,63);g.lineTo(x+60,40);g.stroke()}
  else if(state==='gift'){g.fillStyle='#cd2748';g.fillRect(x+28,42,36,28);g.fillStyle='#20213e';g.fillRect(x+43,42,6,28);g.fillRect(x+28,52,36,5)}
  else{g.font='bold 44px Georgia,serif';g.textAlign='center';g.fillText('!',x+46,68)}
- g.textAlign='left';g.fillStyle=state==='done'?'#e8fff4':'#162f45';g.font='bold 34px Georgia,serif';g.fillText(title,x+88,48)
- g.font='600 22px system-ui,sans-serif';g.fillStyle=state==='done'?'#9fdcc4':'#655132';g.fillText(sub,x+88,80)
+ g.textAlign='left';g.fillStyle=state==='done'?'#e8fff4':'#162f45';g.font='bold 34px Georgia,serif';g.fillText(title,x+88,48,bw-106)
+ g.font='600 22px system-ui,sans-serif';g.fillStyle=state==='done'?'#9fdcc4':'#655132';g.fillText(sub,x+88,80,bw-106)
  s.userData.tex.needsUpdate=true;s.userData.aspect=1
 }
 
@@ -281,6 +284,7 @@ for(let i=0;i<6;i++){
  v.g.position.set(vx,groundY(vx,vz),vz);v.g.lookAt(0,v.g.position.y,0);scene.add(v.g)
  const m=marker();m.position.set(vx,groundY(vx,vz)+2.55,vz);scene.add(m)
  pickable(c.g,{type:'guide',i});pickable(v.g,{type:'guide',i});pickable(m,{type:'guide',i})
+ for(const o of c.flue)o.userData.pick={type:'secret',id:'chimney',arg:i}
  guides.push({...c,v,m,a,phase:i*1.3,home:new THREE.Vector3(x,groundY(x,z),z),spot:new THREE.Vector3(vx,groundY(vx,vz),vz)})
 }
 
@@ -322,11 +326,12 @@ for(const[x,z]of lampSpots){
  const l=new THREE.Group();l.position.set(x,groundY(x,z),z);scene.add(l)
  mesh(new THREE.CylinderGeometry(.09,.13,.18,10),iron,l,0,.09,0)
  mesh(new THREE.CylinderGeometry(.045,.06,1.75,8),iron,l,0,.95,0)
- const lan=mesh(new THREE.BoxGeometry(.26,.34,.26),lanternMat,l,0,1.98,0);lan.castShadow=false
+ const lan=mesh(new THREE.BoxGeometry(.26,.34,.26),lanternMat.clone(),l,0,1.98,0);lan.castShadow=false;pickable(lan,{type:'secret',id:'lamps',arg:lamps.length})
  const cap=mesh(new THREE.ConeGeometry(.24,.2,4),iron,l,0,2.25,0);cap.rotation.y=Math.PI/4
  mesh(new THREE.SphereGeometry(.12,10,6,0,TAU,0,1.4),snowMat,l,0,2.31,0)
  mesh(new THREE.TorusGeometry(.1,.035,6,12),std('#1f6b3a'),l,0,1.6,.05)
- lamps.push(glow('#ffc477',1.7,l,0,1.98,0,.75))
+ const halo=glow('#ffc477',1.7,l,0,1.98,0,.75)
+ lamps.push({lit:1,position:new THREE.Vector3(x,groundY(x,z)+1.98,z),show(){const k=themes[level-1].lamp;lan.material.emissiveIntensity=k*this.lit;halo.material.opacity=Math.min(1,.35+k*.2)*this.lit}})
 }
 
 // Frozen pond with a skater.
@@ -334,21 +339,22 @@ const [pdx,pdz]=at(pond.r,pond.a)
 const pondY=Math.max(...[0,1,2,3,4,5].map(k=>groundY(pdx+Math.sin(k)*1.1,pdz+Math.cos(k)*1.1)))+.03
 const ice=mesh(new THREE.CylinderGeometry(pond.size,pond.size,.3,40),std('#cfe9f7',{roughness:.06,metalness:.25}),scene,pdx,pondY-.15,pdz)
 const pondRim=mesh(new THREE.TorusGeometry(pond.size,.13,8,40),snowMat,scene,pdx,pondY,pdz);pondRim.rotation.x=Math.PI/2;pondRim.scale.z=.5
-const skater=villager(6,.5);scene.add(skater.g)
+const skater=villager(6,.5);scene.add(skater.g);pickable(skater.g,{type:'secret',id:'skater'});pickable(ice,{type:'secret',id:'skater'})
 
 // Snowman.
-const snowman=new THREE.Group();snowman.position.set(snowmanSpot[0],groundY(...snowmanSpot),snowmanSpot[1]);snowman.lookAt(0,snowman.position.y,0);scene.add(snowman)
-{mesh(new THREE.SphereGeometry(.55,20,14),snowMat,snowman,0,.45,0);mesh(new THREE.SphereGeometry(.4,20,14),snowMat,snowman,0,1.15,0);mesh(new THREE.SphereGeometry(.29,20,14),snowMat,snowman,0,1.68,0)
- const coal=std('#1d1d24');for(const s of[-1,1])mesh(new THREE.SphereGeometry(.035,8,6),coal,snowman,s*.1,1.75,.26)
+const snowman=new THREE.Group();snowman.position.set(snowmanSpot[0],groundY(...snowmanSpot),snowmanSpot[1]);snowman.lookAt(0,snowman.position.y,0);scene.add(snowman);pickable(snowman,{type:'secret',id:'snowman'})
+const snowHead=new THREE.Group(),snowHat=new THREE.Group(),snowArms=[];snowHead.position.y=1.68;snowHat.position.y=1.93;snowman.add(snowHead,snowHat)
+{mesh(new THREE.SphereGeometry(.55,20,14),snowMat,snowman,0,.45,0);mesh(new THREE.SphereGeometry(.4,20,14),snowMat,snowman,0,1.15,0);mesh(new THREE.SphereGeometry(.29,20,14),snowMat,snowHead)
+ const coal=std('#1d1d24'),bark=std('#5a3322');for(const s of[-1,1])mesh(new THREE.SphereGeometry(.035,8,6),coal,snowHead,s*.1,.07,.26)
  for(let k=0;k<3;k++)mesh(new THREE.SphereGeometry(.04,8,6),coal,snowman,0,1.0+k*.15,.38-k*.02)
- const nose=mesh(new THREE.ConeGeometry(.05,.26,10),std('#f07c22'),snowman,0,1.68,.38);nose.rotation.x=Math.PI/2
- mesh(new THREE.CylinderGeometry(.22,.22,.04,18),coal,snowman,0,1.93,0);mesh(new THREE.CylinderGeometry(.16,.17,.32,18),coal,snowman,0,2.1,0)
- mesh(new THREE.CylinderGeometry(.165,.165,.07,18),std('#c42a3a'),snowman,0,2.0,0)
+ const nose=mesh(new THREE.ConeGeometry(.05,.26,10),std('#f07c22'),snowHead,0,0,.38);nose.rotation.x=Math.PI/2
+ mesh(new THREE.CylinderGeometry(.22,.22,.04,18),coal,snowHat);mesh(new THREE.CylinderGeometry(.16,.17,.32,18),coal,snowHat,0,.17,0)
+ mesh(new THREE.CylinderGeometry(.165,.165,.07,18),std('#c42a3a'),snowHat,0,.07,0)
  const sc=mesh(new THREE.TorusGeometry(.28,.07,8,18),std('#c42a3a'),snowman,0,1.43,0);sc.rotation.x=Math.PI/2
- for(const s of[-1,1]){const a=mesh(new THREE.CylinderGeometry(.025,.03,.8,5),std('#5a3322'),snowman,s*.6,1.3,0);a.rotation.z=s*-1.0}}
+ for(const s of[-1,1]){const p=new THREE.Group();p.position.set(s*.27,1.1,0);p.rotation.z=-s;snowman.add(p);snowArms.push(p);mesh(new THREE.CylinderGeometry(.025,.03,.8,5),bark,p,0,.4,0);for(const f of[-1,1])mesh(new THREE.CylinderGeometry(.014,.018,.2,4),bark,p,f*.05,.8,0).rotation.z=-f*.6}}
 
 // Sled with presents.
-const sled=new THREE.Group();sled.position.set(sledSpot[0],groundY(...sledSpot)+.05,sledSpot[1]);sled.rotation.y=deg(200);scene.add(sled)
+const sled=new THREE.Group();sled.position.set(sledSpot[0],groundY(...sledSpot)+.05,sledSpot[1]);sled.rotation.y=deg(200);scene.add(sled);pickable(sled,{type:'secret',id:'sled'})
 {const red=std('#b8323a',{roughness:.5});mesh(new THREE.BoxGeometry(.8,.1,1.5),red,sled,0,.28,0)
  for(const s of[-1,1]){mesh(new THREE.BoxGeometry(.06,.05,1.6),brass,sled,s*.34,.03,0);mesh(new THREE.TorusGeometry(.13,.03,6,10,Math.PI),brass,sled,s*.34,.13,.8).rotation.y=Math.PI/2
   for(const z of[-.45,.45])mesh(new THREE.BoxGeometry(.05,.24,.05),brass,sled,s*.34,.15,z)}
@@ -356,8 +362,9 @@ const sled=new THREE.Group();sled.position.set(sledSpot[0],groundY(...sledSpot)+
  box(.42,.32,'#2f6fbf','#ffd36a',0,.5,-.3);box(.34,.3,'#1d7a5a','#fff3df',.05,.48,.3);box(.26,.24,'#ffd36a','#cf2a45',0,.78,-.28)}
 
 // Pines around the edge, instanced for speed.
+const pines={parts:[],spots:[]}
 {
- const tiers=[[.95,1.25,.95],[.74,1.05,1.55],[.5,.85,2.1]],spots=[]
+ const tiers=[[.95,1.25,.95],[.74,1.05,1.55],[.5,.85,2.1]],spots=pines.spots
  const blocked=[...guides.map(g=>[g.home.x,g.home.z,2.3]),...lampSpots.map(([x,z])=>[x,z,.8]),[pdx,pdz,1.9],[...snowmanSpot,1.2],[...sledSpot,1.3],...noteSpots.map(([x,z])=>[x,z,.9])]
  for(let tries=0;spots.length<34&&tries<4000;tries++){
   const s=.6+rand()*.75,r=lerp(6.6,9.25-.98*s,rand()),a=rand()*TAU,[x,z]=at(r,a)
@@ -372,7 +379,7 @@ const sled=new THREE.Group();sled.position.set(sledSpot[0],groundY(...sledSpot)+
  for(const[geo,mat,y]of parts){
   const inst=new THREE.InstancedMesh(geo,mat,spots.length);inst.castShadow=inst.receiveShadow=true
   spots.forEach(([x,z,s],k)=>{q.setFromEuler(e.set(0,k*2.4,0));m.compose(new THREE.Vector3(x,groundY(x,z)+y*s,z),q,new THREE.Vector3(s,s,s));inst.setMatrixAt(k,m)})
-  scene.add(inst)
+  inst.userData.y=y;pines.parts.push(inst);scene.add(inst)
  }
 }
 
@@ -395,7 +402,7 @@ const snow=(()=>{
  const n=lowPower?1600:3200,p=[],s=[]
  for(let i=0;i<n;i++){let x,y,z;do{x=(rand()*2-1)*9.6;y=lerp(-2.9,9.7,rand());z=(rand()*2-1)*9.6}while(x*x+z*z>92);p.push(x,y,z);s.push(rand())}
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));geo.setAttribute('aSeed',new THREE.Float32BufferAttribute(s,1))
- const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uTime:{value:0},uSwirl:{value:0},uLift:{value:0},uPixel:{value:500},uSpeed:{value:reduce?.15:1}},
+ const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uTime:{value:0},uSwirl:{value:0},uLift:{value:0},uPixel:{value:500},uSpeed:{value:reduce?.15:1},uTint:{value:new THREE.Color('#fff')}},
   vertexShader:`attribute float aSeed;uniform float uTime,uSwirl,uLift,uPixel,uSpeed;varying float vA;
   void main(){vec3 p=position;float t=uTime*uSpeed;
    p.y=-2.9+mod(p.y+2.9-t*(.22+aSeed*.32)+uLift*(.6+aSeed)*sin(aSeed*31.),12.6);
@@ -403,7 +410,7 @@ const snow=(()=>{
    float a=uSwirl*(1.25-length(p.xz)/10.)*(.6+aSeed*.8);float c=cos(a),s=sin(a);p.xz=mat2(c,-s,s,c)*p.xz;
    vA=step(length(p),9.55)*smoothstep(-2.95,-2.2,p.y);
    vec4 mv=modelViewMatrix*vec4(p,1.);gl_PointSize=min(26.,(.05+aSeed*.06)*uPixel/-mv.z);gl_Position=projectionMatrix*mv;}`,
-  fragmentShader:`varying float vA;void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,.1,d)*vA*.95;if(a<.01)discard;gl_FragColor=vec4(1.,1.,1.,a);}`})
+  fragmentShader:`uniform vec3 uTint;varying float vA;void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,.1,d)*vA*.95;if(a<.01)discard;gl_FragColor=vec4(uTint,a);}`})
  const pts=new THREE.Points(geo,mat);pts.renderOrder=6;pts.frustumCulled=false;scene.add(pts);return mat
 })()
 const smoke=(()=>{
@@ -448,6 +455,13 @@ const domeGeo=new THREE.SphereGeometry(R,96,64,0,TAU,0,Math.acos(-.27))
 const domeBack=new THREE.Mesh(domeGeo,glassMat(THREE.BackSide,.55));domeBack.renderOrder=2;scene.add(domeBack)
 const domeFront=new THREE.Mesh(domeGeo,glassMat(THREE.FrontSide,1));domeFront.renderOrder=30;scene.add(domeFront)
 
+// ---------- surprises: little scenes for the curious ----------
+const white=new THREE.Color('#fff'),gold=new THREE.Color('#ffe089')
+const hidden=secrets({scene,camera,paint,mesh,std,groundY,glowTex,sparkTex,reduce,guides,snowman:{g:snowman,head:snowHead,hat:snowHat,arms:snowArms},skater,pond:{x:pdx,y:pondY,z:pdz},sled,lamps,pines,chimneys,plaque:pickable(plaque,{type:'secret',id:'plaque'}),
+ // Turn the daylight down for a while, and the snow to gold for good.
+ dim(d){const t=themes[level-1];hemi.intensity=t.hemi[2]*(1-.86*d);key.intensity=t.key[1]*(1-.94*d);scene.environmentIntensity=t.envI*(1-.75*d);windowMat.emissiveIntensity=t.window*(1+d)},
+ gild(k){snow.uniforms.uTint.value.lerpColors(white,gold,k)}})
+
 // ---------- theme application & sync with lesson progress ----------
 let shownLevel=0,doneBefore=[false,false,false],showcase=false
 function rebuild(){
@@ -458,14 +472,13 @@ function rebuild(){
  hemi.color.set(t.hemi[0]);hemi.groundColor.set(t.hemi[1]);hemi.intensity=t.hemi[2]
  key.color.set(t.key[0]);key.intensity=t.key[1];key.position.set(...t.keyPos)
  rim.color.set(t.rim[0]);rim.intensity=t.rim[1]
- windowMat.emissiveIntensity=t.window;lanternMat.emissiveIntensity=t.lamp
- lamps.forEach(l=>l.material.opacity=Math.min(1,.35+t.lamp*.2))
+ windowMat.emissiveIntensity=t.window;lamps.forEach(l=>l.show())
  treeLight.intensity=t.tree;hearth.intensity=t.hearth;renderer.toneMappingExposure=t.exposure
  stars.material.opacity=t.stars;aurora.visible=level===3
  bokeh.forEach(b=>b.material.color.set(t.bokeh[b.userData.k%t.bokeh.length]))
  smoke.uniforms.uTint.value.set(level===3?'#8f9bb8':'#e4e9f2')
  guides.forEach((g,i)=>{const k=(i+level-1)%6;g.wall.color.set(wallColors[k]);g.roof.color.set(roofColors[k]);g.light.intensity=t.cabin;g.glows.forEach(s=>s.material.opacity=Math.min(.9,.25+t.window*.2))})
- environment(t);scene.environmentIntensity=t.envI
+ environment(t);scene.environmentIntensity=t.envI;hidden.redim()
  if(shownLevel&&shownLevel!==level){shake(2.2);overview(1.6)}
  shownLevel=level
  sync()
@@ -490,7 +503,7 @@ let fit=34,mode='overview',fly=null,focusIndex=-1,lastInput=0,clock=0,started=fa
 const view={x:0,y:0,w:1,h:1}
 function layout(){
  const W=innerWidth,H=innerHeight
- renderer.setSize(W,H,false)
+ renderer.setPixelRatio(look.ratio());renderer.setSize(W,H,false)
  camera.aspect=W/H
  let l=0,r=W,t=0,b=H
  const sec=$('section').getBoundingClientRect(),tray=$('.tray').getBoundingClientRect()
@@ -508,16 +521,19 @@ function layout(){
  snow.uniforms.uPixel.value=smoke.uniforms.uPixel.value=glitter.uniforms.uPixel.value=px
  if(mode==='overview'&&!fly)cam.dist=fit
 }
+const aim=new THREE.Vector3()
 function placeCamera(){
- const sp=Math.sin(cam.phi)
- camera.position.set(cam.target.x+cam.dist*sp*Math.sin(cam.theta),cam.target.y+cam.dist*Math.cos(cam.phi),cam.target.z+cam.dist*sp*Math.cos(cam.theta))
+ // Lean in a little while a small surprise plays, then ease back.
+ const {k,p}=hidden.gaze,sp=Math.sin(cam.phi),dist=lerp(cam.dist,Math.min(cam.dist,Math.max(15,cam.dist*.42)),mode==='focus'?0:k)
+ aim.lerpVectors(cam.target,p,mode==='focus'?0:k*.9)
+ camera.position.set(aim.x+dist*sp*Math.sin(cam.theta),aim.y+dist*Math.cos(cam.phi),aim.z+dist*sp*Math.cos(cam.theta))
  if(camera.position.length()<10.4||mode==='focus'){
   if(camera.position.length()>9.2)camera.position.setLength(9.2)
   camera.position.y=Math.max(camera.position.y,-2.2)
  }
  camera.position.y=Math.max(camera.position.y,-7)
  if(shakeCam>0){camera.position.x+=Math.sin(clock*55)*shakeCam*.12;camera.position.y+=Math.cos(clock*47)*shakeCam*.08}
- camera.lookAt(cam.target)
+ camera.lookAt(aim)
 }
 function flyTo(to,dur,done){
  const from={theta:cam.theta,phi:cam.phi,dist:cam.dist,target:cam.target.clone()}
@@ -552,16 +568,21 @@ function pickAt(x,y){
  ndc.set((x-b.left)/b.width*2-1,-(y-b.top)/b.height*2+1)
  raycaster.setFromCamera(ndc,camera)
  if(raycaster.intersectObject(envelopes[0].e,true).length)return {type:"note",n:0}
+ // Guides and their signs come first; otherwise whatever is nearest.
+ let first=null
  for(const hit of raycaster.intersectObjects(pickables,true)){
   if(!hit.object.visible)continue
   let o=hit.object;while(o&&!o.userData.pick)o=o.parent
-  if(o&&o.visible)return o.userData.pick
+  if(!o||!o.visible)continue
+  if(o===treeSign||guides.some(g=>g.v.g===o||g.m===o))return o.userData.pick
+  first??=o.userData.pick
  }
- return null
+ return first||hidden.pick(raycaster)
 }
 function act(p){
  if(!p||fly)return
  if(p.type==='guide')return visit(p.i)
+ if(p.type==='secret')return hidden.tap(p)
  if(p.type==='note'){ding(880,1175);return noteFocus(p.n,()=>readNote(p.n))}
  if(p.type==='tree'){
   if(seen.size===6)return visit(6)
@@ -578,7 +599,7 @@ canvas.addEventListener('pointerdown',e=>{
 })
 canvas.addEventListener('pointermove',e=>{
  const p=pointers.get(e.pointerId)
- if(!p){if(e.pointerType==='mouse'&&!fly){const hit=pickAt(e.clientX,e.clientY);canvas.classList.toggle('pointing',!!hit);hover=hit}return}
+ if(!p){if(e.pointerType==='mouse'&&!fly){const hit=pickAt(e.clientX,e.clientY);canvas.classList.toggle('pointing',!!hit&&!hit.quiet);hover=hit}return}
  const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;lastInput=clock
  if(pinch&&pointers.size===2){const[a,b]=[...pointers.values()];zoomTo(pinch.dist*pinch.d/Math.max(20,Math.hypot(a.x-b.x,a.y-b.y)));return}
  if(!drag||fly)return
@@ -666,15 +687,16 @@ function frame(ms){
  const sa=now*.55*m;skater.g.position.set(pdx+Math.sin(sa)*.62,pondY,pdz+Math.cos(sa)*.62);skater.g.rotation.y=sa+Math.PI/2;skater.g.rotation.z=-.15*m
  skater.right.rotation.z=.9;skater.left.rotation.z=-.9
  bokeh.forEach(b=>{const u=b.userData;b.material.opacity=u.base*(.65+.35*Math.sin(now*u.speed+u.phase))})
- confetti.update(now,dt)
- renderer.render(scene,camera)
+ confetti.update(now,dt);hidden.update(now,dt,canvas.height,shakeVel)
+ look.pace(ms,modal.open)
+ renderer.render(scene,camera);look.glow()
 }
 
 // ---------- start ----------
 window.snowGlobe={focus,rebuild,sync,overview,
  released(){if(showcase){showcase=false;if(!fly)focus(6)}else if(mode==='focus'&&focusIndex<0)overview()},
  // Hooks for automated checks.
- debug:{cam,get mode(){return mode},get fit(){return fit},pickAt,project:i=>{const p=(i===6?tree.position.clone().add(tmp.set(0,2,0)):guides[i].v.g.position.clone().add(tmp.set(0,1,0))).project(camera),b=canvas.getBoundingClientRect();return[(p.x+1)/2*b.width,(1-p.y)/2*b.height]}}}
+ debug:{cam,secrets:hidden,place(){placeCamera();camera.updateMatrixWorld()},screen:(x,y,z)=>{const p=tmp.set(x,y,z).project(camera),b=canvas.getBoundingClientRect();return[(p.x+1)/2*b.width,(1-p.y)/2*b.height]},get mode(){return mode},get fit(){return fit},pickAt,project:i=>{const p=(i===6?tree.position.clone().add(tmp.set(0,2,0)):guides[i].v.g.position.clone().add(tmp.set(0,1,0))).project(camera),b=canvas.getBoundingClientRect();return[(p.x+1)/2*b.width,(1-p.y)/2*b.height]}}}
 layout();rebuild();info()
 cam.dist=fit*(reduce?1:2.3);cam.phi=reduce?1.08:.5;cam.theta=reduce?.35:-.9
 renderer.setAnimationLoop(frame)
