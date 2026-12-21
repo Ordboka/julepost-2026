@@ -27,8 +27,10 @@ window.talk=function(i,n=null){
  if(level===2)return station(i)
  baseTalk(i,n)
  if(level!==3)return
- $('.bar button').textContent='Atlas'
+ $('.bar button').textContent='Sleigh'
  if(n!==null)return
+ const stop=stops[i]
+ modal.insertAdjacentHTML('afterbegin',`<div class="postcard"><small>✦ &nbsp; ${stop.city} · ${stop.country}</small><p>${stop.story}</p><a href="${stop.url}" target="_blank" rel="noopener">Explore the tradition ↗</a></div>`)
  const b=document.createElement('button')
  b.className='wide read'
  b.textContent='Compare '+people[i].product+' with another tool'

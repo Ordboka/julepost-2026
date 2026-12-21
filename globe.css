@@ -134,3 +134,7 @@ select{width:100%;padding:10px;margin:8px 0;background:#fff;color:inherit;border
 .rail{background:radial-gradient(ellipse at 63% 48%,#756292 4%,#28305a 47%,#080c21 88%);--glass:linear-gradient(145deg,#242242ed,#11142de6)}
 .sample{padding:16px 20px;border:1px dashed #ba833b;border-radius:9px;background:#ffe9b3}.sample p{margin-bottom:0}
 .rail dialog summary{cursor:pointer;font-weight:bold}.rail dialog details{margin:13px 0}
+
+.sky{background:radial-gradient(ellipse at var(--cx) 42%,#256f73,#112d49 43%,#090f27 75%);--glass:linear-gradient(145deg,#123a40ed,#0a192fe8)}
+.postcard{background:#f5e6c5;border:1px dashed #b07c47;border-radius:10px;padding:14px;margin-bottom:18px}.postcard small{font:bold 17px Georgia;color:#882736}.postcard a{font-size:14px}
+#arrival{position:fixed;z-index:3;transform:translateX(-50%);background:#791e32;color:#ffedbc;border:1px solid #f6cf78;white-space:nowrap;box-shadow:0 5px 20px #07122680}

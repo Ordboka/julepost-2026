@@ -4,11 +4,11 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 const esc=Art.esc
 document.body.insertAdjacentHTML('afterbegin',Art.DEFS)
 
-const worlds=['The Snow Globe','The Toy Railway','The Star Atlas']
+const worlds=['The Snow Globe','The Toy Railway','The Christmas Flight']
 const stories=[
  'Dad, a whole village fits inside this glass ball. Give it a shake and watch the snow settle on the roofs. Behind six little doors, the villagers will show you how an AI finds its words.',
  'A little red engine whistles in the valley. Climb aboard, Dad. At each of six stations someone has left you a way to put AI to work, along with a prompt you can try at home.',
- 'The last train stops where the sky begins. Your ship is waiting. Set a course for each planet to meet a different AI guide. Explore all six, then come back to the book. I’ve saved the last page for you.'
+ 'The train has reached the end of the line, Dad. I hear sleigh bells! From the snowy roofs of Bergen to a summer evening in Sydney, six guides are waiting to show you their Christmas and help you choose your gift.'
 ]
 const CH=[
  {roster:instructors,title:'AI Foundations',html:'AI <i>Foundations</i>',word:'One',roman:'I',sub:'How AI works',
@@ -119,7 +119,7 @@ const R={
 
  'open-art':({c},n)=>`<figure class="pic-page"><button class="pic portal" data-act="intro" data-c="${c}"><img src="plate${c}.png" alt="${worlds[c]}"></button><figcaption><b>${worlds[c]}</b><span>${mode==='single'?'Tap for the introduction':'Tap the picture to enter'}</span></figcaption>${folio(n)}</figure>`,
  'open-text':({c},n)=>`<div class="inner opener"><div class="kick">Chapter ${CH[c].word}</div><div class="roman-big">${CH[c].roman}</div><h2>${worlds[c]}</h2>
- <p class="lede drop">${stories[c]}</p><button class="cta" data-act="enter" data-c="${c}">${['Step into the snow','Board the train','Explore the stars'][c]} →</button>
+ <p class="lede drop">${stories[c]}</p><button class="cta" data-act="enter" data-c="${c}">${['Step into the snow','Board the train','Take the reins'][c]} →</button>
  <p class="sub">${CH[c].title} · ${progress[c].size} / 6</p>${complete(c)?'<button class="plain" data-act="next">Turn the page →</button>':''}${folio(n)}</div>`,
  'gift-art':(_,n)=>`<figure class="pic-page"><div class="pic">${Art.giftScene(!allDone()).replace('class="art giftart"',`class="art giftart${giftStage>0?' untied':''}${giftStage>1?' open':''}"`)}</div><figcaption><b>Under the tree</b><span class="gcap">${giftCaption()}</span></figcaption>${folio(n)}</figure>`,
  'gift-text':(_,n)=>`<div class="inner gift">${giftText()}${folio(n)}</div>`,

@@ -10,6 +10,7 @@ with sync_playwright() as p:
   route.fulfill(response=res,body=s)
  a.route('**/globe3d.js',inject)
  a.route('**/worlds.js',inject)
+ a.route('**/sleigh.js',inject)
  url='http://127.0.0.1:8214/'
  a.goto(url,wait_until='domcontentloaded')
  a.evaluate("localStorage.villageLevels=JSON.stringify({visits:[[0,1,2,3,4,5],[0,1,2,3,4,5],[]],found:[],level:1})")

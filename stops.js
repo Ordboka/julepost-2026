@@ -1,0 +1,8 @@
+﻿const stops=[
+ {city:'Bergen',country:'Norway',lat:60.39,lon:5.32,story:'Follow the smell of gingerbread down to the harbour. Every Christmas, Bergen builds Pepperkakebyen, a whole town of tiny gingerbread buildings.',url:'https://en.visitbergen.com/whats-on/gingerbread-town-pepperkakebyen-p895763'},
+ {city:'Lalibela',country:'Ethiopia',lat:12.03,lon:39.04,story:'In the Ethiopian highlands, churches are carved down into the rock. For Genna, Ethiopian Christmas in January, pilgrims gather in white shawls by candlelight.',url:'https://whc.unesco.org/en/list/18/'},
+ {city:'San Fernando',country:'Philippines',lat:15.03,lon:120.69,story:'Look for the great circles of light in Pampanga. At the Giant Lantern Festival, neighbourhoods make enormous lanterns whose lights dance in intricate patterns.',url:'https://tpb.gov.ph/events/san-fernando-giant-lantern-festival/'},
+ {city:'Sydney',country:'Australia',lat:-33.86,lon:151.21,story:'Leave your woolly scarf in the sleigh, Dad. It’s summer here. At Carols in the Domain, people gather outdoors to sing Christmas songs under the evening sky.',url:'https://carolsinthedomain.com/'},
+ {city:'Oaxaca',country:'Mexico',lat:17.06,lon:-96.72,story:'On December 23, the city square hosts the Night of the Radishes. Look closely at the little figures on display. Artists have carved them out of radishes.',url:'https://sic.cultura.gob.mx/ficha.php?table=festividad&table_id=118'},
+ {city:'Québec City',country:'Canada',lat:46.81,lon:-71.21,story:'The wooden stalls of the German Christmas Market light up Old Québec. Imagine warming your hands around a mug of hot chocolate before our last flight home.',url:'https://www.mnaq.ca/en/'}
+]
