@@ -626,6 +626,8 @@ function act(p){
  if(!p)return
  if(p.type==='guide')return visit(p.i)
  if(p.type==='secret')return hidden.tap(p)
+ if(p.type==='trace')return p.tap()
+ if(p.type==='trace')return p.tap()
  if(p.type==='note'){ding(880,1175);return noteFocus(p.n,()=>readNote(p.n))}
  if(p.type==='tree'){
   if(seen.size===6)return visit(6)
@@ -755,5 +757,7 @@ requestAnimationFrame(()=>{
  // Someone may already be on the way to a door.
  if(calling<0&&!rooms.on)flyTo({theta:.35,phi:1.08,dist:fit,target:new THREE.Vector3(0,-.6,0)},3.6)
  lastInput=clock
+ // Something from the railway may have found its way in here.
+ if(Memory.met(1,5))import('./traces.js').then(t=>{const v=t.village({scene,groundY});pickable(v.g,{type:'trace',tap:v.tap});window.snowGlobe.debug.trace=v}).catch(console.error)
 })
 }

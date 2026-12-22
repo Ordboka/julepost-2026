@@ -154,7 +154,7 @@ function talk(i,n=null){
  const questions=order.map(j=>j===n?'':`<button data-topic="${j}" class="wide ${read[key+j]?'read':''}">${read[key+j]?'✓ ':''}${v.topics[j][0]}</button>`).join('')
  const options=level!==3?'':`<details><summary>${v.links?"Try it and learn more":"Subscription options"}</summary>${Object.entries(v.plans).map(([plan,text])=>'<p><b>'+plan+'</b><br>'+text+'</p>').join('')}${link(v)}</details>`
  panel(`<canvas id="portrait" width="31" height="36"></canvas><div class="person">${v.product}<small>${v.name} · ${v.company}</small></div>
- ${n===null?'<p>'+v.intro+'</p>'+(level===3?'<blockquote>'+verdicts[i]+'</blockquote>':''):'<h2>'+v.topics[n][0]+'</h2><p>'+v.topics[n][1]+'</p>'}
+ ${n===null?'<p>'+v.intro+'</p>'+(window.Memory?.neighbour(level-1,i)||'')+(level===3?'<blockquote>'+verdicts[i]+'</blockquote>':''):'<h2>'+v.topics[n][0]+'</h2><p>'+v.topics[n][1]+'</p>'}
  ${questions}${options}`,
  [['Village',closeBox],n===null?[$('#next').textContent,nextStop]:['Overview',()=>talk(i)]])
  portrait($('#portrait'),i)

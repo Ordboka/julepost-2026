@@ -21,7 +21,6 @@ function visits(){
  return [0,1,2].map(c=>whole(v[c],6))
 }
 const met=(c,i)=>visits()[c].has(i)
-const secret=(c,id)=>list(read(['globeSecrets','railSecrets','skySecrets'][c],[])).includes(id)
 function parcels(){const p=read('twelveDays',{});return {opened:whole(p.opened,12),done:whole(p.done,12)}}
 // A pretend date follows along from page to page.
 const link=url=>{if(!shift)return url;const [path,hash]=url.split('#');return path+(path.includes('?')?'&':'?')+'date='+asked[0]+(hash?'#'+hash:'')}
@@ -46,6 +45,6 @@ function neighbour(c,i){
  const [w,k]=n[0].split('-').map(Number)
  return met(w,k)?`<p class="aside">${n[1]}</p>`:''
 }
-return {now,day,season,visits,met,secret,parcels,link,neighbour}
+return {now,day,season,visits,met,parcels,link,neighbour}
 })()
 window.Memory=Memory

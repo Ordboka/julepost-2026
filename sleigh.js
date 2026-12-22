@@ -428,7 +428,7 @@ canvas.onpointerdown=e=>{
  if(pointers.size>1){drag=null;pinch=zoom/distance()}
 }
 canvas.onpointermove=e=>{
- if(!pointers.has(e.pointerId)){canvas.classList.toggle('pointing',hit(e)!==undefined||!!local?.near(ray,e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2)||!!secretAt(e,true));return}
+ if(!pointers.has(e.pointerId)){canvas.classList.toggle('pointing',hit(e)!==undefined||!!local?.near(ray,e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2)||!!secretAt(e,true)||!local&&!!trace?.tap(ray,true));return}
  pointers.set(e.pointerId,e)
  if(drag?.steer){if(reins)aimAt(e);return}
  if(local&&pointers.size===2){
@@ -449,6 +449,7 @@ canvas.onpointermove=e=>{
  }
 }
 canvas.onpointercancel=e=>{pointers.delete(e.pointerId);drag=null;if(reins)reins.drag=reins.push=0}
+let trace=null
 canvas.onpointerup=e=>{
  pointers.delete(e.pointerId)
  if(drag?.steer){drag=null;if(reins)reins.drag=reins.push=0;return}
@@ -457,6 +458,7 @@ canvas.onpointerup=e=>{
  if(!tap)return
  const i=hit(e)
  if((local?i==null:true)&&secretAt(e))return
+ if(!local&&i==null&&!reins&&trace?.tap(ray))return
  if(local&&i==null){local.play(ray,e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);return}
  if(i===8){overview();readNote(2)}
  else if(i===7)fly()
@@ -591,6 +593,8 @@ reinsButton.hidden=reduce
 layout();sync();draw(0);$('#veil').classList.add('gone')
 
 preparePostcards(renderer,islands,false)
+// Something from the railway may have found its way up here.
+if(Memory.visits()[1].size===6)import('./traces.js').then(t=>{trace=t.flight({root,R,reduce});window.snowGlobe.debug.trace=trace}).catch(console.error)
 // Hooks for automated checks: hold the clock, visit a stop at once, find where to tap.
 Object.assign(window.snowGlobe,{debug:{T,scene,camera,clock,secrets,map:mapSecrets,get local(){return local},turn(a,b){overview();lat=a;lon=b},enter(i){overview();arrived=i;landAt(i,-1e6)},
  where(act){const a=typeof act.spots==='function'?act.spots():act.spots;return a.map(([x,y,z])=>{const p=vec(x,y,z),q=local?local.screen(p):p.project(camera);return [(q.x+1)/2*innerWidth,(1-q.y)/2*innerHeight]})}}})

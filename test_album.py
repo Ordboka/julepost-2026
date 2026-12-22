@@ -16,7 +16,7 @@ with sync_playwright() as p:
   go(a,'index.html?page=2','.slot .toc')
   a.locator('.slot .tocart').first.click();a.wait_for_selector('.slot .albumpage.invite');a.wait_for_selector('.leaf',state='detached')
   assert a.evaluate('storybook.at')==15 and not a.locator('.slot .snap').count()
-  a.keyboard.press('ArrowLeft');a.wait_for_selector('.leaf',state='attached');a.wait_for_selector('.leaf',state='detached');assert a.evaluate('storybook.at')==2
+  a.keyboard.press('ArrowLeft');a.wait_for_function('storybook.at===2');a.wait_for_selector('.leaf',state='detached')
   a.evaluate("localStorage.villageLevels=JSON.stringify({visits:[[0,1,2,3,4,5],[0,1,2,3,4,5],[1,4]],found:[],level:3})")
   n=0
   def shoot():

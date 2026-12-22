@@ -1,4 +1,4 @@
-import {T,vec,tau,kit,group,live,std,brass,hot,paint,shade,blob} from './home-kit.js'
+import {T,vec,tau,kit,group,live,std,brass,hot,paint,shade} from './home-kit.js'
 import {fuse} from './scenery.js'
 
 // What the living room remembers: the twelve parcels on the mantelpiece, and Dad's own photographs on the wall.
