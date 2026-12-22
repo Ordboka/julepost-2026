@@ -31,7 +31,11 @@ CH.forEach((ch,c)=>{
  pages.push({k:'open-art',c},{k:'open-text',c})
 })
 const GIFT=pages.length
-pages.push({k:'gift-art'},{k:'gift-text'},{k:'colophon'},{k:'back'})
+pages.push({k:'gift-art'},{k:'gift-text'})
+// The travel album (album.js) sits behind the gift, and is open from the first day.
+const ALBUM=pages.length;pages.push(...Album.pages)
+const END=pages.length;pages.push({k:'colophon'},{k:'back'})
+const inAlbum=p=>p>=ALBUM&&p<END
 const LAST=pages.length-1
 const startOf=c=>3+2*c,endOf=c=>4+2*c
 
@@ -50,7 +54,7 @@ try{sound=localStorage.storySound!=='off'}catch{}
 
 const complete=c=>progress[c].size===6
 const allDone=()=>CH.every((_,c)=>complete(c))
-const reachable=p=>CH.every((_,c)=>endOf(c)>=p||complete(c))
+const reachable=p=>inAlbum(p)||CH.every((_,c)=>endOf(c)>=p||complete(c))
 function save(){
  const c=pages[at]?.c
  if(c!=null&&reachable(startOf(c)))level=c+1
@@ -125,7 +129,7 @@ const R={
  contents:()=>`<div class="inner toc-page"><h2 class="toc-h">Contents</h2><ol class="toc">
   ${CH.map((ch,c)=>{const open=reachable(startOf(c))
    return `<li><button data-act="toc" data-to="${startOf(c)}" ${open?'':'aria-disabled="true"'} class="${open?'':'locked'}"><span class="roman">${ch.roman}</span><span class="t">${worlds[c]}<small>${open?ch.sub:'Meet everyone in Chapter '+CH[c-1].word+' to open'}</small></span><span class="dots" aria-label="${progress[c].size} of 6 met">${[0,1,2,3,4,5].map(k=>`<i class="${progress[c].has(k)?'on':''}"></i>`).join('')}</span><span class="pg">${open?startOf(c):'🔒'}</span></button></li>`}).join('')}
-  <li><button data-act="toc" data-to="${GIFT}" class="${allDone()?'':'locked'}" ${allDone()?'':'aria-disabled="true"'}><span class="roman">✦</span><span class="t">The Gift<small>${choice?'You chose '+esc(choice):allDone()?'Waiting under the tree':'Meet all eighteen villagers'}</small></span><span></span><span class="pg">${allDone()?GIFT:'🔒'}</span></button></li></ol>
+  <li><button data-act="toc" data-to="${GIFT}" class="${allDone()?'':'locked'}" ${allDone()?'':'aria-disabled="true"'}><span class="roman">✦</span><span class="t">The Gift<small>${choice?'You chose '+esc(choice):allDone()?'Waiting under the tree':'Meet all eighteen villagers'}</small></span><span></span><span class="pg">${allDone()?GIFT:'🔒'}</span></button></li>${Album.rows(ALBUM)}</ol>
   <p class="found">✉ Christmas notes found: <b>${found.size} of 3</b></p>
   <a class="alt" href="classic.html">Prefer the pixel village? Walk it instead →</a>${folio(2)}</div>`,
 
@@ -139,7 +143,8 @@ const R={
   <h3>Christmas notes</h3><div class="notes">${[0,1,2].map(k=>found.has(k)?`<button class="envtile" data-act="note" data-note="${k}"><span>✉</span>Note ${k+1}</button>`:`<div class="envtile missing"><span>?</span>${secretsIn(k)} of ${[9,15,15][k]} secrets found in ${NOTE_WHERE[k]}</div>`).join('')}</div>
   <p class="sign">With love,<br>Benjamin</p>${folio(n)}</div>`,
  back:()=>`<div class="endpaper back"><div class="bookplate"><div class="exl">Read it again</div>
-  <button data-act="toc" data-to="2">Back to the contents</button><a class="alt" href="classic.html">Walk the pixel village</a></div></div>`
+  <button data-act="toc" data-to="2">Back to the contents</button><a class="alt" href="classic.html">Walk the pixel village</a></div></div>`,
+ ...Album.render
 }
 function noteAt(id){return id in NOTES?NOTES[id]:null}
 function giftCaption(){return !allDone()?'Meet all eighteen villagers to open it.':giftStage===0?'Tap the bow to untie it.':giftStage===1?'Now lift the lid.':'Merry Christmas!'}
@@ -210,8 +215,11 @@ function settle(){
 
 // ---------- turning pages ----------
 function neighbour(dir){
- if(mode==='spread'){const t=spreadOf(at)+dir;if(t<0||t>spreadOf(LAST))return null;return t?2*t-1:0}
- const t=at+dir;return t<0||t>LAST?null:t
+ let t
+ if(mode==='spread'){t=spreadOf(at)+dir;if(t<0||t>spreadOf(LAST))return null;t=t?2*t-1:0}
+ else{t=at+dir;if(t<0||t>LAST)return null}
+ // While the chapters around it are still locked, the album opens from the contents and leads back there.
+ return inAlbum(at)&&!reachable(t)?(dir<0?2:null):t
 }
 function beginTurn(target){
  busy=true
@@ -323,7 +331,7 @@ function markMet(){
 }
 function ui(){
  const pg=pages[at],c=pg.c
- $('#where').innerHTML=c!=null?`<b>Chapter ${CH[c].roman}</b> · ${progress[c].size} of 6 met`:at>=GIFT?'<b>The Gift</b>':'<b>A Christmas storybook</b>'
+ $('#where').innerHTML=c!=null?`<b>Chapter ${CH[c].roman}</b> · ${progress[c].size} of 6 met`:inAlbum(at)?`<b>Travel ${pg.k}</b>`:at>=GIFT?'<b>The Gift</b>':'<b>A Christmas storybook</b>'
  $('#notes').textContent='✉ '+found.size+'/3'
  $('#notes').setAttribute('aria-label',`Christmas notes found: ${found.size} of 3`)
  const [l,r]=view()
@@ -406,6 +414,7 @@ const ACT={
  choose:()=>{choice=pending;changing=false;save();chime([523,659,784,1047],.1);confetti(160);refresh(['gift-text','contents'])},
  change:()=>{changing=true;pending=choice;refresh(['gift-text'])},
  sound:()=>{sound=!sound;try{localStorage.storySound=sound?'on':'off'}catch{};soundUi();chime([523,659,784]);Carols.enable(sound)},
+ ...Album.acts,
  bulb:el=>{flash(el,'ping',600);chime([+el.dataset.hz],.1,.06,'sine')}
 }
 document.addEventListener('click',e=>{
@@ -432,7 +441,7 @@ addEventListener('keydown',e=>{
 $('#prev').onclick=prev;$('#next').onclick=next
 $('#toc').onclick=()=>turnTo(2)
 function soundUi(){$('#snd').innerHTML='♪<span> Sound '+(sound?'on':'off')+'</span>';$('#snd').setAttribute('aria-pressed',sound);$('#snd').setAttribute('aria-label','Sound '+(sound?'on':'off'))}
-$('#notes').onclick=()=>allDone()?turnTo(GIFT+2):toast(`Christmas notes found: ${found.size} of 3. Find every secret in a world and its letter appears.`)
+$('#notes').onclick=()=>allDone()?turnTo(END):toast(`Christmas notes found: ${found.size} of 3. Find every secret in a world and its letter appears.`)
 soundUi()
 
 // cover tilts and catches the light under the pointer
@@ -472,8 +481,9 @@ function tickConfetti(){
 })()
 
 addEventListener('resize',()=>{if(busy)return;const ch=layout();if(ch){L.dataset.n='';Rs.dataset.n=''}show(false)})
+Album.bind({progress,refresh,toast,chime,open:()=>[2,1,0].find(c=>reachable(startOf(c)))})
 layout();at=0;show(true)
-if(new URLSearchParams(location.search).has('page')){const p=+new URLSearchParams(location.search).get('page');if(Number.isInteger(p)&&p>=0&&p<=LAST&&reachable(p)){at=p;show(false)}}
+if(new URLSearchParams(location.search).has('page')){const q=new URLSearchParams(location.search).get('page'),a=Album.find(q),p=a<0?+q:ALBUM+a;if(Number.isInteger(p)&&p>=0&&p<=LAST&&reachable(p)){at=p;show(false)}}
 Carols.ready('book',sound)
 window.storybook={turnTo,get at(){return at},pages,progress,found,get mode(){return mode},get busy(){return busy}}
 })()

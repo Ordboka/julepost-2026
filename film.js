@@ -23,7 +23,7 @@ export function film(renderer,{strength=.85,maxRatio=1.8,onChange}={}){
    gl_FragColor=vec4(c/16.*k,0.);}`
  const add={transparent:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,blendEquation:T.AddEquation}
  const up=pass(tent,{map:{value:null},px:{value:new T.Vector2()},k:{value:1}},add)
- let shot=null,chain=[],w=0,h=0,tier=0,slow=0,frames=0,previous=0
+ let shot=null,chain=[],w=0,h=0,tier=0,slow=0,frames=0,previous=0,order=null,fine=false
  function resize(){
   renderer.getDrawingBufferSize(size)
   if(size.x===w&&size.y===h)return
@@ -32,10 +32,10 @@ export function film(renderer,{strength=.85,maxRatio=1.8,onChange}={}){
   chain=Array.from({length:LEVELS},(_,i)=>new T.WebGLRenderTarget(Math.max(2,w>>i+1),Math.max(2,h>>i+1),{type:T.HalfFloatType,depthBuffer:false}))
  }
  function draw(material,target){plane.material=material;renderer.setRenderTarget(target);renderer.render(scene,camera)}
- return {
-  // Leave the original picture untouched and add its glow on top.
-  glow(k=1){
-   if(tier>1)return
+ // The camera (camera.js) asks for one frame in finer detail. It is copied right after it is drawn,
+ // before the browser clears it, and the next frame goes back to normal.
+ window.takePicture=(ratio,take)=>{if(order)return false;order={ratio,take};fine=true;onChange?.(tier);return true}
+ function bloom(k){
    resize();renderer.copyFramebufferToTexture(shot)
    const auto=renderer.autoClear;renderer.autoClear=false
    pick.uniforms.map.value=shot;pick.uniforms.px.value.set(.5/w,.5/h);draw(pick,chain[0])
@@ -44,10 +44,17 @@ export function film(renderer,{strength=.85,maxRatio=1.8,onChange}={}){
    for(let i=LEVELS-1;i>0;i--){up.uniforms.map.value=chain[i].texture;up.uniforms.px.value.set(1/chain[i].width,1/chain[i].height);draw(up,chain[i-1])}
    up.uniforms.map.value=chain[0].texture;up.uniforms.px.value.set(1/chain[0].width,1/chain[0].height);up.uniforms.k.value=strength*k;draw(up,null)
    renderer.autoClear=auto
+ }
+ return {
+  // Leave the original picture untouched and add its glow on top.
+  glow(k=1){
+   if(tier<2)bloom(k)
+   if(order){const {take}=order;order=null;take(renderer.domElement)}
   },
-  ratio:()=>Math.min(devicePixelRatio,[maxRatio,1.25,1.1,1][tier]),
+  ratio:()=>Math.max(order?.ratio||0,Math.min(devicePixelRatio,[maxRatio,1.25,1.1,1][tier])),
   // Call once per frame. `paused` frames, such as those behind a dialog, are not counted.
   pace(ms,paused){
+   if(fine&&!order){fine=false;onChange?.(tier)}
    const dt=ms-previous;previous=ms
    if(paused||document.hidden||dt>1000){frames=slow=0;return}
    frames++;if(dt>27)slow++

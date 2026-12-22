@@ -481,7 +481,7 @@ function draw(ms,byHand){
  }
  labels.forEach((s,i)=>{
   const near=line?.driving&&line.docked!==i&&(((i+.5)*tau/6-train+.05)%tau+tau)%tau<1.02
-  s.visible=blend<.24||near
+  s.visible=(blend<.24||near)&&!window.dadsCamera?.framing
   const size=rail&&near?s.getWorldPosition(target2).distanceTo(flight)*(innerWidth<600?.1:.125):(rail?5.1:2.76)*(innerWidth<600?1.23:1)
   s.scale.set(size,size*.245,1)
   // A sign slides away before it reaches the row of presents.

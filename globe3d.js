@@ -516,11 +516,11 @@ function layout(){
  camera.setViewOffset(W,H,-cx,-cy,W,H)
  document.documentElement.style.setProperty('--cx',((l+r)/2/W*100).toFixed(1)+'%')
  const tanV=Math.tan(THREE.MathUtils.degToRad(camera.fov/2))
- fit=1.06*Math.max(13.6/(tanV*(b-t)/H),11.3/(tanV*camera.aspect*(r-l)/W))
+ const was=fit;fit=1.06*Math.max(13.6/(tanV*(b-t)/H),11.3/(tanV*camera.aspect*(r-l)/W))
  scene.fog.near=fit+14;scene.fog.far=fit+85
  const px=renderer.getDrawingBufferSize(new THREE.Vector2()).y/(2*tanV)
  snow.uniforms.uPixel.value=smoke.uniforms.uPixel.value=glitter.uniforms.uPixel.value=px
- if(mode==='overview'&&!fly)cam.dist=fit
+ if(mode==='overview'&&!fly&&fit!==was)cam.dist=fit
 }
 const aim=new THREE.Vector3()
 function placeCamera(){
@@ -671,10 +671,11 @@ function frame(ms){
   g.v.head.rotation.y=Math.sin(now*.6+g.phase)*.35*m
   const d=camera.position.distanceTo(g.m.position),s=THREE.MathUtils.clamp(d/27,.22,1.4)*(active?1.15:1)
   g.m.scale.set(2.25*s,.8*s,1);g.m.position.y=g.spot.y+2.5+Math.sin(now*2+g.phase)*.06*m
+  g.m.visible=!window.dadsCamera?.framing
   g.m.material.opacity=mode==='focus'&&i!==focusIndex?.35:1
  })
  const ds=camera.position.distanceTo(treeSign.position),ts=THREE.MathUtils.clamp(ds/24,.3,1.6)
- treeSign.scale.set(2.25*ts,.8*ts,1)
+ treeSign.scale.set(2.25*ts,.8*ts,1);treeSign.visible=seen.size===6&&!window.dadsCamera?.framing
  twinkles.forEach((b,n)=>{if(n<4)b.material.emissiveIntensity=1.4+Math.sin(now*2.2+n*1.7)*1.2*m})
  if(seen.size===6){star.rotation.y=now*.8*m;starGlow.scale.setScalar(3+Math.sin(now*3)*.4*m)}
  else starMat.emissiveIntensity+=((.5+seen.size*.25)-starMat.emissiveIntensity)*dt*2
