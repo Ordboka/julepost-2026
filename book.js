@@ -55,6 +55,8 @@ let sound=true
 try{sound=localStorage.storySound!=='off'}catch{}
 
 const complete=c=>progress[c].size===6
+// The chapter he is in the middle of, or -1 when all three are done.
+const now=()=>CH.findIndex((_,c)=>!complete(c))
 const allDone=()=>CH.every((_,c)=>complete(c))
 const reachable=p=>inAlbum(p)||CH.every((_,c)=>endOf(c)>=p||complete(c))
 function save(){
@@ -63,7 +65,8 @@ function save(){
  try{
   localStorage.villageLevels=JSON.stringify({level,found:[...found],visits:progress.map(s=>[...s]),choice})
   localStorage.threeLevelQuestions=JSON.stringify(read)
-  localStorage.storybookPage=at
+  // Closing the book again on its cover doesn’t lose the place.
+  if(at)localStorage.storybookPage=at
  }catch{}
 }
 
@@ -125,17 +128,16 @@ const R={
   <div class="exl">Ex Libris</div><div class="owner">Dad</div>
   <p>This book belongs to Dad.<br>Merry Christmas, from Benjamin.</p></div>
   <div class="howto"><b>How to read it</b>
-  <p>Drag or swipe a page, tap a folded corner or use the arrow keys.</p>
-  <p>Step into each picture to explore a little world. Meet six guides to turn the page.</p>
-  <p>Every guide has something you can try with your own hands. There is a camera in every world.</p>
-  <p>Each world is full of secrets. Find every one and a letter appears.</p></div></div>`,
+  <p>Three little worlds are hiding in here. In each one, six guides tell you something about AI in plain words.</p>
+  <p>Meet all six and the next world opens. After the third, so does your present.</p>
+  <p>The toys, the secrets and the camera are there for fun. Take your time. The book remembers where you were.</p>
+  <p>Swipe a page or use the red arrows to turn it.</p></div></div>`,
  contents:()=>`<div class="inner toc-page"><h2 class="toc-h">Contents</h2><ol class="toc">
   ${CH.map((ch,c)=>{const open=reachable(startOf(c))
-   return `<li><button data-act="toc" data-to="${startOf(c)}" ${open?'':'aria-disabled="true"'} class="${open?'':'locked'}"><span class="roman">${ch.roman}</span><span class="t">${worlds[c]}<small>${open?ch.sub:'Meet everyone in Chapter '+CH[c-1].word+' to open'}</small></span><span class="dots" aria-label="${progress[c].size} of 6 met">${[0,1,2,3,4,5].map(k=>`<i class="${progress[c].has(k)?'on':''}"></i>`).join('')}</span><span class="pg">${open?startOf(c):'🔒'}</span></button></li>`}).join('')}
-  <li><button data-act="toc" data-to="${GIFT}" class="${allDone()?'':'locked'}" ${allDone()?'':'aria-disabled="true"'}><span class="roman">✦</span><span class="t">The Gift<small>${choice?'You chose '+esc(choice):allDone()?'Waiting under the tree':'Meet all eighteen villagers'}</small></span><span></span><span class="pg">${allDone()?GIFT:'🔒'}</span></button></li>
+   return `<li><button data-act="toc" data-to="${startOf(c)}" ${open?'':'aria-disabled="true"'} class="${open?c===now()?'now':'':'locked'}"><span class="roman">${ch.roman}</span><span class="t">${worlds[c]}<small>${open?(c===now()?`<b>${progress[c].size||c?'Carry on here':'Start here'}</b> · `:'')+ch.sub:'Opens after Chapter '+CH[c-1].word}</small></span><span class="dots" aria-label="${progress[c].size} of 6 met">${[0,1,2,3,4,5].map(k=>`<i class="${progress[c].has(k)?'on':''}"></i>`).join('')}</span><span class="pg">${open?startOf(c):'🔒'}</span></button></li>`}).join('')}
+  <li><button data-act="toc" data-to="${GIFT}" class="${allDone()?choice?'':'now':'locked'}" ${allDone()?'':'aria-disabled="true"'}><span class="roman">✦</span><span class="t">The Gift<small>${choice?'You chose '+esc(choice):allDone()?'<b>Waiting under the tree</b>':'Opens after Chapter Three'}</small></span><span></span><span class="pg">${allDone()?GIFT:'🔒'}</span></button></li>
   </ol><ol class="toc more"><li><button data-act="home"><span class="roman">⌂</span><span class="t">Home for Christmas<small>${allDone()?'Come and sit down':'A room that fills up as you go'}</small></span><span></span><span class="pg">→</span></button></li>
   <li><button data-act="twelve"><span class="roman">❄</span><span class="t">The Twelve Days<small>${twelve('done').length?twelve('done').length+' of 12 tried':'To try after Christmas'}</small></span><span></span><span class="pg">→</span></button></li>${Album.rows(ALBUM)}</ol>
-  <p class="found">✉ Christmas notes found: <b>${found.size} of 3</b></p>
   <a class="alt" href="classic.html">Prefer the pixel village? Walk it instead →</a>${folio(2)}</div>`,
 
  'open-art':({c},n)=>`<figure class="pic-page"><button class="pic portal" data-act="intro" data-c="${c}"><img src="plate${c}.png" alt="${worlds[c]}"></button><figcaption><b>${worlds[c]}</b><span>${mode==='single'?'Tap for the introduction':'Tap the picture to enter'}</span></figcaption>${folio(n)}</figure>`,
@@ -153,7 +155,7 @@ const R={
   <p class="lede drop">Twelve small parcels, one for each day from Christmas Day to 5 January. In each there is one real thing to try with an AI assistant. They take 5 to 15 minutes, and you can open them whenever you like.</p>
   <button class="cta" data-act="twelve">Open the parcels →</button>${twelve('done').length?`<p class="sub">${twelve('done').length} of 12 tried</p>`:''}${folio(n)}</div>`,
  colophon:(_,n)=>`<div class="inner colophon"><div class="theend">The End</div><p class="lede">…or rather, the beginning. Every villager in this book is happy to be asked again, and <a href="twelve.html" data-act="twelve">twelve small parcels</a> are waiting for the days after Christmas.</p>
-  <h3>Christmas notes</h3><div class="notes">${[0,1,2].map(k=>found.has(k)?`<button class="envtile" data-act="note" data-note="${k}"><span>✉</span>Note ${k+1}</button>`:`<div class="envtile missing"><span>?</span>${secretsIn(k)} of ${[9,15,15][k]} secrets found in ${NOTE_WHERE[k]}</div>`).join('')}</div>
+  <h3>Christmas notes</h3><div class="notes">${[0,1,2].map(k=>found.has(k)?`<button class="envtile" data-act="note" data-note="${k}"><span>✉</span>Note ${k+1}</button>`:`<button class="envtile missing" data-act="enter" data-c="${k}"><span>?</span>${secretsIn(k)} of ${[9,15,15][k]} secrets found in ${NOTE_WHERE[k]}</button>`).join('')}</div>
   <p class="sign">With love,<br>Benjamin</p><button class="plain" data-act="home">Sit by the fire for a while →</button>${folio(n)}</div>`,
  back:()=>`<div class="endpaper back"><div class="bookplate"><div class="exl">Read it again</div>
   <button data-act="toc" data-to="2">Back to the contents</button><button data-act="home">Home for Christmas</button><a class="alt" href="twelve.html" data-act="twelve">Open the Twelve Days</a><a class="alt" href="classic.html">Walk the pixel village</a></div></div>`,
@@ -497,7 +499,14 @@ function tickConfetti(){
 addEventListener('resize',()=>{if(busy)return;const ch=layout();if(ch){L.dataset.n='';Rs.dataset.n=''}show(false)})
 Album.bind({progress,refresh,toast,chime,open:()=>[2,1,0].find(c=>reachable(startOf(c)))})
 layout();at=0;show(true)
-if(new URLSearchParams(location.search).has('page')){const q=new URLSearchParams(location.search).get('page'),a=Album.find(q),p=a<0?+q:ALBUM+a;if(Number.isInteger(p)&&p>=0&&p<=LAST&&reachable(p)){at=p;show(false)}}
+if(new URLSearchParams(location.search).has('page')){const q=new URLSearchParams(location.search).get('page'),a=Album.find(q),p=a<0?+q:ALBUM+a;if(Number.isInteger(p)&&p>=0&&p<=LAST){at=reachable(p)?p:2;show(false);opened(at)}}
+// Coming back with all six met is worth a word, once.
+function opened(p){
+ const c=p===GIFT?2:pages[p].k==='open-art'?pages[p].c-1:-1
+ if(c<0||!complete(c)||(c<2?progress[c+1].size:choice))return
+ try{if(sessionStorage.bookOpened===String(c))return;sessionStorage.bookOpened=c}catch{}
+ setTimeout(()=>{toast(c<2?`Chapter ${CH[c].word} complete! ${worlds[c+1]} is open.`:'All eighteen met! Your present is unlocked.');confetti(140);chime([523,659,784,1047,1319],.12)},700)
+}
 Carols.ready('book',sound)
 window.storybook={turnTo,get at(){return at},pages,progress,found,get mode(){return mode},get busy(){return busy}}
 })()

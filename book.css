@@ -361,7 +361,7 @@ dialog::backdrop{background:#120804b8;backdrop-filter:blur(3px)}
 .voucher p{padding:0 10px}
 
 /* ---------- toast & confetti ---------- */
-#toast{position:fixed;z-index:30;left:50%;bottom:calc(var(--bottom) + 16px);translate:-50% 20px;max-width:min(92vw,460px);background:var(--grain),#fff6e2;color:var(--ink);padding:12px 18px;border-radius:6px;box-shadow:0 10px 30px #000a;font-size:15px;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s,translate .4s cubic-bezier(.3,1.4,.5,1);rotate:-.6deg}
+#toast{position:fixed;z-index:30;left:50%;bottom:calc(var(--bottom) + 16px);translate:-50% 20px;width:max-content;max-width:min(92vw,460px);background:var(--grain),#fff6e2;color:var(--ink);padding:12px 18px;border-radius:6px;box-shadow:0 10px 30px #000a;font-size:15px;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s,translate .4s cubic-bezier(.3,1.4,.5,1);rotate:-.6deg}
 #toast.on{opacity:1;translate:-50% 0}
 #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
 
@@ -393,3 +393,15 @@ dialog::backdrop{background:#120804b8;backdrop-filter:blur(3px)}
 #finale button.ready{right:50%;transform:translateX(50%);padding:15px 26px;font-size:18px;background:linear-gradient(#c9343a,#9e2129);border-color:#ffcf77;color:#fff4de;box-shadow:0 4px 26px #ffb34a80;animation:invite .7s cubic-bezier(.2,1.3,.4,1)}
 #finale button:focus-visible{outline:3px solid #ffcf77;outline-offset:3px}
 @keyframes invite{from{opacity:0;transform:translateX(50%) translateY(20px) scale(.9)}}
+
+/* The next chapter to open is marked in the contents. */
+.toc .now{background:#fff6e2;border-radius:.5em .5em 0 0}.toc small b{font-weight:700;color:var(--red)}
+.notes{display:grid;grid-template-columns:repeat(3,1fr)}.envtile{width:auto;font-size:.88em}.envtile.missing{opacity:.8}
+/* One page at a time, as on a phone: nothing worth reading is smaller than 15 pixels. */
+.single .inner{font-size:clamp(15.5px,4.2cqw,18.5px)}.single .howto,.single .bookplate p,.single figcaption,.single .passport .lede{font-size:clamp(15px,3.9cqw,17px)}
+.single .toc small,.single .opener .sub,.single .alt{font-size:.94em}.single .inner .kick{font-size:.8em}.single .colophon h3{font-size:.82em}
+.single .toc.more small{font-size:.9em}
+.single .toc-page{padding-top:5cqh}.single .toc-h{margin-bottom:.35em}.single .toc:not(.more) button{padding:.55em .35em .55em .2em}.toc .now{padding-right:.4em}
+.single .toc-page{padding-bottom:4cqh}.single .toc-page .folio{margin-top:.8em}.single .toc .locked{grid-template-columns:2.2em 1fr 2em}.single .toc .locked .dots,.single .toc .locked>span:empty{display:none}
+/* Two pages at a time: the whole contents page fits a small laptop without scrolling. */
+body:not(.single) .toc-page{padding-top:4cqh;padding-bottom:5cqh}body:not(.single) .toc-page .toc-h{margin-bottom:.35em}body:not(.single) .toc-page .toc:not(.more) button{padding-block:.62em}body:not(.single) .toc-page .folio{margin-top:.8em}
