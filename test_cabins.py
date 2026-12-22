@@ -23,7 +23,7 @@ with sync_playwright() as p:
    a.click(f'#people button:nth-child({i+1})')
    a.wait_for_function(f'snowGlobe.debug.rooms.at==={i}')
    assert f'Meet {name} ' in a.inner_text('#arrival') and not a.locator('dialog').is_visible()
-   assert name in a.get_attribute('#globe','aria-label') and 'Globe takes you back out' in a.inner_text('#hint')
+   assert name in a.get_attribute('#globe','aria-label') and 'The globe button takes you back out' in a.inner_text('#hint')
    if motion!='reduce':a.wait_for_timeout(1700)
    acts=a.evaluate('snowGlobe.debug.rooms.room.acts.map(x=>[x.id,[].concat(x.say)])')
    assert 2<=len(acts)<=4
@@ -54,7 +54,7 @@ with sync_playwright() as p:
    else:a.click('#arrival')
    a.wait_for_selector('dialog[open]')
    assert name in a.inner_text('dialog')
-   assert a.locator('.bar button').first.inner_text()=='Cabin'
+   assert a.locator('.bar button').first.inner_text()=='Look around'
    a.click('.bar button')
    assert a.evaluate('snowGlobe.debug.rooms.at')==i
    # Out again: by the Globe button, by Escape, or straight on to the next cabin.

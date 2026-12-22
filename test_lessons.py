@@ -37,6 +37,7 @@ with sync_playwright() as p:
    if level!=2:
     count=a.locator('dialog [data-topic]').count()
     assert count==a.evaluate('i=>roster()[i].topics.length',i)
+    a.evaluate("document.querySelectorAll('dialog details').forEach(d=>d.open=true)")
     a.locator('dialog [data-topic]').last.click()
     assert a.locator('dialog h2').count()==1
    assert a.evaluate("(d=>d.scrollWidth<=d.clientWidth)(document.querySelector('dialog'))")

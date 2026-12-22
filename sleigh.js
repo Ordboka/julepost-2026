@@ -495,7 +495,7 @@ function draw(ms,schedule=true){
    if(!travel.landed){
     travel.landed=ms;arrived=i;wait=ms+5200
     lat=Math.asin(position.y)/rad;lon=Math.atan2(position.x,position.z)/rad
-    tag.textContent='Meet '+people[i].name+' · '+people[i].product+'  →';tag.hidden=false
+    tag.hidden=false;Steps.greet(tag,i)
     window.Carols?.mood({bells:0});landAt(i,ms)
     ding(784,988,1175)
    }

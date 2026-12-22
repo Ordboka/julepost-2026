@@ -51,7 +51,9 @@ with sync_playwright() as p:
      a.wait_for_selector('.pair')
      click('.bar button')
     click('[data-topic]')
+    # From an answer, Back leads to the guide, and Look around closes the conversation.
     click('.bar button')
+    click('.bar button >> text=Look around')
     a.wait_for_selector('#arrival')
    click('#next')
    a.wait_for_url('**/index.html?page=*',wait_until='domcontentloaded')

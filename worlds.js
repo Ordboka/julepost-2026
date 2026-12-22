@@ -253,8 +253,7 @@ function disembark(ms){
  }
  local=scenes.get(focus);local.reset();platformTime=ms;secrets.at(focus)
  layout()
- arrival.textContent='Meet '+workshop[focus].name+' · '+workshop[focus].product+' →'
- arrival.hidden=false
+ arrival.hidden=false;Steps.greet(arrival,focus)
  canvas.setAttribute('aria-label','Look around the station. Tap the guide or gifts, or press Enter to talk.')
  $('#shake').textContent=stepped?'Ride':'Map';$('#shake').title=stepped?'Back to the train':'Return to the railway'
  $('#hint').textContent=sceneHint+(reduce?'':' '+(local.invite||''))

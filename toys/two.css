@@ -4,8 +4,9 @@
 .toy-box [hidden]{display:none!important}
 .toy-box i{color:inherit}
 .toy .bar{z-index:5;box-shadow:0 16px 0 var(--cream)}
-/* What just happened is said in a little enamel sign that stays in view above the buttons. */
-.toy-box:has(>.tb-print)~.toy-live:not(:empty){position:sticky;z-index:4;bottom:74px;margin-top:12px;padding:10px 14px;color:#fff8e9;background:#1f5b4a;border-radius:9px;box-shadow:inset 0 0 0 2px #e6d3a0,0 0 0 9px var(--cream),0 -14px 12px 4px var(--cream)}
+/* What just happened is said in a little enamel sign. It stays in view long enough to be read, then goes back to its place at the end. */
+.toy-box:has(>.tb-print)~.toy-live.fresh:not(:empty){position:sticky;z-index:4;bottom:74px}
+.toy-box:has(>.tb-print)~.toy-live:not(:empty){margin-top:12px;padding:10px 14px;color:#fff8e9;background:#1f5b4a;border-radius:9px;box-shadow:inset 0 0 0 2px #e6d3a0,0 0 0 9px var(--cream),0 -14px 12px 4px var(--cream)}
 .toy-box .tb-go{color:#fff;background:var(--green);border:1px solid #123c30;border-radius:10px;box-shadow:0 2px 0 #123c30;margin:0}
 .toy-box .tb-go:hover:not([aria-pressed=true]){background:#2b7360}
 .toy-box .tb-quiet{color:var(--ink);background:none;border:1px solid #c7a677;margin:0;padding:6px 11px}
@@ -258,6 +259,8 @@
 .suit-why blockquote{margin:10px 0;padding:10px 14px;font:italic 16px/1.45 Georgia,serif;background:#f7e6c3;border:0;border-radius:4px}
 .suit-why cite{display:block;font:700 13px/1.4 "Segoe UI",system-ui,sans-serif;margin-top:4px}
 .toy .suit-gift{margin:8px 0 0;font-size:15px;line-height:1.45}
+/* On a phone the advice sits between the balloons and the cards, and keeps its height, so nothing moves under a finger. */
+@media(max-width:699px){.toy .suit-advice{order:1;position:static;min-height:7.4em;display:flow-root;align-content:center;font-size:15px}.suit-side{order:2}.suit-why{order:3}}
 @media(min-width:700px){.suit{grid-template-columns:350px 1fr;gap:12px 18px}.suit-sky{height:266px}.suit-b svg{width:52px;height:68px;margin-left:-26px;translate:0 calc(var(--up)*-155px)}.suit-b::before{height:calc(var(--up)*155px)}.suit-advice,.suit-why{grid-column:1/-1}.suit-cards button{min-height:56px;font-size:14px}.suit-why li em{display:inline;margin-right:8px}}
 .fit-case svg{display:block;width:100%;height:auto;max-height:190px}
 .fit-case text{font:600 13.5px "Segoe UI",system-ui,sans-serif;fill:#3b2417;text-anchor:middle}

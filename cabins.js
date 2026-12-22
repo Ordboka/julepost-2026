@@ -81,7 +81,7 @@ export function cabins({renderer,look,canvas,reduce,villager,lowPower}){
   if(room)hush()
   room=rooms.get(i);at=i;room.yaw=0;room.pitch=room.made.view?.pitch??.13;room.zoom=1;entered=clock=performance.now()/1000;quiet=0
   const g=roster()[i]
-  arrival.textContent='Meet '+g.name+' · '+g.product+' →';arrival.hidden=false
+  arrival.hidden=false;Steps.greet(arrival,i)
   $('#home').title='Back out to the snow globe';$('#shake').title='Shake the snow globe from the inside'
   document.body.classList.add('indoors')
   canvas.setAttribute('aria-label',g.name+'’s cabin. Drag to look around. Press Enter to talk to '+g.name+', or Escape to go back outside.')
@@ -89,7 +89,8 @@ export function cabins({renderer,look,canvas,reduce,villager,lowPower}){
   // Let the slow first frame happen behind the light.
   render(clock,0);warm.classList.remove('on')
  }
- function instruct(){$('#hint').textContent=room.made.hint+' Globe takes you back out.'}
+ // The buttons already say how to start talking, so the hint leaves that out.
+ function instruct(){$('#hint').textContent=room.made.hint.replace(/, or tap \w+ to talk/,'')+' The globe button takes you back out.'}
  function hush(){room.acts.forEach(a=>a.on&&stop(a));remark.hidden=true;quiet=0;rattle=0}
  function leave(){
   if(!room)return false
@@ -199,8 +200,6 @@ export function cabins({renderer,look,canvas,reduce,villager,lowPower}){
   for(const a of r.acts)if(a.mark){const [x,y]=screen(...a.at[0]);a.mark.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`}
   renderer.toneMappingExposure=1.02;renderer.render(r.scene,r.camera);look.glow(.8)
  }
- // Closing a conversation leads back to the room, so the button says so.
- new MutationObserver(()=>{if(room)for(const b of modal.querySelectorAll('.bar button'))if(b.textContent==='Village')b.textContent='Cabin'}).observe(modal,{childList:true,subtree:true})
  const api={
   load,enter,leave,layout,touch,shake,onleave(){},
   get on(){return !!room},get at(){return at},
@@ -211,7 +210,7 @@ export function cabins({renderer,look,canvas,reduce,villager,lowPower}){
    if(modal.open){if(t-lastDraw<.1)return}
    render(t,Math.min(.05,modal.open?t-lastDraw:dt));lastDraw=t
   },
-  settle(){if(room){$('#hint').textContent=room.made.hint+' Globe takes you back out.';arrival.hidden=false}},
+  settle(){if(room){instruct();arrival.hidden=false}},
   // Hooks for automated checks.
   pick,screen,get room(){return room},rooms
  }

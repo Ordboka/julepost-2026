@@ -1,0 +1,26 @@
+/* The way through a visit (steps.js), and print that is easy to read on a phone. */
+.ask{margin:16px 0 6px!important;font:600 15px/1.35 system-ui,sans-serif!important;color:#6b4a24}
+dialog .compare{background:#fffaf0;color:var(--navy);border:1px solid #b89a6c}
+dialog .compare:hover{background:#f6e8cb}
+.rest{margin:6px 0}.rest summary{padding:10px 2px;min-height:44px;box-sizing:border-box}
+/* A fade and a small arrow above the buttons while the card goes on below. */
+dialog .bar{z-index:5}
+dialog .bar::before{content:'';position:absolute;left:0;right:0;bottom:100%;height:34px;pointer-events:none;opacity:0;transition:opacity .2s;background:linear-gradient(#fff8e900,var(--cream))}
+dialog .bar::after{content:'↓';position:absolute;left:50%;top:50%;translate:-50% -50%;width:34px;height:34px;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .2s;border-radius:50%;background:#f2e0b8;color:#7a3d1c;font:700 18px/1 system-ui,sans-serif}
+dialog.more .bar::before,dialog.more .bar::after{opacity:1}
+.toy-card small{font-size:13.5px}
+.t1 .t1-note,.toy-box .tb-print{font-size:14.5px;line-height:1.45}
+@media(max-width:820px){
+ section small{font-size:12px}
+ #people span{font-size:13.5px}
+ #hint{font-size:15px}
+ .dock button{font-size:15px}
+ dialog small,.person small,.toy-kick{font-size:14px}
+ .postcard{padding:7px;margin-bottom:10px}.postcard img{width:34%}
+ .t1 .t1-note,.toy-box .tb-print{font-size:15px}
+ .t1 small,.t1 .t1-take b,.cora .lie b,.t1 .cora-shelf small,.t1 .cora-shelf em,.t1 .cora-shelf i{font-size:14px}
+ .t1 .t1-pick button,.t1 .theo-try button,.t1 .cora-q,.t1 .cora-why,.t1 .cora-room,.t1 .ada-rest,.t1 .penny-bill caption,.t1 .hal-label,.t1 .hal-log p,.t1 .hal-log b{font-size:15px}
+ .toy-box .sam-dial small,.toy-box .sam-why,.toy-box .tb-range span,.toy-box .iris-hide button,.toy-box .max-key,.toy-box .eve button span,.toy-box .eve article p,.toy-box .eve article s,.toy-box .suit-cards span{font-size:15px}
+ .toy-box .iris-tape small,.toy-box .liv-origin span,.toy-box .alex-out small{font-size:13.5px}
+}
+@media(prefers-reduced-motion:reduce){dialog .bar::before,dialog .bar::after{transition:none}}

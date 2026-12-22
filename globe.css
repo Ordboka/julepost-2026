@@ -102,7 +102,7 @@ select{width:100%;padding:10px;margin:8px 0;background:#fff;color:inherit;border
  h1{font-size:27px;margin:6px 0 2px}
  #story{display:none}
  header{padding-top:2px}header strong{font-size:14px}
- #people{display:flex;overflow-x:auto;scroll-snap-type:x proximity;gap:7px;margin:0 -12px;padding:0 12px 2px;scrollbar-width:none}
+ #people{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:12px;gap:7px;margin:0 -12px;padding:0 12px 2px;scrollbar-width:none}
  #people::-webkit-scrollbar{display:none}
  #people button{flex:none;scroll-snap-align:start;min-height:46px;padding:4px 10px 4px 5px;font-size:14px}
  #people canvas{width:30px}

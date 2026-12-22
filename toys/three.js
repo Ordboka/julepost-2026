@@ -69,9 +69,10 @@ function compass(root,kit,i0,reveal){
   tiles.forEach((b,k)=>{const n=uses[jobs[k].k]||0;b.dataset.n=n;b.querySelector('small').textContent=often[n];b.setAttribute('aria-label',`${jobs[k].name}: ${often[n]||'not laid out'}. Press to change`)})
   root.querySelector('.suit-advice').innerHTML=a.html
   const gifts=Object.keys(people[see].plans),done=progress.every(s=>s.size===6),pull=['not a match','a small lift','a good lift','a strong lift']
+  // His own guide has just said this in the conversation, so only the other five are quoted.
   root.querySelector('.suit-why').innerHTML=`<h3>Why ${see===4?'an open model':people[see].product} ${w.on.length?(w.top.includes(see)?'floats high':w.fit[see]<1?'stays low':'hangs where it does'):'might suit you'}</h3>
    ${w.on.length?`<ul>${[...w.on].sort((a,b)=>uses[b.k]*b.fit[see][0]-uses[a.k]*a.fit[see][0]).map(j=>`<li class="f${j.fit[see][0]}"><b>${j.name}</b><em>${pull[j.fit[see][0]]}${uses[j.k]>1?', '+often[uses[j.k]]:''}</em>${j.fit[see][1]}</li>`).join('')}</ul>`:''}
-   <blockquote>${verdicts[see]}<cite>${people[see].name}</cite></blockquote>
+   ${see===i0?'':`<blockquote>${verdicts[see]}<cite>${people[see].name}</cite></blockquote>`}
    <p class="suit-gift">${gifts.length?`Among the gifts: <b>${list(gifts)}</b>. ${done?'<a href="index.html?page=9">See all the gift choices →</a>':'You can choose once you have met everyone.'}`:'Not among the gift subscriptions, because you don’t need one to try it.'} ${gifts.length?'The choice is yours, whatever the balloons say.':''}</p>`
   if(touched){try{w.on.length?localStorage.whichSuitsMe=JSON.stringify({uses,top:w.top.map(i=>people[i].product),close:w.close.map(i=>people[i].product),start:a.start,at:new Date().toISOString()}):delete localStorage.whichSuitsMe}catch{}}
   if(touched&&w.on.length>1)reveal()
@@ -114,7 +115,9 @@ const wording=[
  ['Word, Excel, or something else?','Say what you do in a week and see where Copilot ends up.'],
  ['Local, or in the cloud?','See which of six suits you, then check what fits on your computer.'],
  ['One app, or a whole shelf?','Lay out what you would use and see when trying many makes sense.']]
-wording.forEach(([title,lead],i)=>Toys.add(3,i,{title,lead,icon,mount(box,kit){
+// It is the same table at every stop, and the cards stay where he left them.
+const again=()=>Object.keys(uses).length?'The same six balloons, your cards still out':''
+wording.forEach(([title,lead],i)=>Toys.add(3,i,{title,lead,icon,kick:again,mount(box,kit){
  const root=kit.el('div','suit')
  let tabs=null
  if(i===4){tabs=kit.el('div','tb-tabs','<button>Which suits me?</button><button>Will it fit?</button>');box.append(tabs)}
