@@ -1,0 +1,16 @@
+/* Inside the six cabins of the snow globe */
+#threshold{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .75s ease;background:radial-gradient(ellipse 60% 62% at var(--cx,50%) 52%,#fff3cf,#ffc96e 34%,#e2873a 68%,#8a3d20)}
+#threshold.on{opacity:1;transition:opacity .5s cubic-bezier(.6,0,.9,.6)}#threshold.now{transition:none}
+#remark{position:fixed;z-index:3;transform:translateX(-50%);margin:0;width:max-content;padding:11px 18px;border-radius:18px;background:#fff6e2f5;color:#33202c;font:17px/1.4 Georgia,serif;text-align:center;text-wrap:balance;box-shadow:0 0 0 1px #e8bd6b,0 8px 26px #10060a8c;pointer-events:none}
+#remark[hidden]{display:none}#remark b{color:#9a2b3a;margin-right:2px}
+#remark.new{animation:remark .45s cubic-bezier(.2,.9,.3,1.25)}@keyframes remark{from{opacity:0;transform:translateX(-50%) translateY(-10px) scale(.96)}}
+/* A quiet sparkle on everything that answers a tap. It goes out once it has been tried. */
+#marks{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+#marks button{position:absolute;left:-22px;top:-22px;width:44px;height:44px;min-height:0;padding:0;border:0;background:none;border-radius:50%;pointer-events:none}
+#marks button::before{content:'';position:absolute;inset:12px;background:radial-gradient(circle,#fff 12%,#ffe39ad0 26%,#ffcf6a00 66%);clip-path:polygon(50% 0,57% 43%,100% 50%,57% 57%,50% 100%,43% 57%,0 50%,43% 43%);filter:drop-shadow(0 0 3px #ffb84d);animation:wink 2.6s ease-in-out infinite}
+#marks button:nth-child(2)::before{animation-delay:-.9s}#marks button:nth-child(3)::before{animation-delay:-1.7s}#marks button:nth-child(4)::before{animation-delay:-.4s}
+#marks .used::before{display:none}#marks button:focus-visible{outline:3px solid orange;outline-offset:0;background:#ffd1844d}
+@keyframes wink{0%,100%{transform:scale(.55) rotate(0);opacity:.45}50%{transform:scale(1.25) rotate(45deg);opacity:1}}
+@media(max-height:480px){#remark{font-size:15px;padding:7px 14px}}
+@media(max-width:480px){#remark{font-size:16px;padding:10px 14px}}
+@media(prefers-reduced-motion:reduce){#threshold{transition:none}#remark.new,#marks button::before{animation:none}}

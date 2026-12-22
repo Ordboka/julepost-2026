@@ -4,6 +4,7 @@
 import * as THREE from './vendor/three.module.min.js'
 import {film} from './film.js'
 import {secrets} from './globe-secrets.js'
+import {cabins} from './cabins.js'
 
 const canvas=$('#globe')
 const baseInfo=window.info
@@ -191,6 +192,8 @@ const roofColors=['#b23a35','#5b49a6','#1a735f','#2d5fa6','#a3356b','#1d6984']
 
 // ---------- village pieces ----------
 const pickables=[],guides=[],lamps=[]
+const doorwayTex=paint(64,112,(g,w,h)=>{const r=g.createRadialGradient(32,70,4,32,60,70);r.addColorStop(0,'#fff6cf');r.addColorStop(.45,'#ffca6e');r.addColorStop(1,'#c9601f');g.fillStyle=r;g.fillRect(0,0,w,h)})
+const spillTex=paint(128,128,(g,w,h)=>{const f=g.createLinearGradient(0,0,0,h);f.addColorStop(0,'#ffcf80');f.addColorStop(.5,'rgba(255,170,80,.35)');f.addColorStop(1,'rgba(255,150,60,0)');g.filter='blur(5px)';g.fillStyle=f;g.beginPath();g.moveTo(w*.38,0);g.lineTo(w*.62,0);g.lineTo(w*.92,h);g.lineTo(w*.08,h);g.fill()})
 function pickable(obj,pick){obj.userData.pick=pick;pickables.push(obj);return obj}
 function cabin(i){
  const g=new THREE.Group(),wall=std('#a35d3f',{map:logTex}),roof=std('#b23a35',{roughness:.7})
@@ -207,10 +210,14 @@ function cabin(i){
   for(let k=0;k<7;k++){const ic=mesh(new THREE.ConeGeometry(.05,.18+((k*37+i*11)%5)*.05,5),iceMat,g,s*1.38,1.42,-1.1+k*.37);ic.rotation.x=Math.PI;ic.castShadow=false}
  }
  const flue=[mesh(new THREE.BoxGeometry(.38,.95,.38),std('#7c3b33'),g,.62,2.5,-.45),mesh(new THREE.BoxGeometry(.5,.12,.5),snowMat,g,.62,3.0,-.45)]
- mesh(new THREE.BoxGeometry(.62,1.05,.08),std('#4a2a3a'),g,0,.53,1.06)
- mesh(new THREE.SphereGeometry(.04,8,6),brass,g,.2,.5,1.11)
- const wreath=mesh(new THREE.TorusGeometry(.16,.06,8,18),std('#1f6b3a'),g,0,.74,1.12)
- mesh(new THREE.SphereGeometry(.05,8,6),std('#d92b3a'),g,0,.6,1.17)
+ // The door swings out on its hinge, and lamplight spills over the step.
+ const door=new THREE.Group();door.position.set(-.31,0,1.06);g.add(door)
+ mesh(new THREE.BoxGeometry(.62,1.05,.08),std('#4a2a3a'),door,.31,.53,0)
+ mesh(new THREE.SphereGeometry(.04,8,6),brass,door,.51,.5,.05)
+ mesh(new THREE.TorusGeometry(.16,.06,8,18),std('#1f6b3a'),door,.31,.74,.06)
+ mesh(new THREE.SphereGeometry(.05,8,6),std('#d92b3a'),door,.31,.6,.11)
+ const inside=new THREE.Mesh(new THREE.PlaneGeometry(.58,1.02),new THREE.MeshBasicMaterial({map:doorwayTex,toneMapped:false}));inside.position.set(0,.53,1.056);inside.visible=false;g.add(inside)
+ const spill=new THREE.Mesh(new THREE.PlaneGeometry(2.6,2.7),new THREE.MeshBasicMaterial({map:spillTex,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));spill.rotation.x=-Math.PI/2;spill.position.set(0,.16,2.42);spill.visible=false;g.add(spill)
  mesh(new THREE.BoxGeometry(1,.12,.45),trim,g,0,.06,1.28)
  const win=(x,y,z,ry,w=.46)=>{
   const m=mesh(new THREE.BoxGeometry(w,w,.05),windowMat,g,x,y,z);m.rotation.y=ry;m.castShadow=false
@@ -228,7 +235,7 @@ function cabin(i){
  for(let k=0;k<9;k++){const t=k/8;bulb(-1.52*(1-t),1.44+(apex-1.44)*t+.12,1.32,k);bulb(1.52*(1-t),1.44+(apex-1.44)*t+.12,1.32,k+2)}
  for(let k=0;k<8;k++){bulb(-1.5,1.4,-1.1+k*.32,k+1);bulb(1.5,1.4,-1.1+k*.32,k+3)}
  const light=new THREE.PointLight('#ffb35c',2,5,1.6);light.position.set(0,1.3,1.8);g.add(light)
- return {g,wall,roof,bulbs,light,glows,flue,chimney:new THREE.Vector3(.62,3.05,-.45)}
+ return {g,wall,roof,bulbs,light,glows,flue,door,inside,spill,open:0,chimney:new THREE.Vector3(.62,3.05,-.45)}
 }
 function villager(i,scale=1.15){
  const g=new THREE.Group(),coat=std(coats[i],{roughness:.9}),skin=std(skins[i],{roughness:.65}),hair=std(hairs[i]),white=std('#fff8ec')
@@ -462,6 +469,10 @@ const hidden=secrets({scene,camera,paint,mesh,std,groundY,glowTex,sparkTex,reduc
  dim(d){const t=themes[level-1];hemi.intensity=t.hemi[2]*(1-.86*d);key.intensity=t.key[1]*(1-.94*d);scene.environmentIntensity=t.envI*(1-.75*d);windowMat.emissiveIntensity=t.window*(1+d)},
  gild(k){snow.uniforms.uTint.value.lerpColors(white,gold,k)}})
 
+// Six rooms behind six doors. They listen to the canvas first, and stay quiet until someone steps in.
+const rooms=cabins({renderer,look,canvas,reduce,villager,lowPower})
+rooms.onleave=()=>stepOut()
+
 // ---------- theme application & sync with lesson progress ----------
 let shownLevel=0,doneBefore=[false,false,false],showcase=false
 function rebuild(){
@@ -494,9 +505,10 @@ function sync(){
  if(complete)drawMarker(treeSign,level<3?'Level '+(level+1)+' unlocked':choice?'Your gift':'Your present',level<3?'Tap the tree to continue':choice?choice:'Waiting under the tree',level<3?'todo':'gift')
  envelopes[0].e.visible=earned(0)
  envelopes.forEach((e,n)=>{const got=found.has(n);e.seal.material.color.set(got?'#168374':'#cd2748');e.sparkle.visible=!got})
- if(complete&&!doneBefore[level-1]&&shownLevel===level&&started){confetti.burst(clock,star.getWorldPosition(new THREE.Vector3()));shake(1.2);showcase=true}
+ if(complete&&!doneBefore[level-1]&&shownLevel===level&&started){showcase=true;if(!rooms.on)celebrate()}
  doneBefore[level-1]=complete
 }
+function celebrate(){confetti.burst(clock,star.getWorldPosition(new THREE.Vector3()));shake(1.2)}
 
 // ---------- camera: orbit, fly-to, fit to the free screen area ----------
 const cam={theta:.35,phi:1.02,dist:60,target:new THREE.Vector3(0,-.6,0)}
@@ -515,6 +527,7 @@ function layout(){
  const cx=(l+r)/2-W/2,cy=(t+b)/2-H/2
  camera.setViewOffset(W,H,-cx,-cy,W,H)
  document.documentElement.style.setProperty('--cx',((l+r)/2/W*100).toFixed(1)+'%')
+ rooms.layout({W,H,left:l,top:t,width:r-l,height:b-t})
  const tanV=Math.tan(THREE.MathUtils.degToRad(camera.fov/2))
  const was=fit;fit=1.06*Math.max(13.6/(tanV*(b-t)/H),11.3/(tanV*camera.aspect*(r-l)/W))
  scene.fog.near=fit+14;scene.fog.far=fit+85
@@ -544,19 +557,47 @@ function flyTo(to,dur,done){
  fly={from,to,t0:clock,dur,done}
 }
 function overview(dur=1.4){
- mode='overview';focusIndex=-1
+ turnBack();mode='overview';focusIndex=-1
  flyTo({theta:cam.theta,phi:1.08,dist:fit,target:new THREE.Vector3(0,-.6,0)},dur)
 }
 function focus(i,done){
  lastInput=clock
- if(i===6){mode='overview';focusIndex=-1;flyTo({theta:cam.theta,phi:1.12,dist:fit*.78,target:new THREE.Vector3(0,-.2,0)},1.3,done);return}
- const g=guides[i];mode='focus';focusIndex=i
- const[tx,tz]=at(5.25,g.a),target=new THREE.Vector3(tx,groundY(tx,tz)+1.35,tz)
- flyTo({theta:g.a+Math.PI+.38,phi:1.16,dist:7.4,target},1.5,done)
+ if(i<6)return doorstep(i,done)
+ if(rooms.on)stepOut(0)
+ if(i===6){turnBack();mode='overview';focusIndex=-1;flyTo({theta:cam.theta,phi:1.12,dist:fit*.78,target:new THREE.Vector3(0,-.2,0)},1.3,done);return}
+}
+// Up to the door, which opens, and in through the light. `calling` is the cabin we are walking to.
+let calling=-1,callAt=0
+const porch=(i,far)=>{const a=guides[i].a,[x,z]=at(5.25,a);return {theta:a+Math.PI+.34,phi:1.2,dist:far?7.4:5.4,target:new THREE.Vector3(x,groundY(x,z)+1.1,z)}}
+function doorstep(i,done){
+ if(rooms.at===i)return done()
+ if(calling===i)return hurry()
+ const near=rooms.on
+ if(near)stepOut(0)
+ const g=guides[i],narrow=camera.aspect<1;mode='focus';focusIndex=i;calling=i;callAt=clock
+ // If a room cannot be fetched, the conversation still opens at the door.
+ const talkHere=()=>{calling=-1;rooms.undazzle();done()},ready=rooms.load(i).then(()=>true,()=>false)
+ const inside=()=>ready.then(ok=>{if(calling!==i)return;if(!ok)return talkHere();return rooms.enter(i).then(()=>{calling=-1;fly=null;lastInput=clock;if(!reduce)ding(784,988,1319)})}).catch(e=>{console.error(e);talkHere()})
+ flyTo(porch(i,narrow),near?1.5:1.35,()=>{
+  if(calling!==i)return
+  window.Carols?.sfx('land');const[x,z]=at(6,g.a);rooms.dazzle()
+  flyTo({theta:g.a+Math.PI,phi:1.5,dist:.95,target:new THREE.Vector3(x,groundY(x,z)+.56,z)},.62,inside)
+ })
+}
+// A second tap means: I know the way.
+function hurry(){if(fly){fly.t0=-1e9}}
+function turnBack(){calling=-1;rooms.undazzle()}
+// Back outside. The camera stands at the door we came from while it closes again.
+function stepOut(dur=1.7){
+ const i=rooms.at;if(i<0)return false
+ rooms.leave();calling=-1;fly=null;guides[i].open=reduce?0:1
+ Object.assign(cam,porch(i,camera.aspect<1));if(dur){overview(dur);info()}
+ if(showcase&&dur){showcase=false;celebrate();focus(6)}
+ return true
 }
 function noteFocus(n,done){
  const e=envelopes[n].e.position
- mode='focus';focusIndex=-1
+ turnBack();mode='focus';focusIndex=-1
  flyTo({theta:Math.atan2(e.x,e.z)+Math.PI+.3,phi:1.2,dist:3.2,target:e.clone().add(new THREE.Vector3(0,.5,0))},1.3,done)
 }
 let shakeVel=0,swirl=0,lift=0
@@ -581,7 +622,8 @@ function pickAt(x,y){
  return first||hidden.pick(raycaster)
 }
 function act(p){
- if(!p||fly)return
+ if(fly)return calling>=0?hurry():undefined
+ if(!p)return
  if(p.type==='guide')return visit(p.i)
  if(p.type==='secret')return hidden.tap(p)
  if(p.type==='note'){ding(880,1175);return noteFocus(p.n,()=>readNote(p.n))}
@@ -639,8 +681,10 @@ addEventListener('keydown',e=>{
  else if(e.target===canvas&&(k==='Enter'||k===' ')){e.preventDefault();nextStop()}
  else if(k.toLowerCase()==='s'&&!e.repeat)shake(2)
 })
-$('#home').onclick=()=>overview()
-$('#shake').onclick=()=>{shake(2.4);ding(1319,1568,1760,2093)}
+$('#home').onclick=()=>stepOut()||overview()
+// The chip celebrates in the sky, so step outside to see it.
+$('#secrets').addEventListener('click',e=>{if(rooms.on&&e.currentTarget.classList.contains('all')){stepOut(0);overview(0)}},true)
+$('#shake').onclick=()=>{if(rooms.shake())return;shake(2.4);ding(1319,1568,1760,2093)}
 addEventListener('resize',layout)
 new ResizeObserver(layout).observe($('main'))
 
@@ -649,6 +693,7 @@ let prev=0
 const tmp=new THREE.Vector3()
 function frame(ms){
  const now=ms/1000,dt=Math.min(.05,now-(prev||now));prev=now;clock=now
+ if(rooms.on){look.pace(ms,modal.open);return rooms.draw(now,dt)}
  if(fly){
   const k=Math.min(1,(now-fly.t0)/fly.dur),e=ease(k)
   cam.theta=lerp(fly.from.theta,fly.to.theta,e);cam.phi=lerp(fly.from.phi,fly.to.phi,e)
@@ -665,13 +710,16 @@ function frame(ms){
  const m=reduce?0:1
  guides.forEach((g,i)=>{
   const active=i===focusIndex||hover?.i===i&&hover.type==='guide'
+  // The guide hops aside and the door swings open for whoever is calling.
+  const want=calling===i&&now-callAt>.55?1:0;if(g.open!==want)g.open=reduce?want:THREE.MathUtils.clamp(g.open+Math.sign(want-g.open)*dt*1.5,0,1)
+  const o=ease(g.open);g.inside.visible=g.spill.visible=o>.001;g.door.rotation.y=-1.95*o;g.spill.material.opacity=o*.85;g.light.intensity=themes[level-1].cabin*(1+o*2.2)
+  g.v.g.position.x=g.spot.x+Math.cos(g.a)*1.15*o;g.v.g.position.z=g.spot.z-Math.sin(g.a)*1.15*o
   g.v.g.position.y=g.spot.y+(active?Math.abs(Math.sin(now*5))*.18*m:0)
   g.v.right.rotation.z=.38+(active?(1.9+Math.sin(now*9)*.45)*m||1.9:Math.sin(now*1.3+g.phase)*.06*m)
   g.v.left.rotation.z=-.38-Math.sin(now*1.3+g.phase)*.06*m
   g.v.head.rotation.y=Math.sin(now*.6+g.phase)*.35*m
   const d=camera.position.distanceTo(g.m.position),s=THREE.MathUtils.clamp(d/27,.22,1.4)*(active?1.15:1)
-  g.m.scale.set(2.25*s,.8*s,1);g.m.position.y=g.spot.y+2.5+Math.sin(now*2+g.phase)*.06*m
-  g.m.visible=!window.dadsCamera?.framing
+  g.m.scale.set(2.25*s,.8*s,1);g.m.visible=calling!==i&&!window.dadsCamera?.framing;g.m.position.y=g.spot.y+2.5+Math.sin(now*2+g.phase)*.06*m
   g.m.material.opacity=mode==='focus'&&i!==focusIndex?.35:1
  })
  const ds=camera.position.distanceTo(treeSign.position),ts=THREE.MathUtils.clamp(ds/24,.3,1.6)
@@ -696,15 +744,16 @@ function frame(ms){
 
 // ---------- start ----------
 window.snowGlobe={focus,rebuild,sync,overview,
- released(){if(showcase){showcase=false;if(!fly)focus(6)}else if(mode==='focus'&&focusIndex<0)overview()},
+ released(){if(rooms.on)return rooms.settle();if(showcase){showcase=false;if(!fly)focus(6)}else if(mode==='focus'&&focusIndex<0)overview()},
  // Hooks for automated checks.
- debug:{cam,secrets:hidden,place(){placeCamera();camera.updateMatrixWorld()},screen:(x,y,z)=>{const p=tmp.set(x,y,z).project(camera),b=canvas.getBoundingClientRect();return[(p.x+1)/2*b.width,(1-p.y)/2*b.height]},get mode(){return mode},get fit(){return fit},pickAt,project:i=>{const p=(i===6?tree.position.clone().add(tmp.set(0,2,0)):guides[i].v.g.position.clone().add(tmp.set(0,1,0))).project(camera),b=canvas.getBoundingClientRect();return[(p.x+1)/2*b.width,(1-p.y)/2*b.height]}}}
+ debug:{cam,secrets:hidden,rooms,guides,place(){placeCamera();camera.updateMatrixWorld()},screen:(x,y,z)=>{const p=tmp.set(x,y,z).project(camera),b=canvas.getBoundingClientRect();return[(p.x+1)/2*b.width,(1-p.y)/2*b.height]},get mode(){return mode},get fit(){return fit},pickAt,project:i=>{const p=(i===6?tree.position.clone().add(tmp.set(0,2,0)):guides[i].v.g.position.clone().add(tmp.set(0,1,0))).project(camera),b=canvas.getBoundingClientRect();return[(p.x+1)/2*b.width,(1-p.y)/2*b.height]}}}
 layout();rebuild();info()
 cam.dist=fit*(reduce?1:2.3);cam.phi=reduce?1.08:.5;cam.theta=reduce?.35:-.9
 renderer.setAnimationLoop(frame)
 requestAnimationFrame(()=>{
  $('#veil').classList.add('gone');started=true
- flyTo({theta:.35,phi:1.08,dist:fit,target:new THREE.Vector3(0,-.6,0)},3.6)
+ // Someone may already be on the way to a door.
+ if(calling<0&&!rooms.on)flyTo({theta:.35,phi:1.08,dist:fit,target:new THREE.Vector3(0,-.6,0)},3.6)
  lastInput=clock
 })
 }
