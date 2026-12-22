@@ -40,6 +40,8 @@ with sync_playwright() as p:
   assert not a.locator('#letter').count()
   a.wait_for_function('!snowGlobe.debug.secrets.acts.finale.on')
   # Only now does the letter arrive.
+  # It flies in from above, so wait until it has landed.
+  a.wait_for_selector('#letter');a.wait_for_timeout(1700)
   a.click('#letter',force=True);a.wait_for_selector('dialog[open]')
   assert '30 minutes' in a.inner_text('dialog') and '2,000 NOK' in a.inner_text('dialog')
   a.click('.bar button')
