@@ -93,6 +93,8 @@ const lineups=[
  ['Access','You need Microsoft 365 Premium or a commercial Copilot subscription to choose. The Personal gift option has Copilot in Excel, but not this choice.']]
 ]
 const modelSource=([,company,url])=>`<a href="${url}" target="_blank" rel="noopener">${company} model guide ↗</a>`
+// Every maker's model names come right after the first four questions, and are asked first.
+const lineupAt=4
 lineups.forEach((entry,i)=>{
  const [question,,,intro,...rows]=entry
  people[i].topics.push([question,intro+'</p>'+rows.map(([name,text])=>`<p><b>${name}</b><br>${text}</p>`).join('')+'<p>'+modelSource(entry)])

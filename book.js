@@ -97,7 +97,7 @@ function sky(after){
 }
 
 // ---------- page rendering ----------
-const order=(c,i)=>{const o=CH[c].roster[i].topics.map((_,j)=>j);if(c===2&&i<lineups.length)o.unshift(o.pop());return o}
+const order=(c,i)=>{const o=CH[c].roster[i].topics.map((_,j)=>j);if(c===2&&i<lineups.length)o.unshift(...o.splice(lineupAt,1));return o}
 const key=(c,i,n)=>(c+1)+'-'+i+'-'+n
 const say=(c,v)=>[`Hi, I’m ${v.name}!`,c<2?`Ask me about ${v.product.toLowerCase()}.`:`Let me tell you about ${v.product}.`]
 function link(v){
@@ -335,7 +335,7 @@ function markMet(){
 }
 function ui(){
  const pg=pages[at],c=pg.c
- $('#where').innerHTML=c!=null?`<b>Chapter ${CH[c].roman}</b> · ${progress[c].size} of 6 met`:pg.k.startsWith('home')?'<b>Home for Christmas</b>':pg.k.startsWith('twelve')?'<b>The Twelve Days</b>':at>=GIFT?'<b>The Gift</b>':'<b>A Christmas storybook</b>'
+ $('#where').innerHTML=c!=null?`<b>Chapter ${CH[c].roman}</b> · ${progress[c].size} of 6 met`:pg.k.startsWith('home')?'<b>Home for Christmas</b>':pg.k.startsWith('twelve')?'<b>The Twelve Days</b>':pg.k==='colophon'||pg.k==='back'?'<b>The End</b>':at>=GIFT?'<b>The Gift</b>':'<b>A Christmas storybook</b>'
  $('#notes').textContent='✉ '+found.size+'/3'
  $('#notes').setAttribute('aria-label',`Christmas notes found: ${found.size} of 3`)
  const [l,r]=view()
