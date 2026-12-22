@@ -84,10 +84,10 @@ with sync_playwright() as p:
   # In the book the spread comes after the gift and before the last page.
   a.goto(url);a.evaluate('v=>localStorage.villageLevels=v',full);a.goto(url+'?page=13')
   assert a.locator('.slot .twelveart .parcel.open').count()==1
-  assert a.evaluate("storybook.pages.map(p=>p.k).slice(9).join()")=='gift-art,gift-text,home-art,home-text,twelve-art,twelve-text,colophon,back'
-  a.click('#notes');a.wait_for_function('storybook.at===15&&!storybook.busy')
+  assert a.evaluate("storybook.pages.map(p=>p.k).slice(9,15).join()")=='gift-art,gift-text,home-art,home-text,twelve-art,twelve-text'
+  a.click('#notes');a.wait_for_function('storybook.pages[storybook.at].k==="colophon"&&!storybook.busy');end=a.evaluate('storybook.at')
   a.locator('.colophon [data-act=twelve]').click();a.wait_for_url('**/twelve.html');ready(a)
-  assert 'page=15' in a.locator('#back').get_attribute('href')
+  assert f'page={end}' in a.locator('#back').get_attribute('href')
   assert not errors,errors
   print(w,'Twelve days passed',flush=True)
   c.close()

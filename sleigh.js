@@ -577,7 +577,7 @@ function draw(ms,schedule=true){
    const toward=camera.position.clone().sub(island.position).normalize()
    island.position.addScaledVector(toward,reins?.76*over:.76)
   }
-  s.visible=reins?visible>.6&&visible<.93&&nodes[i].dot(reins.view)>.2:flight<.2&&visible>.19
+  s.visible=!window.dadsCamera?.framing&&(reins?visible>.6&&visible<.93&&nodes[i].dot(reins.view)>.2:flight<.2&&visible>.19)
   const w=reins?1.9:width<510?3.38:2.55;s.scale.set(w,w*.23,1)
  })
  aurora.uniforms.time.value=t
