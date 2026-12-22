@@ -67,9 +67,9 @@ export function outside(scene,reduce){
   weather(kind){out.kind=kind},kind:'snow',call(t){if(t-start>9||t<start)start=t-(reduce?4.2:0);return start},get flying(){return sleigh.visible},
   at:v=>v.copy(sleigh.position).add(vec(.45,.1,0)),
   update(t,dt){
-   time.value=t;const k=reduce?1:1-Math.exp(-dt*1.4);aurora.value=mix(aurora.value,out.kind==='aurora'?1:0,k);flakes.value=mix(flakes.value,out.kind==='snow'?1:0,k)
+   time.value=reduce?4:t;const k=reduce?1:1-Math.exp(-dt*1.4);aurora.value=mix(aurora.value,out.kind==='aurora'?1:0,k);flakes.value=mix(flakes.value,out.kind==='snow'?1:0,k)
    const s=t-start,f=s/9.5;sleigh.visible=f>=0&&f<1
-   if(sleigh.visible){const e=reduce?.5:f;sleigh.position.set(mix(-6.9,.6,e),1.42+.75*e+.1*Math.sin(e*9),-6.1);sleigh.rotation.z=.12+.05*Math.cos(e*9);sleigh.userData.deer.forEach((d,k)=>{d.position.y=.1+k*.018+.018*Math.sin(t*7+k*1.4);d.userData.legs.forEach((l,j)=>l.rotation.z=.6*Math.sin(t*9+k*1.4+j*2))})}
+   if(sleigh.visible){const e=reduce?.5:f;if(reduce)t=4;sleigh.position.set(mix(-6.9,.6,e),1.42+.75*e+.1*Math.sin(e*9),-6.1);sleigh.rotation.z=.12+.05*Math.cos(e*9);sleigh.userData.deer.forEach((d,k)=>{d.position.y=.1+k*.018+.018*Math.sin(t*7+k*1.4);d.userData.legs.forEach((l,j)=>l.rotation.z=.6*Math.sin(t*9+k*1.4+j*2))})}
   },
   size(h){fall.uniforms.h.value=h}
  }

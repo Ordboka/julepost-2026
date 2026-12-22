@@ -142,7 +142,7 @@ export function build({canvas,reduce,rosters,met,letterFound,choice,secretCount,
   spruce.update(s,dt,{calm,fill:shown});line.update(s,dt);puss.update(t,dt,line.open?line.at(tmp2):null)
   for(const [,o] of fresh)if(o.chime&&t>o.born){o.chime=false;sfx('hang')}
   for(const e of keeps)e.update(t,calm);for(const e of post)e.update(t,calm);gift.update(t,calm);wax.update(s,dt,calm);star.update(s,calm);parcels12.update(t,calm);wall.update(t,calm);set.update(s,dt,calm);dish.update(dt,calm);ball.update(t,dt);imp.update(t,calm)
-  if(t>nextSleigh){nextSleigh=t+34;out.call(t);if(view()==='window')sfx('bells')}
+  if(!calm&&t>nextSleigh){nextSleigh=t+34;out.call(t);if(view()==='window')sfx('bells')}
   out.update(t,dt);lights.time.value=s;bits.step(calm?0:dt,renderer.domElement.height)
   if(set.on&&sound()&&!calm&&frame%46===0)bits.throw(set.w.x+.05,set.w.y+.16,set.w.z,{vy:.16,vx:.05*Math.sin(t*3),life:2.2,s:.028,tint:['#ffd98a','#ff9f8a','#a8e0ff'][frame%3],sway:.12})
   // Every light leans on what is burning.

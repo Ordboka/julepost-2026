@@ -120,12 +120,12 @@ const TWELVE=[
 },
 {
  title:'How I like to be helped',habit:'Write down what works',mins:15,need:'Your notes from the other days',
- task:'Write your own instructions for the assistant, and plan the evening with Benjamin.',
+ task:'Write your own instructions for the assistant, and plan an evening of getting it all in order.',
  why:'By now you know what annoys you and what helps. Write it down once, and you do not have to explain it in every new chat.',
  prompt:'Help me write a short note about how I like to be helped by an AI assistant, so I can reuse it in new chats. I already know this much: [I want the short answer first, and I want to know when you are unsure].\n\nInterview me, one question at a time, at most six. Ask what I will use you for, what I know well, what is new to me, which language I prefer and what I find irritating.\n\nThen write the note in my voice, in at most 120 words. Leave out anything private that you do not need.',
  check:'Do you recognise yourself in it?',
  look:'Would you recognise yourself in it? Cut what is only polite. Then try it: start a new chat, paste the note at the top and ask something from an earlier day. Is the answer better?',
- next:'Benjamin and I are going to spend an evening setting up my AI subscription. These are my notes from twelve days of trying things: [paste your notes here]. I got stuck on [reading long answers on my phone].\n\nSuggest a plan for the evening with at most four things, the most useful first, and a short list of what we should have ready.',
+ next:'I am going to spend an evening getting set up with an AI assistant, together with someone who can help. These are my notes from twelve days of trying things: [paste your notes here]. I got stuck on [reading long answers on my phone].\n\nSuggest a plan for the evening with at most four things, the most useful first, and a short list of what we should have ready.',
  care:'Some assistants can save standing instructions in their settings. A note on your phone works just as well. Keep addresses, health and ID numbers out of it.',
  book:['Cora','Many assistants can carry details from one chat to the next, such as your hobbies or your allergies.']
 }

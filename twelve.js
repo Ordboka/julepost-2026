@@ -3,6 +3,12 @@ const $=s=>document.querySelector(s)
 const calm=matchMedia('(prefers-reduced-motion: reduce)')
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')
 
+// The last day speaks of his own evening only once the present is no longer a surprise.
+if(Memory.visits().every(s=>s.size===6)){const d=TWELVE[11]
+ d.task='Write your own instructions for the assistant, and plan the evening with Benjamin.'
+ d.next=d.next.replace(/^[^.]+\./,'Benjamin and I are going to spend an evening setting up my AI subscription.')
+}
+
 // ---------- what he has opened, tried and noted ----------
 let state={opened:[],done:[],notes:{}}
 try{
@@ -17,7 +23,7 @@ const noted=()=>TWELVE.map((d,i)=>state.notes[i]?.trim()&&`Day ${i+1}, ${d.title
 // ---------- dates: 25 December is day one, 5 January is day twelve ----------
 const now=()=>Memory.now()
 const dayOf=d=>d.getMonth()===11&&d.getDate()>=25?d.getDate()-25:d.getMonth()===0&&d.getDate()<=5?d.getDate()+6:-1
-const season=()=>{const d=now();return d.getFullYear()-(d.getMonth()===0&&d.getDate()<=5?1:0)}
+const season=()=>{const d=now();return Math.max(2026,d.getFullYear()-(d.getMonth()<11?1:0))}
 const dateOf=(i,y=season())=>new Date(y,11,25+i)
 const short=i=>dateOf(i).toLocaleDateString('en-GB',{day:'numeric',month:'short'})
 const long=i=>dateOf(i).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})

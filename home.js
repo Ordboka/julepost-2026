@@ -13,6 +13,8 @@ const finds=['globeSecrets','railSecrets','skySecrets'].map((k,i)=>{const a=read
 const complete=c=>met[c].size===6,openWorld=c=>met.slice(0,c).every(s=>s.size===6),allMet=met.every(s=>s.size===6),metCount=met.reduce((n,s)=>n+s.size,0)
 const visited=i=>met[1+(i/6|0)].has(i%6),kept=keepsakes.filter((_,i)=>visited(i)).length
 const habits={fire:false,dim:false,radio:-1,weather:'snow',candles:null,seen:[],...read('homeRoom',{})}
+if(!carols[habits.radio])habits.radio=-1
+if(!Array.isArray(habits.seen))habits.seen=[]
 const save=()=>{try{localStorage.homeRoom=JSON.stringify(habits)}catch{}}
 let sound=true;try{sound=localStorage.storySound!=='off'}catch{}
 const sfx=(n,d)=>window.Carols?.sfx(n,d)
@@ -96,8 +98,9 @@ function list(){
 }
 function look(name){
  if(framing())return
- const box=$('#people'),from=box.contains(document.activeElement);view=name;info();box.scrollTop=box.scrollLeft=0;clearTimeout(hintTimer);$('#hint').textContent=usual();world?.fly(name)
- if(from)box.firstChild.focus({preventScroll:true})
+ const box=$('#people'),from=box.contains(document.activeElement),was=view;view=name;info();box.scrollTop=box.scrollLeft=0;clearTimeout(hintTimer);$('#hint').textContent=usual();world?.fly(name)
+ // Coming back, the focus lands on the thing he was looking at.
+ if(from)(name==='room'&&box.querySelector(`[data-key="${was}"]`)||box.firstChild).focus({preventScroll:true})
 }
 function sitBack(on){
  quiet=on;document.body.classList.toggle('still',on);$('#rise').hidden=!on;clearTimeout(faint);view='room'
