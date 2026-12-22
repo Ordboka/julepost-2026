@@ -143,7 +143,7 @@ export function buildStation(i,kit,props){
  const sparks=(size,max)=>{const f=fireworks(scene,{size,max});moving.push(t=>f.update(t,innerHeight*Math.min(devicePixelRatio,1.8)));return f}
 
  // ---- the moment: tap the place that sparkles
- const spots=[],stage=kit.stage={invite:invites[i],near:ray=>ray.intersectObjects(spots,false).length>0,tap(ray){const hit=ray.intersectObjects(spots,false)[0];if(!hit)return false;stage.last=hit.object;began=clock;played=true;stage.start();return true}}
+ const spots=[],stage=kit.stage={invite:invites[i],near:ray=>ray.intersectObjects(spots,false).length>0,marks:()=>spots.map(m=>m.position.toArray()),touch(ray){const hit=ray.intersectObjects(spots,false)[0];if(!hit)return false;stage.last=hit.object;began=clock;played=true;stage.start();return true}}
  let clock=0,began=-99,played=false
  const twinkle=new T.Sprite(new T.SpriteMaterial({map:sparkle(),transparent:true,depthWrite:false,depthTest:false,blending:T.AdditiveBlending,fog:false}));twinkle.renderOrder=7;world.add(twinkle)
  function spot(x,y,z,w,h,d,tx=x,ty=y,tz=z+d/2){

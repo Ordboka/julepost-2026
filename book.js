@@ -23,6 +23,7 @@ const CH=[
 ]
 // Where the three Christmas notes are tucked away.
 const NOTES={'art-0-2':0,'art-1-4':1,'open-art-2':2}
+const secretsIn=k=>{try{return JSON.parse(localStorage[['globeSecrets','railSecrets','skySecrets'][k]]).length}catch{return 0}}
 const NOTE_WHERE=['Chapter One','Chapter Two','Chapter Three']
 
 const pages=[{k:'cover'},{k:'endpaper'},{k:'contents'}]
@@ -120,7 +121,7 @@ const R={
   <div class="howto"><b>How to read it</b>
   <p>Drag or swipe a page, tap a folded corner or use the arrow keys.</p>
   <p>Step into each picture to explore a little world. Meet six guides to turn the page.</p>
-  <p>I hid a Christmas note for you in each world.</p></div></div>`,
+  <p>Each world is full of secrets. Find every one and a letter appears.</p></div></div>`,
  contents:()=>`<div class="inner toc-page"><h2 class="toc-h">Contents</h2><ol class="toc">
   ${CH.map((ch,c)=>{const open=reachable(startOf(c))
    return `<li><button data-act="toc" data-to="${startOf(c)}" ${open?'':'aria-disabled="true"'} class="${open?'':'locked'}"><span class="roman">${ch.roman}</span><span class="t">${worlds[c]}<small>${open?ch.sub:'Meet everyone in Chapter '+CH[c-1].word+' to open'}</small></span><span class="dots" aria-label="${progress[c].size} of 6 met">${[0,1,2,3,4,5].map(k=>`<i class="${progress[c].has(k)?'on':''}"></i>`).join('')}</span><span class="pg">${open?startOf(c):'🔒'}</span></button></li>`}).join('')}
@@ -135,7 +136,7 @@ const R={
  'gift-art':(_,n)=>`<figure class="pic-page"><div class="pic">${Art.giftScene(!allDone()).replace('class="art giftart"',`class="art giftart${giftStage>0?' untied':''}${giftStage>1?' open':''}"`)}</div><figcaption><b>Under the tree</b><span class="gcap">${giftCaption()}</span></figcaption>${folio(n)}</figure>`,
  'gift-text':(_,n)=>`<div class="inner gift">${giftText()}${folio(n)}</div>`,
  colophon:(_,n)=>`<div class="inner colophon"><div class="theend">The End</div><p class="lede">…or rather, the beginning. Every villager in this book is happy to be asked again.</p>
-  <h3>Christmas notes</h3><div class="notes">${[0,1,2].map(k=>found.has(k)?`<button class="envtile" data-act="note" data-note="${k}"><span>✉</span>Note ${k+1}</button>`:`<div class="envtile missing"><span>?</span>Hidden in ${NOTE_WHERE[k]}</div>`).join('')}</div>
+  <h3>Christmas notes</h3><div class="notes">${[0,1,2].map(k=>found.has(k)?`<button class="envtile" data-act="note" data-note="${k}"><span>✉</span>Note ${k+1}</button>`:`<div class="envtile missing"><span>?</span>${secretsIn(k)} of ${[9,15,15][k]} secrets found in ${NOTE_WHERE[k]}</div>`).join('')}</div>
   <p class="sign">With love,<br>Benjamin</p>${folio(n)}</div>`,
  back:()=>`<div class="endpaper back"><div class="bookplate"><div class="exl">Read it again</div>
   <button data-act="toc" data-to="2">Back to the contents</button><a class="alt" href="classic.html">Walk the pixel village</a></div></div>`
@@ -358,7 +359,7 @@ function note(k){
  $$(`.note[data-note="${k}"]`).forEach(e=>e.classList.add('found'))
  dirty=true;ui()
  openCard(`<article class="voucher"><div class="vstamp" aria-hidden="true">✉</div><small>Christmas note #${k+1} · ${found.size} of 3 found</small>
- <h2>For Dad</h2><p>This note gives you <strong>15 minutes of consulting time with me</strong>, worth <strong>1,000 NOK</strong>. Bring any question you like!</p>
+ <h2>For Dad</h2><p>This note gives you <strong>30 minutes of consulting time with me</strong>, worth <strong>2,000 NOK</strong>. Bring any question you like!</p>
  <p class="sign">Merry Christmas!<br>Benjamin</p><nav class="lbar"><button class="go" data-act="close">Back to the book</button></nav></article>`,'k-voucher')
 }
 
@@ -431,7 +432,7 @@ addEventListener('keydown',e=>{
 $('#prev').onclick=prev;$('#next').onclick=next
 $('#toc').onclick=()=>turnTo(2)
 function soundUi(){$('#snd').innerHTML='♪<span> Sound '+(sound?'on':'off')+'</span>';$('#snd').setAttribute('aria-pressed',sound);$('#snd').setAttribute('aria-label','Sound '+(sound?'on':'off'))}
-$('#notes').onclick=()=>allDone()?turnTo(GIFT+2):toast(`Christmas notes found: ${found.size} of 3. Look for a letter in each world.`)
+$('#notes').onclick=()=>allDone()?turnTo(GIFT+2):toast(`Christmas notes found: ${found.size} of 3. Find every secret in a world and its letter appears.`)
 soundUi()
 
 // cover tilts and catches the light under the pointer

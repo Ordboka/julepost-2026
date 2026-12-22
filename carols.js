@@ -231,6 +231,8 @@ return {
  ready(name,v){theme=name;on=!!v},
  mood(m){mood={...mood,...m};fade()},
  sfx(name,delay=0){if(!on||!ac||ac.state!=='running')return;FX[name]?.(ac.currentTime+.01+delay)},
+ // Secrets bring their own sounds: fn(t,{strike,hiss,glide,bell,hz,ac,fx}) starts at time t.
+ define(extra){for(const [k,f] of Object.entries(extra))FX[k]=t=>f(t,{strike:(f,t,v,bank='GLASS',out=fx)=>strike(f,t,v,{BOX,GLASS,WOOD,BASS}[bank]||bank,out),hiss,glide,bleat,bell:jingleBell,hz,ac,fx})},
  star(k){if(!on||!ac||ac.state!=='running')return;const s=[0,2,4,7,9],n=72+12*Math.floor(k/5)%36+s[k%5];strike(hz(n),ac.currentTime+.01,.1,GLASS,fx);strike(hz(n+7),ac.currentTime+.09,.07,GLASS,fx)},
  // For checks: beats in the tune must match the bars of harmony.
  audit:()=>Object.entries(SONGS).map(([k,s])=>{const tune=s.tune.trim().split(/\s+/).reduce((a,x)=>a+(+x.split(':')[1]||1),0);return [k,tune-(s.pickup||0),s.chords.split(' ').length*s.bar]}),

@@ -119,6 +119,7 @@ function render(t){
  }
  ctx.restore()}
  vouchers.forEach(([a,b],i)=>{
+  if(!earned(i))return
  let x=a*16+8,y=b*16+7
  shadow(x,y+6,7)
  box(x-7,y-5,15,11,white)

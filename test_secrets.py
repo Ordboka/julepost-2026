@@ -18,7 +18,8 @@ with sync_playwright() as p:
   chip=lambda:a.locator('#secrets').inner_text()
   assert '0 / 9' in chip()
   a.click('#secrets')
-  assert 'letter' in a.inner_text('#hint')
+  assert 'top heavy' in a.inner_text('#hint')
+  assert not a.evaluate('earned()') and not a.locator('#letter').count()
   # The villagers keep their taps from every side.
   assert a.evaluate("""()=>{const d=snowGlobe.debug;for(let i=0;i<6;i++){d.cam.theta=(30+i*60)*Math.PI/180+Math.PI;d.place();if(d.pickAt(...d.project(i))?.i!==i)return false}return true}""")
   order=['snowman','skater','sled','chimney','fox','plaque','lamps','santa']
@@ -36,7 +37,12 @@ with sync_playwright() as p:
   a.wait_for_function("document.querySelector('#secrets').textContent.includes('9 / 9')")
   a.wait_for_function('snowGlobe.debug.secrets.acts.finale.on')
   assert 'gold' in a.inner_text('#hint')
+  assert not a.locator('#letter').count()
   a.wait_for_function('!snowGlobe.debug.secrets.acts.finale.on')
+  # Only now does the letter arrive.
+  a.click('#letter',force=True);a.wait_for_selector('dialog[open]')
+  assert '30 minutes' in a.inner_text('dialog') and '2,000 NOK' in a.inner_text('dialog')
+  a.click('.bar button')
   assert 'globeSecrets' not in a.evaluate('localStorage.villageLevels') and len(a.evaluate('JSON.parse(localStorage.globeSecrets)'))==9
   a.reload();a.wait_for_function('!!window.snowGlobe')
   assert '9 / 9' in chip()

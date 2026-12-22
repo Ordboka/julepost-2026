@@ -2,6 +2,8 @@ import * as T from './vendor/three.module.min.js'
 import {shadows} from './film.js'
 import {delights} from './delights.js'
 import {scenery,looks} from './scenes.js'
+import {runner} from './quest.js'
+import {stations,landings} from './moments.js'
 
 // Street-level worlds share the globe's materials, but have their own terrain,
 // foreground, lighting and camera. Build each one only on its first landing.
@@ -90,7 +92,8 @@ export function destination(i,kit){
   }
   star(x,h*1.04,z,h*.115)
  }
- const stage=railway?kit.station(i,kit,{world,moving,bulbs,windowPane,lamp,glow,star,stall,evergreen}):scenery(i,kit,{scene,world,moving,stall})
+ if(railway)kit.station(i,kit,{world,moving,bulbs,windowPane,lamp,glow,star,stall,evergreen})
+ const stage=railway?kit.stage:scenery(i,kit,{scene,world,moving,stall})
  // A guide waits beside the path. The raised arm waves on arrival.
  const g=group(world,1.06,railway ? .042 : i===3 ? .24 : 0,3.46)
  const coat=[red,'#286c97','#bc2d75','#157b68','#cc4d24','#594190'][i]
@@ -126,6 +129,15 @@ export function destination(i,kit){
  const local=new T.PerspectiveCamera(44,1,.05,150)
  let yaw=0,pitch=view.pitch,zoom=1,ratio=1,prepared=false
  const fun=delights(scene,{snowy:railway,present,group,solid:()=>[world]}),buffer=new T.Vector2()
+ // Two secrets at every stop: the landmark, and one that hides. The hidden one's module builds straight into the finished scene.
+ let clock=0
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const act=kit.hide(i,{T,scene,world,kit,camera:local,guide:g,gifts,sparks:fun.sparks,reduce,railway,sfx:(n,d)=>window.Carols?.sfx(n,d),now:()=>clock,say:kit.quest.say})
+ const sky=(k,p)=>p.set((k*5%8/7-.5)*17,6+k*3%4*1.5,-13-k%3*2)
+ const hidden=runner([act],kit.quest,{reduce,sparks:fun.sparks,sky}),center=new T.Vector3(0,2.37,0),aim=new T.Vector3()
+ // With reduced motion the landmark shows one still picture of its moment, then rests again.
+ const moment=(railway?stations:landings)[i];let pose=0,resting=0
+ function skip(sec,height){for(let k=Math.ceil(sec/.15);k--;){pose+=.15;moving.forEach(fn=>fn(pose,height))}}
  // The sleigh passes overhead just after landing and lets one more present go.
  const rider=kit.rider?.(),down=new T.Raycaster();let landed=0,dropped=true
  if(rider){scene.add(rider);rider.visible=false}
@@ -138,28 +150,42 @@ export function destination(i,kit){
   if(!dropped&&f>.42){dropped=true;down.camera=local;down.set(new T.Vector3(look.drop[0],8,look.drop[1]),new T.Vector3(0,-1,0));fun.play(down)}
  }
  return {
-  hint:stage?.hint,
+  hint:stage.hint,invite:stage.invite,moment,marks:stage.marks,
   layout(W,H,left,top,width,height){
    ratio=width/height
    local.fov=2*Math.atan(Math.max(.29,.40/ratio)*H/height)*180/Math.PI
    local.aspect=W/H;local.setViewOffset(W,H,-left/2,H/2-top-height/2,W,H)
   },
-  reset(){yaw=0;pitch=view.pitch;zoom=1},
+  hidden,act,
+  // Look for the secret, after the guide has had a chance to answer.
+  secret(ray,x,y,only){ray.setFromCamera({x,y},local);const a=hidden.pick(ray);if(a&&!only)hidden.tap(a);return !!a},
+  screen(p){return p.clone().project(local)},
+  reset(){hidden.leave();yaw=0;pitch=view.pitch;zoom=1},
   move(dx,dy){yaw=T.MathUtils.clamp(yaw-dx*.003,-.72,.72);pitch=T.MathUtils.clamp(pitch+dy*.002,.045,.6)},
   scale(f){zoom=T.MathUtils.clamp(zoom*f,.78,1.82)},
   tap(ray,x,y){
    ray.setFromCamera({x,y},local)
    return ray.intersectObject(g,true).length>0||ray.intersectObject(gifts,true).length>0
   },
-  // Anything other than the guide or gifts: throw a snowball, drop a present or light a firework.
-  play(ray,x,y){ray.setFromCamera({x,y},local);return stage?.touch?.(ray)?'scene':fun.play(ray)},
-  draw(renderer,t,entry){
-   if(!prepared){prepared=true;shadows(renderer,scene,sun,{reach:15,center:[0,1,-3]})}
-   const height=renderer.getDrawingBufferSize(buffer).y;moving.forEach(fn=>fn(t,height));fun.update(t,height)
+  near(ray,x,y){ray.setFromCamera({x,y},local);return stage.near(ray)},
+  // Anything other than the guide or gifts: wake the landmark, or else throw a snowball, drop a
+  // present or light a firework.
+  play(ray,x,y){
+   ray.setFromCamera({x,y},local)
+   if(!stage.touch(ray))return reduce?null:fun.play(ray)
+   kit.quest.find(moment.id);hidden.rest(reduce?4.5:moment.dur)
+   if(reduce){skip(moment.still,innerHeight);resting=clock+4.5}
+   return 'scene'
+  },
+  draw(renderer,t,entry,time=t){
+   const dt=Math.min(.1,Math.max(0,time-clock));clock=time
+   if(!prepared){prepared=true;shadows(renderer,scene,sun,{reach:15,center:[0,1,-3]});renderer.shadowMap.needsUpdate=true}
+   const height=renderer.getDrawingBufferSize(buffer).y;if(resting&&time>resting){resting=0;skip(20,height)}
+   moving.forEach(fn=>fn(reduce?pose:t,height));fun.update(t,height);hidden.update(time,dt)
    if(rider&&t){if(entry>.9){landed=t;dropped=false}flyby(t)}
-   const d=(view.distance+entry*7)/zoom
+   const {k,at,close}=hidden.look,d=(view.distance+entry*7)/zoom/(1+(close-1)*k)
    local.position.set(d*Math.sin(yaw),2.37+d*Math.sin(pitch)+entry*4,d*Math.cos(yaw)*Math.cos(pitch))
-   local.lookAt(0,2.37,0)
+   aim.copy(center).lerp(at,k*.8);local.position.addScaledVector(aim,k*.45).addScaledVector(center,-k*.45);local.lookAt(aim)
    renderer.render(scene,local)
   }
  }

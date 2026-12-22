@@ -53,7 +53,8 @@ export function scenery(i,kit,{scene,world,moving,stall}){
   else if(t-began>30){began=t;go(t)}
  })
  lights.build();fuse(world)
- return {hint,touch(ray){if(!zones.some(b=>ray.ray.intersectsBox(b)))return false;first=false;began=now;go(now);return true}}
+ const near=ray=>zones.some(b=>ray.ray.intersectsBox(b))
+ return {hint,near,marks:()=>zones.map(b=>b.getCenter(new T.Vector3()).toArray()),touch(ray){if(!near(ray))return false;first=false;began=now;go(now);return true}}
 
  // A red arcaded square. The little star over the stalls has a tree to find.
  function square(){

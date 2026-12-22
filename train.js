@@ -39,13 +39,15 @@ export function presentExpress({root,engine,wagon,kit,place}){
   return {g,m,r,k:0}
  })
  // Between the platforms: sheep in three gaps and snowdrifts in the other three.
+ const curl=new T.SphereGeometry(1,14,10)
  const lamb=(p,scale)=>{
+  const ball=(p,c,r,...at)=>{const m=mesh(p,curl,c,...at);m.scale.setScalar(r);return m}
   const g=group(p);g.userData.live=true;g.scale.setScalar(scale)
-  const wool=ball(g,white,.4,0,.62,0);wool.scale.set(1.25,1,1)
+  const wool=ball(g,white,.4,0,.62,0);wool.scale.set(.5,.4,.4)
   for(let j=0;j<7;j++)ball(g,white,.21,.42*Math.cos(j*.9),.68+.2*Math.sin(j*2.4),.3*Math.sin(j*.9))
-  const face=ball(g,coal,.2,.56,.84,0);face.scale.set(1.15,1.1,.85)
+  const face=ball(g,coal,.2,.56,.84,0);face.scale.set(.23,.22,.17)
   ball(g,white,.13,.5,1.05,0)
-  for(const d of [-1,1]){const e=ball(g,coal,.09,.46,.93,d*.22);e.scale.set(.6,.6,1.5);ball(g,white,.04,.75,.89,d*.08)}
+  for(const d of [-1,1]){const e=ball(g,coal,.09,.46,.93,d*.22);e.scale.set(.054,.054,.135);ball(g,white,.04,.75,.89,d*.08)}
   for(const x of [-.26,.26])for(const z of [-.18,.18])box(g,coal,.1,.4,.1,x,.2,z)
   return bake(g)
  }
@@ -159,6 +161,7 @@ export function presentExpress({root,engine,wagon,kit,place}){
  tally()
 
  return {
+  sparks,
   get speed(){return speed},get docked(){return docked},get driving(){return driving},get jolt(){return jolt},cab,whistle,roof:0,delivered:i=>gifts[i].state==='landed',
   start(on){
    driving=on;cab.hidden=cargo.hidden=!on;hold=firm=false;go.classList.remove('down');docked=-1;said='';sayUntil=0;coach.hidden=true

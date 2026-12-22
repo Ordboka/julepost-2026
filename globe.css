@@ -180,3 +180,13 @@ select{width:100%;padding:10px;margin:8px 0;background:#fff;color:inherit;border
 #gift[hidden]{display:none}#gift svg{width:36px;height:36px;display:block;margin:auto}#gift .lid{fill:#e2434f}#gift .box{fill:#c31c31}#gift .tie{fill:#ffd36a}
 #gift span{position:absolute;left:50%;top:100%;transform:translate(-50%,5px);font-size:13px;color:#ffedbc;white-space:nowrap;text-shadow:0 1px 6px #071226}
 #gift.ready{animation:ready 1.1s ease-in-out infinite;background:#a12a3e}@keyframes ready{50%{box-shadow:0 0 0 9px #ffd36a44,0 0 26px #ffd36aaa}}
+
+/* The letter that arrives when every secret in a world has been found */
+#letter{position:fixed;z-index:4;left:var(--cx,50%);top:44%;translate:-50% -50%;width:min(280px,72vw);height:auto;padding:16px 18px 14px;display:grid;justify-items:center;gap:5px;color:#3a2140;background:#fff8e9;border:1px solid #ffd184;border-radius:20px;box-shadow:0 0 0 7px #ffd18430,0 0 70px #ffd18499,0 22px 60px #050d21b0;animation:letter 1.5s cubic-bezier(.2,.9,.3,1.15) both,float 3.4s 1.5s ease-in-out infinite}
+#letter svg{width:74%;display:block;filter:drop-shadow(0 6px 10px #3a214040)}#letter b{font:600 22px/1.2 Georgia,serif}#letter span{font-size:14px;line-height:1.35}
+@keyframes letter{0%{opacity:0;transform:translateY(-70vh) rotate(-24deg) scale(.5)}60%{opacity:1;transform:translateY(8px) rotate(5deg)}}
+@keyframes float{50%{transform:translateY(-9px) rotate(-1.2deg)}}
+@media(max-height:480px){#letter{width:200px;padding:10px}#letter svg{width:50%}#letter b{font-size:17px}}
+@media(prefers-reduced-motion:reduce){#letter{animation:none}}
+#score{white-space:nowrap}header:has(#secrets){gap:7px}
+@media(max-width:420px),(min-width:821px){#secrets span{display:none}}

@@ -2,6 +2,8 @@
 let unlockedAt=-5000,seen=new Set(),choice='',sound=false,audio,route=[],target=-1,px=216,py=287,facing=3,moving=false,last=0,held=-1
 let level=1,progress=[new Set(),new Set(),new Set()]
 const vouchers=[[2,8],[24,17],[3,26]]
+// A letter lies in the snow only after all the secrets of its 3D world have been found.
+function earned(n){if(found.has(n))return true;try{return JSON.parse(localStorage[['globeSecrets','railSecrets','skySecrets'][n]]).length>=[9,15,15][n]}catch{return false}}
 let found=new Set()
 try{
  const state=JSON.parse(localStorage.villageLevels)
@@ -52,7 +54,7 @@ function visit(i){
 function readNote(i){
  if(!found.has(i)){found.add(i);save();ding(659,784,1047)}
  panel(`<small>Christmas note #${i+1} ? ${found.size} of ${vouchers.length} found</small>
- <h2>For Dad</h2><p>This note gives you <strong>15 minutes of consulting time with me</strong>, worth <strong>1,000 NOK</strong>. Bring any question you like!</p>
+ <h2>For Dad</h2><p>This note gives you <strong>30 minutes of consulting time with me</strong>, worth <strong>2,000 NOK</strong>. Bring any question you like!</p>
  <p>Merry Christmas!<br>Benjamin</p>`,[['Back to the village',closeBox]])
 }
 function move(i){
@@ -88,14 +90,14 @@ function panel(html,buttons){
 function closeBox(){modal.close();info()}
 $('#action').onclick=()=>{
  let [x,y]=tile()
- let note=vouchers.findIndex(([a,b])=>Math.abs(a-x)+Math.abs(b-y)<=1)
+ let note=vouchers.findIndex(([a,b],i)=>earned(i)&&Math.abs(a-x)+Math.abs(b-y)<=1)
  if(note>=0)return readNote(note)
  let ids=spots.map(([a,b],i)=>[i,Math.abs(a-x)+Math.abs(b-y)]).filter(([i])=>i<6||seen.size===6).sort((a,b)=>a[1]-b[1])
  visit(ids[0][1]<=1?ids[0][0]:ids.find(([i])=>!seen.has(i))[0])
 }
 world.onclick=e=>{
  const b=world.getBoundingClientRect(),x=cameraX+(e.clientX-b.left)*240/b.width,y=cameraY+(e.clientY-b.top)*304/b.height
- let note=vouchers.findIndex(([a,b])=>Math.abs(x-a*16-8)<=12&&Math.abs(y-b*16-7)<=12)
+ let note=vouchers.findIndex(([a,b],i)=>earned(i)&&Math.abs(x-a*16-8)<=12&&Math.abs(y-b*16-7)<=12)
  if(note>=0){
  const [a,b]=vouchers[note]
  return walk(a,b+1,spots.length+note)

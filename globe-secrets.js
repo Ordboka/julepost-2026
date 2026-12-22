@@ -1,5 +1,6 @@
 import * as T from './vendor/three.module.min.js'
 import {fireworks} from './fireworks.js'
+import {letter} from './quest.js'
 
 // Nine surprises hidden in the snow globe. Every one is a small scene with a clock: `step`
 // draws the moment t, `end` puts everything back. With reduced motion only the `still`
@@ -9,7 +10,7 @@ const part=(t,a,b)=>clamp((t-a)/(b-a),0,1),smooth=t=>t*t*(3-2*t),arc=t=>4*t*(1-t
 const back=t=>1+2.7*(t-1)**3+1.7*(t-1)**2
 const heart=a=>[Math.sin(a)**3,(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/16]
 const LIST={
- snowman:['He loses his head every Christmas.','Someone near the letter is a bit top heavy.'],
+ snowman:['He loses his head every Christmas.','Someone by the edge of the woods is a bit top heavy.'],
  skater:['A triple spin, and a heart in the ice!','The littlest one here has big ambitions.'],
  lamps:['Lights out. Look up!','Some things only shine in the dark.'],
  chimney:['Somebody in there likes you.','Where there is smoke, there is love.'],
@@ -33,7 +34,7 @@ export function secrets({scene,camera,paint,mesh,std,groundY,glowTex,sparkTex,re
  const chip=document.createElement('button');chip.id='secrets';chip.title='Little surprises hidden in the globe. Tap for a clue.'
  $('#sound').before(chip)
  function count(){
-  chip.textContent='✦ '+had.size+' / '+IDS.length+' secrets';chip.classList.toggle('all',had.size===IDS.length)
+  chip.innerHTML='✦ '+had.size+' / '+IDS.length+'<span> secrets</span>';chip.classList.toggle('all',had.size===IDS.length)
   chip.setAttribute('aria-label',had.size+' of '+IDS.length+' secrets found. '+(had.size<IDS.length?'Give me a clue.':'Celebrate again.'))
  }
  let said='',before='',quiet=0
@@ -41,7 +42,7 @@ export function secrets({scene,camera,paint,mesh,std,groundY,glowTex,sparkTex,re
  chip.onclick=()=>{
   const left=IDS.filter(id=>!had.has(id))
   if(left.length)say(LIST[left[clue++%left.length]][1])
-  else play('finale')
+  else if(!play('finale'))letter()
  }
  function find(id){
   if(had.has(id)){say(LIST[id][0]);return}
@@ -339,7 +340,7 @@ export function secrets({scene,camera,paint,mesh,std,groundY,glowTex,sparkTex,re
    this.wrote=1;sfx('lid')
    for(const [x,y] of letters){b.copy(right).multiplyScalar(x*33).addScaledVector(up,y*33);b.x+=(Math.random()-.5)*.12;b.y+=(Math.random()-.5)*.12;a.copy(up).multiplyScalar(4.9).addScaledVector(toward,3);sparks.spark(a,b,Math.random()<.8?'#ffcf5c':'#ff8fa6',now,3.8+Math.random()*1.3,.05,3)}
   }
- },end(){name.visible=false;dimTo=0;undance();gild(1)}}
+ },end(){name.visible=false;dimTo=0;undance();gild(1);window.allFound=true;letter()}}
 
  // ---------- running the scenes ----------
  const acts={snowman:snowmanAct,skater:skaterAct,lamps:lampsAct,chimney:chimneyAct,sled:sledAct,fox:foxAct,plaque:plaqueAct,hats:hatsAct,santa:santaAct,pine:pineAct,knock:knockAct,finale:finaleAct},all=Object.values(acts)

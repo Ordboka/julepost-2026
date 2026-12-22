@@ -13,7 +13,7 @@ with sync_playwright() as p:
  a.route('**/sleigh.js',inject)
  url='http://127.0.0.1:8214/'
  a.goto(url,wait_until='domcontentloaded')
- a.evaluate("localStorage.villageLevels=JSON.stringify({visits:[[0,1,2,3,4,5],[0,1,2,3,4,5],[]],found:[],level:1})")
+ a.evaluate("localStorage.villageLevels=JSON.stringify({visits:[[0,1,2,3,4,5],[0,1,2,3,4,5],[]],found:[],level:1});for(const k of ['globeSecrets','railSecrets','skySecrets'])localStorage[k]=JSON.stringify(Array(15).fill(0).map((_,i)=>k+i))")
  for i in range(3):
   a.goto(url+'globe.html?chapter='+str(i+1))
   a.wait_for_function('!!window.locate')

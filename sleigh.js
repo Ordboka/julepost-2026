@@ -5,6 +5,13 @@ import land from './coasts.js'
 import {film} from './film.js'
 import {fireworks} from './fireworks.js'
 import {skies} from './skies.js'
+import {makeEarth} from './earth.js'
+import {miniature} from './miniatures.js'
+import {quest,runner,handClock} from './quest.js'
+import * as east from './place-secrets-1.js'
+import * as west from './place-secrets-2.js'
+import {landings} from './moments.js'
+import {found as skyFound,skySecrets} from './sky-secrets.js'
 const canvas=$('#globe'),renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true})
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.05,190)
 const look=film(renderer,{strength:.75,onChange:()=>layout()})
@@ -53,34 +60,7 @@ function hot(p,x,y,z,size){return sprite(p,glow,size,size,x,y,z)}
 function clickable(o,i){o.userData.stop=i;pick.push(o)}
 let seed=1225
 function random(){seed=seed*16807%2147483647;return seed/2147483647}
-// Equirectangular coastlines with latitude bands, gilded shoreline and pinprick lights.
-const map=paint(3072,1536,(c,w,h)=>{
- const gradient=(colors)=>{const g=c.createLinearGradient(0,0,0,h);colors.forEach(([s,v])=>g.addColorStop(s,v));return g}
- c.fillStyle=gradient([[0,'#cceefa'],[.2,'#174973'],[.51,'#0b4161'],[.8,'#183963'],[1,'#bdefff']]);c.fillRect(0,0,w,h)
- c.strokeStyle='#9fdef731';c.lineWidth=1
- for(let i=0;i<24;i++){c.beginPath();c.moveTo(i*w/24,0);c.lineTo(i*w/24,h);c.moveTo(0,i*h/12);c.lineTo(w,i*h/12);c.stroke()}
- c.beginPath()
- for(const polygon of land){
-  polygon.forEach(([lon,lat],i)=>c[i?'lineTo':'moveTo']((180+lon)*w/360,(90-lat)*h/180));c.closePath()
- }
- c.strokeStyle='#59c6cc55';c.lineWidth=9;c.stroke()
- c.fillStyle=gradient([[0,'#effafe'],[.16,'#cbe7d6'],[.23,'#479678'],[.32,'#658e5c'],[.37,'#e3af62'],[.49,'#36865c'],[.63,'#bc9156'],[.75,'#3a916f'],[.87,'#edfbff'],[1,'#edfbff']])
- c.fill();c.strokeStyle='#ffe6a4';c.lineWidth=1.7;c.stroke();c.clip()
- for(let i=0;i<36000;i++){
-  const x=random()*w,y=random()*h
-  c.fillStyle=i%2?'#fffeda14':'#092b4718';c.fillRect(x,y,random()*9,random()*5)
- }
- for(let i=0;i<4100;i++){
-  const x=random()*w,y=280+random()*790;c.fillStyle='#ffec90';c.fillRect(x,y,2,2)
- }
-})
-const earth=mesh(root,new T.SphereGeometry(R,112,72),new T.MeshStandardMaterial({map,roughness:.88}))
-earth.rotation.y=-Math.PI/2
-const halo=mesh(root,new T.SphereGeometry(R+.11,80,64),new T.ShaderMaterial({
- transparent:true,depthWrite:false,blending:T.AdditiveBlending,
- vertexShader:'varying float edge;void main(){vec4 p=modelViewMatrix*vec4(position,1.);edge=1.-max(0.,dot(normalize(-p.xyz),normalize(normalMatrix*normal)));gl_Position=projectionMatrix*p;}',
- fragmentShader:'varying float edge;void main(){gl_FragColor=vec4(.35,.86,1.,pow(edge,3.)*.77);}'
-}))
+const earth=makeEarth({T,root,mesh,paint,random,land,R})
 // A soft green curtain on the night sky, fixed beyond the flight path.
 const aurora=new T.ShaderMaterial({
  side:T.BackSide,transparent:true,depthWrite:false,uniforms:{time:{value:0}},
@@ -141,104 +121,12 @@ function palm(p,x,z){
   l.scale.set(.09,.06,.39);l.rotation.order='YXZ';l.rotation.y=a;l.rotation.x=i%2?.4:-.05
  }
 }
-const islands=[]
+const islands=[],miniatureMoves=[]
 nodes.forEach((v,i)=>{
  const land=group(root);land.position.copy(v).multiplyScalar(R+.015)
  land.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(up.clone().cross(v).normalize(),v,v.clone().cross(up.clone().cross(v)).normalize()))
  islands.push(land);clickable(land,i)
- disk(land,gold,1.12,.11,0,-.04,0)
- disk(land,['#d6ae8a','#b76841','#68ac61','#61babc','#b5a36b','#daa14e'][i],1.1,.1,0,.035,0)
- const o=group(land,0,.09,0)
- if(i===0){
-  // Arcaded market square, paired slate spires and a tree of lights.
-  box(o,'#bc4c37',1.72,.75,.4,0,.39,-.35)
-  box(o,ink,1.81,.09,.5,0,.79,-.35)
-  for(const d of [-1,1]){
-   box(o,'#b74e3b',.29,.96,.46,d*.66,.49,-.35)
-   cone(o,ink,.24,.55,d*.66,1.23,-.35)
-   ball(o,light,.035,d*.66,1.52,-.35)
-   box(o,'#be573b',.25,.7,.83,d*.8,.36,.21)
-   box(o,ink,.29,.08,.87,d*.8,.75,.21)
-   box(o,red,.34,.21,.32,d*.48,.13,.41)
-   box(o,gold,.4,.07,.37,d*.48,.26,.41)
-  }
-  for(let j=-4;j<=4;j++){
-   box(o,light,.085,.13,.04,j*.18,.61,-.105)
-   box(o,ink,.117,.21,.04,j*.18,.11,-.105)
-   ball(o,ink,.059,j*.18,.21,-.105)
-  }
-  cone(o,fir,.32,.93,0,.47,.2)
-  for(let j=0;j<28;j++){
-   const r=.32-j*.01
-   ball(o,light,.026,r*Math.sin(j),.09+j*.029,.2+r*Math.cos(j))
-  }
-  hot(o,0,.99,.2,.46)
-  ball(o,light,.075,0,.99,.2)
-
- }else if(i===1){
-  for(let j=0;j<4;j++)cone(o,'#a34f32',.44,.88+Math.sin(j)*.29,j*.38-.57,.35,-.54)
-  for(let k=0;k<2;k++){
-   const church=group(o);church.rotation.y=Math.PI/2*k
-   box(church,'#b45741',.46,.63,1.42,0,.32,0)
-   for(let j=0;j<3;j++)box(church,'#e89b70',.49,.045,1.44,0,.15+j*.22,0)
-   for(const d of [-1,1])for(let j=-1;j<=1;j++)box(church,ink,.044,.099,.02,j*.124,.46,d*.72)
-  }
-  for(let k=0;k<14;k++)ball(o,light,.043,.91*Math.sin(k),.12,.91*Math.cos(k))
- }else if(i===2){
-  palm(o,-.77,-.22);palm(o,.72,-.25)
-  const wheel=group(o,0,.78,.1);lanterns.push(wheel)
-  disk(wheel,red,.61,.08).rotation.x=Math.PI/2
-  for(let j=0;j<12;j++){
-   const a=j*tau/12
-   const petal=ball(wheel,lit(j%2?'#ffdf5b':'#57efcf'),1,.32*Math.sin(a),.32*Math.cos(a),.07)
-   petal.scale.set(.065,.24,.046);petal.rotation.z=-a
-   ball(wheel,light,.043,.57*Math.sin(a),.57*Math.cos(a),.08)
-  }
-  hot(wheel,0,0,.16,.51)
- }else if(i===3){
-  disk(o,'#e7b963',.74,.12,-.18,.04,.04)
-  for(let j=0;j<4;j++){
-   const shell=cone(o,snow,.33,1-j*.12,(j-1.8)*.31,.47-j*.055,.18)
-   shell.rotation.z=.54
-  }
-  const arcPts=[]
-  for(let j=0;j<=16;j++)arcPts.push(vec((j-8)*.103,.34+.64*Math.sin(j*Math.PI/16),-.45))
-  thread(o,ink,arcPts,.049)
-  box(o,ink,1.8,.07,.13,0,.29,-.45)
-  for(let j=2;j<16;j+=2)rod(o,gold,arcPts[j],vec(arcPts[j].x,.3,-.45),.018)
-  palm(o,.78,.03)
- }else if(i===4){
-  // High snowy ridges behind the glass tower and hillside cableway.
-  for(let j=-2;j<=2;j++){
-   const h=1.29+.29*Math.cos(j*2.3)
-   cone(o,'#986b87',.42,h,j*.32,h/2,-.42)
-   cone(o,snow,.18,h*.42,j*.32,h*.8,-.42)
-  }
-  const hill=ball(o,'#64744c',.46,-.48,.07,.12)
-  hill.scale.set(.51,.48,.48)
-  for(let j=0;j<4;j++){
-   const h=[.43,1.18,.62,.35][j]
-   box(o,'#297d9b',.18,h,.23,.06+j*.21,h/2,.15)
-   for(let k=1;k<h*10;k++)box(o,'#9ddce0',.182,.024,.24,.06+j*.21,k*.095,.15)
-  }
-  rod(o,ink,vec(-.77,.24,.32),vec(-.77,1.03,.32),.027)
-  rod(o,ink,vec(-.77,1.03,.32),vec(.7,.53,.44),.013)
-  box(o,red,.27,.24,.19,-.31,.69,.36)
-  box(o,light,.28,.095,.2,-.31,.723,.36)
-
- }else{
-  for(let j=0;j<3;j++){
-   const x=(j-1)*.56
-   box(o,['#ef8151','#ffc547','#23938c'][j],.52,.6,.58,x,.3,-.21)
-   box(o,'#a24336',.56,.08,.62,x,.62,-.21)
-   box(o,ink,.18,.36,.05,x,.18,.095)
-  }
-  for(let k=0;k<9;k++)box(o,[red,light,'#13b39a','#d1489a'][k%4],.145,.2,.035,(k-4)*.19,.82+.018*(k-4)**2,.15)
-  for(let j=-1;j<=1;j++){
-   ball(o,red,.14,j*.33,.17,.56)
-   for(const d of [-1,1])box(o,fir,.067,.17,.05,j*.33+d*.05,.35,.56).rotation.z=-d*.52
-  }
- }
+ const o=miniature(i,land,{T,group,mesh,ball,box,cone,disk,rod,thread,hot,sprite,paint,vec,palm,tree,house,lit,light,gold,snow,red,fir,ink,lanterns,moving:miniatureMoves})
  const label=sprite(land,paint(512,116,c=>{
   c.fillStyle='#651933';c.strokeStyle='#ffcf77';c.lineWidth=7;c.beginPath();c.roundRect(5,5,502,106,52);c.fill();c.stroke()
   c.fillStyle='#fff2ce';c.font='bold 65px Georgia';c.textAlign='center';c.fillText(people[i].product,256,79,440)
@@ -324,6 +212,14 @@ const sparks=fireworks(root,{max:3400,size:.12}),buffer=new T.Vector2()
 const air=skies({root,group,mesh,ball,box,cone,disk,rod,vec,geo,arc,nodes,islands,present,earth,land,R,sparks,lit,say})
 air.changed=()=>{sync();gift.lastChild.textContent=air.delivered.size+' / 6'}
 let reins=null,glide=null
+// Three secrets around the Earth, two at every landing.
+const table=[...Object.entries(skyFound).map(e=>[-1,...e]),...Object.entries(east.found).map((e,i)=>[i,...e]),...Object.entries(west.found).map((e,i)=>[i+3,...e]),...landings.map((m,i)=>[i,m.id,[m.said,m.clue]])]
+const secrets=quest('skySecrets',table.map(([at,id,[said,clue]])=>({at,id,said,clue})))
+const hide=(i,ctx)=>i<3?east.hide(i,ctx):west.hide(i,ctx),beyond=new T.Sphere(vec(),R),touch=vec()
+const mapSecrets=runner(skySecrets({T,scene,root,camera,R,geo,arc,nodes,kit:{group,mesh,box,ball,cone,disk,rod,thread,sprite,paint,hot,lit,light,gold,snow,red,fir,ink,present,vec},team,deer,sparks,reduce,sfx:(n,d)=>window.Carols?.sfx(n,d),say:secrets.say}),secrets,{reduce,sparks,
+ // Nothing on the far side of the Earth can be tapped.
+ wall:r=>r.intersectSphere(beyond,touch)?touch.distanceTo(r.origin)+.5:1e9,
+ sky:Object.assign((k,p)=>p.copy(geo(lat,lon)).multiplyScalar(R+1.6).addScaledVector(geo(0,lon+90),(k%4-1.5)*2.6).addScaledVector(up,(k%3-1)*2.4),{scale:1.7,ground:0})})
 let middle=0,horizon=0,fit,width,zoom=1,lon=7,lat=29,drag=null,travel=null,tour=false,arrived=-1,wait=0
 let position=geo(4,4),heading=geo(0,94),last=0
 const ray=new T.Raycaster()
@@ -333,8 +229,8 @@ let local=null,entryTime=0
 function rider(){const o=team.clone();o.scale.setScalar(1);o.quaternion.identity();o.visible=true;return o}
 function landAt(i,ms){
  reinsButton.hidden=true
- if(!locations.has(i))locations.set(i,destination(i,{group,box,ball,cone,disk,rod,thread,hot,vec,lit,light,ink,snow,gold,red,fir,present,palm,random,mesh,rider}))
- local=locations.get(i);local.reset();entryTime=ms
+ if(!locations.has(i))locations.set(i,destination(i,{group,box,ball,cone,disk,rod,thread,hot,vec,lit,light,ink,snow,gold,red,fir,present,palm,random,mesh,rider,quest:secrets,hide}))
+ local=locations.get(i);local.reset();entryTime=ms;secrets.at(i)
  if(!reduce)canvas.animate([{opacity:.22},{opacity:1}],{duration:410,easing:'ease-out'})
  layout()
  $('#hint').textContent=reduce?'Drag to look around · Tap the guide or gifts':'Tap to drop presents, or tap the sky! '+(local.hint||'')
@@ -343,7 +239,7 @@ function landAt(i,ms){
  canvas.setAttribute('aria-label','Explore the scene. Drag to look around, zoom, or press Enter to meet your guide.')
 }
 function leave(){
- local=null
+ local?.hidden.leave();secrets.at(-1);local=null
  $('#shake').title='Fly the Christmas route'
  canvas.setAttribute('aria-label','Christmas flight. Rotate the globe and choose a stop.')
 }
@@ -464,7 +360,7 @@ function layout(){
 }
 function sync(){
  presents.forEach((o,i)=>{o.visible=seen.has(i)||air.delivered.has(i);labels[i].material.color.set(seen.has(i)?'#91ffb7':'white')})
- envelope.material.opacity=found.has(2)?.45:1
+ envelope.material.opacity=found.has(2)?.45:1;mail.visible=earned()
 }
 function overview(){
  if(!local&&(travel||reins||arrived>=0))ease()
@@ -503,6 +399,16 @@ window.snowGlobe={sync,focus,released:()=>{
   tag.hidden=false;$('#hint').textContent='Drag to look around · Map returns to the sleigh'
  }else if(!travel&&!local)overview()
 }}
+// Secrets wait behind the guides, stops and sleigh unless they ask to go first.
+function secretAt(e,only){
+ const x=e.clientX/innerWidth*2-1,y=1-e.clientY/innerHeight*2
+ if(local)return local.secret(ray,x,y,only)
+ if(travel||reins||arrived>=0||tour)return false
+ ray.setFromCamera(new T.Vector2(x,y),camera);const a=mapSecrets.pick(ray)
+ if(!a||hit(e)!==undefined&&!a.first)return false
+ if(!only)mapSecrets.tap(a)
+ return true
+}
 function hit(e){
  ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),camera)
  if(local)return local.tap(ray,e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2)?arrived:undefined
@@ -525,7 +431,7 @@ canvas.onpointerdown=e=>{
  if(pointers.size>1){drag=null;pinch=zoom/distance()}
 }
 canvas.onpointermove=e=>{
- if(!pointers.has(e.pointerId)){canvas.classList.toggle('pointing',hit(e)!==undefined);return}
+ if(!pointers.has(e.pointerId)){canvas.classList.toggle('pointing',hit(e)!==undefined||!!local?.near(ray,e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2)||!!secretAt(e,true));return}
  pointers.set(e.pointerId,e)
  if(drag?.steer){if(reins)aimAt(e);return}
  if(local&&pointers.size===2){
@@ -553,7 +459,8 @@ canvas.onpointerup=e=>{
  const tap=!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8;drag=null
  if(!tap)return
  const i=hit(e)
- if(local&&i==null){if(!reduce)local.play(ray,e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);return}
+ if((local?i==null:true)&&secretAt(e))return
+ if(local&&i==null){local.play(ray,e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);return}
  if(i===8){overview();readNote(2)}
  else if(i===7)fly()
  else if(i!=null)visit(i)
@@ -568,8 +475,9 @@ canvas.onkeydown=e=>{
  if(e.key==='Escape')return overview()
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){overview();lon+=e.key==='ArrowRight'?18:-18}
 }
+const clock=handClock(renderer,look,ms=>draw(ms,'hand'))
 function draw(ms,schedule=true){
- if(schedule)requestAnimationFrame(draw)
+ if(schedule!==false&&schedule!=='hand'){requestAnimationFrame(draw);if(clock.held)return}
  if(modal.open&&ms-last<175)return
  const dt=Math.min(.06,(ms-last)/1000);look.pace(ms,modal.open)
  last=ms
@@ -599,7 +507,7 @@ function draw(ms,schedule=true){
   }
  }else if(arrived>=0){close=flight=1}
  if(local){
-  local.draw(renderer,t,reduce?0:1-T.MathUtils.smoothstep(ms-entryTime,0,990))
+  local.draw(renderer,t,reduce?0:1-T.MathUtils.smoothstep(ms-entryTime,0,990),ms*.001)
   look.glow(.85)
   return
  }
@@ -620,7 +528,7 @@ function draw(ms,schedule=true){
  legs.forEach(({leg,phase})=>leg.rotation.z=Math.sin(t*9+phase)*.54)
  deer.forEach((o,i)=>o.position.y=.09+.07*Math.sin(t*7+i))
  sparkles.forEach((s,i)=>s.scale.setScalar(.01+.037*(.5+.5*Math.sin(t*5+i))))
- lanterns[0].rotation.z=t*.47
+ lanterns.forEach(o=>o.rotation.z=t*.47);miniatureMoves.forEach(fn=>fn(t))
  envelope.position.y=.095*Math.sin(t*1.5)
  const center=geo(lat,lon),gaze=vec()
  camera.position.copy(center).multiplyScalar(fit/zoom)
@@ -677,6 +585,7 @@ function draw(ms,schedule=true){
  })
  aurora.uniforms.time.value=t
  team.updateMatrixWorld();air.update(t,dt,{reins,position,heading,team,flying:glide?0:reins?1:flight*(1-close),camera})
+ mapSecrets.update(ms*.001,dt)
  sparks.update(t,renderer.getDrawingBufferSize(buffer).y)
  renderer.render(scene,camera);look.glow()
 }
@@ -685,3 +594,6 @@ reinsButton.hidden=reduce
 layout();sync();draw(0);$('#veil').classList.add('gone')
 
 preparePostcards(renderer,islands,false)
+// Hooks for automated checks: hold the clock, visit a stop at once, find where to tap.
+Object.assign(window.snowGlobe,{debug:{T,scene,camera,clock,secrets,map:mapSecrets,get local(){return local},turn(a,b){overview();lat=a;lon=b},enter(i){overview();arrived=i;landAt(i,-1e6)},
+ where(act){const a=typeof act.spots==='function'?act.spots():act.spots;return a.map(([x,y,z])=>{const p=vec(x,y,z),q=local?local.screen(p):p.project(camera);return [(q.x+1)/2*innerWidth,(1-q.y)/2*innerHeight]})}}})

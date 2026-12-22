@@ -49,8 +49,14 @@ function readNote(i){
  if(!found.has(i)){found.add(i);save();ding(659,784,1047)}
  window.snowGlobe?.sync()
  panel(`<small class="kicker">Christmas note #${i+1} · ${found.size} of ${notes} found</small>
- <h2>For Dad</h2><p>This note gives you <strong>15 minutes of consulting time with me</strong>, worth <strong>1,000 NOK</strong>. Bring any question you like!</p>
+ <h2>For Dad</h2><p>This note gives you <strong>30 minutes of consulting time with me</strong>, worth <strong>2,000 NOK</strong>. Bring any question you like!</p>
  <p>Merry Christmas!<br>Benjamin</p>`,[['Back',closeBox]])
+}
+// A letter only shows itself once every secret in its world has been found.
+const tally=[9,15,15],tallyWord=['nine','fifteen','fifteen'][level-1]
+function earned(n=level-1){
+ if(found.has(n)||n===level-1&&window.allFound)return true
+ try{return JSON.parse(localStorage[['globeSecrets','railSecrets','skySecrets'][n]]).length>=tally[n]}catch{return false}
 }
 function landscape(){window.snowGlobe?.rebuild()}
 function tick(time){last=time;requestAnimationFrame(tick)}

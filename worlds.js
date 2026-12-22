@@ -4,6 +4,13 @@ import {preparePostcards} from './postcards.js'
 import * as T from './vendor/three.module.min.js'
 import {film,shadows} from './film.js'
 import {presentExpress,add} from './train.js'
+import {stationModel} from './station-models.js'
+import {landscape,gondola,pylon} from './mountain.js'
+import {quest,runner,handClock} from './quest.js'
+import * as east from './station-secrets-1.js'
+import * as west from './station-secrets-2.js'
+import {stations} from './moments.js'
+import {found as lineFound,railSecrets} from './rail-secrets.js'
 const rail=level===2,canvas=$('#globe'),renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true})
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(37,1,.1,200)
 const look=film(renderer,{strength:.7,onChange:()=>layout()})
@@ -56,6 +63,8 @@ function mark(p,i,y){
 function place(o,a,r){o.position.x=Math.sin(a)*r;o.position.z=Math.cos(a)*r;o.rotation.y=a}
 const engine=group(root),cars=[],peaks=group(root),trail=[],windows=[],motors=[]
 const cableCars=[],track=12
+let moonlight=null
+const stationMoves=[]
 const skyTime={value:0}
 function northernLights(){
  const mat=new T.ShaderMaterial({
@@ -76,75 +85,13 @@ function northernLights(){
 
 let seed=153
 function rand(){seed=seed*16807%2147483647;return seed/2147483647}
-function pine(p,x,y,z,h){
- const o=group(p,x,y,z)
- for(let i=0;i<3;i++){
-  const r=h*(.3-i*.055)
-  mesh(o,new T.ConeGeometry(r,h*.52,7),i===1?'#12505a':'#12384a',0,h*(.26+i*.23))
-  mesh(o,new T.ConeGeometry(r*.84,h*.45,7),snow,0,h*(.33+i*.23))
- }
-}
-function batch(parent){
- parent.updateMatrixWorld(true)
- const groups=new Map()
- parent.traverse(o=>{
-  if(!o.isMesh)return
-  const shape=o.geometry.type,sized=shape==='ConeGeometry'?o.geometry.parameters.radialSegments:shape==='BoxGeometry'?'':JSON.stringify(o.geometry.parameters)
-  const key=shape+sized+o.material.color.getHex()+o.material.type
-  if(!groups.has(key))groups.set(key,[])
-  groups.get(key).push(o)
- })
- for(const objects of groups.values()){
-  const first=objects[0],geo=first.geometry,p=geo.parameters
-  const base=geo.type==='ConeGeometry'?new T.ConeGeometry(1,1,p.radialSegments):geo.type==='BoxGeometry'?new T.BoxGeometry(1,1,1):geo
-  const instances=new T.InstancedMesh(base,first.material,objects.length)
-  objects.forEach((m,i)=>{
-   const mat=m.matrixWorld.clone()
-   if(geo.type==='ConeGeometry')mat.scale(new T.Vector3(m.geometry.parameters.radius,m.geometry.parameters.height,m.geometry.parameters.radius))
-   if(geo.type==='BoxGeometry')mat.scale(new T.Vector3(m.geometry.parameters.width,m.geometry.parameters.height,m.geometry.parameters.depth))
-   instances.setMatrixAt(i,mat);m.removeFromParent()
-  })
-  parent.add(instances)
- }
-}
 if(rail){
  scene.fog=new T.FogExp2('#586498',.003)
- const bed=group(root)
- cyl(root,'#192b46',13.55,.9,0,-4.5)
- cyl(root,'#81cee8',13.55,.22,0,-3.96)
- ring(root,gold,13.56,.095,-4.2)
- for(let j=0;j<30;j++){
-  const o=group(bed);place(o,tau*j/30,track)
-  box(o,'#53373a',.65,4,1.25,0,-2)
-  box(o,'#a97154',1.1,.48,1.5,0,-.78)
-  box(o,dark,2.65,.38,1.65,0,-.34)
-  box(o,snow,2.65,.16,1.74,0,-.1)
-  box(o,gold,2.65,.08,.06,0,-.34,.85)
-  if(j%2===0){
-   cyl(o,dark,.049,1.65,0,.79,1.02);box(o,light,.25,.42,.25,0,1.72,1.02)
-   halo(o,1.4,0,1.72,1.02,'#ffba58')
-  }
- }
- for(let j=0;j<154;j++){
-  const o=group(bed);place(o,tau*j/154,track);box(o,'#64362c',.17,.1,1.23,0,.045)
- }
- batch(bed)
+ // Dusk rather than daylight, so every small window can glow.
+ sun.intensity=1.75;sun.color.set('#ffd9c0')
+ scene.traverse(o=>{if(o.isHemisphereLight){o.color.set('#dbe4ff');o.groundColor.set('#8a86d0');o.intensity=1.3}})
+ landscape({root,peaks,track,moving:stationMoves})
  for(const r of [track-.66,track+.66])ring(root,gold,r,.064,.16)
- for(let j=0;j<7;j++){
-  const o=group(peaks);place(o,j*2.4,j?3.8:0)
-  const h=j?6+rand()*4:13,r=j?3.35:5.6
-  mesh(o,new T.ConeGeometry(r,h,8),j%2?'#35547b':'#496889',0,h/2-3)
-  mesh(o,new T.ConeGeometry(r*.58,h*.56,8),snow,0,h*.72-2.96)
- }
- for(let j=0;j<80;j++){
-  const a=j*2.4,r=5.8+rand()*4.3
-  const h=2.6+rand()*3.1
-  const offset=a%(tau/6)-tau/12
-  // Leave room for the stations and for the little hills where the sheep wait.
-  const gap=(a+tau/12)%(tau/6)-tau/12
-  if(Math.hypot(r*Math.sin(offset),r*Math.cos(offset)-8.9)>3.2&&Math.hypot(r*Math.sin(gap),r*Math.cos(gap)-10.2)>2.3)pine(peaks,r*Math.sin(a),-2.7,r*Math.cos(a),h)
- }
- batch(peaks)
  northernLights()
  for(const side of [-1,1]){
   const start=new T.Vector3(side*8.3,2.55,3.4),end=new T.Vector3(0,10.45,0)
@@ -152,25 +99,17 @@ if(rail){
   const cable=cyl(root,dark,.036,delta.length())
   cable.position.lerpVectors(start,end,.5);cable.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize())
   const car=group(root)
-  cyl(car,dark,.045,.64,0,-.32)
-  box(car,red,1.15,1.13,.91,0,-1.17)
-  box(car,light,1.17,.48,.93,0,-1.08)
-  box(car,dark,.07,.49,.95,0,-1.08)
-  box(car,snow,1.29,.16,1.04,0,-.61)
+  gondola(car);pylon(root,start)
   cableCars.push({car,start,end,side})
   clickable(car,7)
  }
- cyl(root,gold,.055,1.2,0,10.35)
- box(root,red,.94,.54,.05,.45,10.68)
-
  for(let i=0;i<6;i++){
   const stop=group(orbit);place(stop,(i+.5)*tau/6,8.9)
   items.push(stop);clickable(stop,i)
-  cyl(stop,'#284660',2.48,3.45,0,-2.25)
-  cyl(stop,snow,2.55,.35,0,-.38)
-  stationModel(stop,i)
-  const lamp=halo(stop,3,0,1,1.5,'#ffad34');windows.push(lamp)
-  mark(stop,i,[3.58,4.8,3.73,4.01,4.88,4.41][i])
+  stationModel(stop,i,stationMoves)
+  // Once Dad has been there, warm light spills over the whole platform.
+  const lamp=halo(stop,4.6,0,.5,1.7,'#ffad34');lamp.material.blending=T.AdditiveBlending;lamp.material.color.set('#4d331a');windows.push(lamp)
+  mark(stop,i,[3.65,4.5,3.45,4.05,4.85,4.35][i])
  }
  for(let i=1;i<=3;i++){
   const o=group(root);cars.push(o);clickable(o,7)
@@ -187,7 +126,7 @@ if(rail){
   box(o,snow,3.05,.095,1.52,0,2.38)
   for(let j=-1;j<=1;j++)box(o,light,.61,.62,1.39,j*.87,1.68)
  }
- const moon=ball(root,lit('#fff2ce'),2.15,11,11,-12)
+ moonlight=ball(root,lit('#fff2ce'),2.15,11,11,-12)
  halo(root,10,11,11,-12,'#ffe595')
  const beam=mesh(engine,new T.ConeGeometry(1.22,6,26,1,true),beamGlow(),4.42,1.52,0);beam.rotation.z=Math.PI/2
 
@@ -300,6 +239,12 @@ const dust=new T.Points(points,new T.PointsMaterial({size:rail?.064:.048,color:0
 let angle=0,goal=0,pitch=rail?.52:.78,zoom=1,fit,drag=null,focus=null
 const kit=stationKit({group,lit,light,red,snow,gold,random:rand})
 const scenes=new Map()
+// Three secrets on the map, two at every station.
+const table=[...Object.entries(lineFound).map(e=>[-1,...e]),...Object.entries(east.found).map((e,i)=>[i,...e]),...Object.entries(west.found).map((e,i)=>[i+3,...e]),...stations.map((m,i)=>[i,m.id,[m.said,m.clue]])]
+const secrets=quest('railSecrets',table.map(([at,id,[said,clue]])=>({at,id,said,clue})))
+kit.quest=secrets;kit.hide=(i,ctx)=>i<3?east.hide(i,ctx):west.hide(i,ctx)
+const sceneSparks=line.sparks
+const mapSecrets=runner(railSecrets({T,scene,root,camera,kit:{group,mesh,box,ball,cyl,lit,light,gold,snow,red,dark,sprite,halo,place},moon:moonlight,cableCars,peaks,items,track,sparks:sceneSparks,reduce,sfx:(n,d)=>window.Carols?.sfx(n,d),say:secrets.say}),secrets,{reduce,sparks:sceneSparks,sky:Object.assign((k,p)=>p.set(Math.sin(angle+(k%4-1.5)*.45)*5,9+k%3*1.6,Math.cos(angle+(k%4-1.5)*.45)*5),{scale:2.6,ground:3})})
 const arrival=document.createElement('button')
 arrival.id='arrival';arrival.hidden=true;document.body.append(arrival)
 arrival.onclick=()=>{if(local)visit(focus);else if(line?.docked>=0)visit(line.docked)}
@@ -307,12 +252,9 @@ let local=null,platformTime=0,stepped=false
 const sceneHint=reduce?'Drag to look around · Tap the guide or gifts':'Tap to throw snowballs, or tap the sky!'
 function disembark(ms){
  if(!scenes.has(focus)){
-  const made=makeDestination(focus,kit),stage=kit.stage,play=made.play
-  // Each station has one thing of its own to tap. Everything else is snowballs and fireworks.
-  if(stage){made.invite=stage.invite;made.near=stage.near;made.play=(...a)=>stage.tap(a[0])?'moment':play(...a)}
-  scenes.set(focus,made)
+  scenes.set(focus,makeDestination(focus,kit))
  }
- local=scenes.get(focus);local.reset();platformTime=ms
+ local=scenes.get(focus);local.reset();platformTime=ms;secrets.at(focus)
  layout()
  arrival.textContent='Meet '+workshop[focus].name+' · '+workshop[focus].product+' →'
  arrival.hidden=false
@@ -336,11 +278,12 @@ function layout(){
 function sync(){
  labels.forEach((s,i)=>{s.material.color.set(seen.has(i)?'#58ff90':'white');if(links[i])links[i].visible=seen.has(i)})
  envelope.material.opacity=found.has(level-1)?.55:1
+ mail.visible=earned()&&!line?.driving
 }
 let riding=false,travel=null,train=.38,shipAngle=-.65,blend=0
 const mix=T.MathUtils.lerp,forward=new T.Vector3(),target=new T.Vector3(),target2=new T.Vector3(),flight=new T.Vector3(),destination=new T.Vector3()
 function reset(){
- local=null;arrival.hidden=true
+ local?.hidden.leave();secrets.at(-1);local=null;arrival.hidden=true
  canvas.setAttribute('aria-label','Rotate the railway and tap a station to enter.')
  $('#shake').title='Ride the train'
  zoom=1;pitch=rail?.5:.72;focus=null;riding=false;travel=null;gazeX=gazeY=0
@@ -383,13 +326,23 @@ const ray=new T.Raycaster()
 function hit(e){
  if(local)return local.tap(ray,e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2)?focus:undefined
  ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),camera)
- let obj=ray.intersectObjects(pick,true)[0]?.object
+ let obj=ray.intersectObjects(pick,true).find(h=>h.object!==envelope||mail.visible)?.object
  while(obj&&obj.userData.index===undefined)obj=obj.parent
  return obj?.userData.index
 }
+// Secrets wait behind the guides, stations and controls unless they ask to go first.
+function secretAt(e,only){
+ const x=e.clientX/innerWidth*2-1,y=1-e.clientY/innerHeight*2
+ if(local)return local.secret(ray,x,y,only)
+ if(line.driving||travel||riding)return false
+ ray.setFromCamera(new T.Vector2(x,y),camera);const a=mapSecrets.pick(ray)
+ if(!a||hit(e)!==undefined&&!a.first)return false
+ if(!only)mapSecrets.tap(a)
+ return true
+}
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,a:angle,p:pitch}}
 canvas.onpointermove=e=>{
- if(!drag){canvas.classList.toggle('pointing',hit(e)!==undefined||!!local?.near?.(ray));return}
+ if(!drag){canvas.classList.toggle('pointing',hit(e)!==undefined||!!local?.near(ray,e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2)||!!secretAt(e,true));return}
  if(local){
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y
   if(Math.abs(dx)+Math.abs(dy)>6||drag.moved){
@@ -410,7 +363,7 @@ canvas.onpointercancel=()=>drag=null
 canvas.onpointerup=e=>{
  if(!drag)return
  const tap=!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8;drag=null
- if(tap&&!travel){const i=hit(e);if(local&&i==null&&!reduce)return void local.play(ray,e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);if(i===8)readNote(level-1);else if(i===7)line?.driving?line.whistle():spin();else if(i!=null)visit(i)}
+ if(tap&&!travel){const i=hit(e);if((local?i==null:true)&&secretAt(e))return;if(local&&i==null)return void local.play(ray,e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);if(i===8)readNote(level-1);else if(i===7)line?.driving?line.whistle():spin();else if(i!=null)visit(i)}
 }
 canvas.addEventListener('pointerdown',e=>{
  if(e.pointerType==='touch')pointers.set(e.pointerId,[e.clientX,e.clientY])
@@ -448,8 +401,9 @@ if(line){
  line.onWake(()=>{gazeX=gazeY=0})
  if(reduce)line.still()
 }
-function draw(ms){
- requestAnimationFrame(draw)
+const clock=handClock(renderer,look,ms=>draw(ms,true))
+function draw(ms,byHand){
+ if(byHand!==true){requestAnimationFrame(draw);if(clock.held)return}
  if(modal.open&&ms-lastFrame<100)return
  look.pace(ms,modal.open)
  const dt=Math.min(.18,(ms-lastFrame)/1000);lastFrame=ms
@@ -468,7 +422,7 @@ function draw(ms){
   if(k===1){travel=null;disembark(ms)}
  }
  if(local){
-  local.draw(renderer,t,reduce?0:1-T.MathUtils.smoothstep(ms-platformTime,0,990))
+  local.draw(renderer,t,reduce?0:1-T.MathUtils.smoothstep(ms-platformTime,0,990),ms*.001)
   look.glow(.85)
   return
  }
@@ -479,7 +433,7 @@ function draw(ms){
  camera.position.set(d*Math.cos(pitch)*Math.sin(angle),y+d*Math.sin(pitch),d*Math.cos(pitch)*Math.cos(angle))
  target.set(0,y,0)
  if(rail){
-  skyTime.value=t
+  skyTime.value=t;stationMoves.forEach(fn=>fn(t))
   cableCars.forEach(({car,start,end,side})=>{
    car.position.lerpVectors(start,end,.5+side*.43*Math.sin(t*.47+.42))
    car.rotation.z=.064*Math.sin(t*1.7)
@@ -536,7 +490,8 @@ function draw(ms){
   // A sign slides away before it reaches the row of presents.
   s.material.opacity=line?.driving?T.MathUtils.clamp(((1-s.getWorldPosition(target2).project(camera).y)/2*innerHeight-line.roof-14)/22,0,1):1
  })
- if(line)mail.visible=!line.driving
+ mail.visible=earned()&&!line.driving
+ mapSecrets.update(ms*.001,dt)
  mail.position.y=(rail?3.35:2.65)+.16*Math.sin(t*2.3)
  dust.position.y=rail?-(t*.42)%8:0;dust.rotation.y=t*.009
  // Fly around the scenery instead of crossing through the mountain.
@@ -559,111 +514,8 @@ function draw(ms){
 addEventListener('resize',layout);new ResizeObserver(layout).observe($('.tray'))
 layout();sync();draw(0);$('#veil').classList.add('gone')
 
-function stationModel(stop,i){
- const p=group(stop,0,-.2,0)
- const cone=(r,h,c,x,y,z)=>mesh(p,new T.ConeGeometry(r,h,8),c,x,y,z)
- function timber(x,z,w,h,c){
-  box(p,c,w,h,1,x,h/2,z)
-  for(const d of [-1,1]){
-   box(p,snow,w*.76,.095,1.22,x+d*w*.28,h+w*.23,z).rotation.z=-d*.72
-   for(let k=0;k<2;k++)box(p,light,w*.18,.3,.055,x+d*w*.21,h*(.32+.43*k),z+.51)
-  }
- }
- function fir(x,z,h){
-  for(let k=0;k<3;k++){
-   cone(h*(.28-k*.045),h*.54,'#125246',x,h*(.29+k*.216),z)
-   cone(h*(.22-k*.041),h*.42,snow,x,h*(.39+k*.216),z)
-  }
- }
- function beam(a,b,r,c){
-  const delta=b.clone().sub(a)
-  const m=cyl(p,c,r,delta.length())
-  m.position.lerpVectors(a,b,.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize())
- }
- function ferry(x,z){
-  box(p,dark,1.44,.19,.53,x,.16,z)
-  box(p,snow,1.27,.29,.49,x,.38,z)
-  box(p,'#136458',.85,.21,.45,x,.62,z)
-  for(let k=-2;k<=2;k++)box(p,light,.13,.135,.02,x+k*.22,.38,z+.25)
- }
- const v=(x,y,z)=>new T.Vector3(x,y,z)
- if(i!==5)cyl(p,'#3e95a6',2.51,.09,0,.035,0)
- if(i===0){
-  // Sloping waterfront opera house and the twin brick towers behind it.
-  for(const x of [-1.14,-.26]){
-   box(p,'#9c4734',.74,2.39,.68,x,1.25,-1.19)
-   box(p,snow,.79,.1,.73,x,2.47,-1.19)
-   for(let j=0;j<3;j++)box(p,light,.11,.23,.05,x+.2*(j-1),2.12,-.835)
-  }
-  cyl(p,light,.2,.06,-1.14,1.68,-.84).rotation.x=Math.PI/2
-  box(p,'#246181',2.85,.79,1.64,.05,.56,.14)
-  for(let j=0;j<11;j++)box(p,'#90d5dd',.056,.76,.04,j*.26-1.25,.57,.98)
-  box(p,snow,3.88,.16,1.28,.12,.64,1.03).rotation.z=.32
-  box(p,snow,3.38,.17,1.54,.08,1.15,-.08).rotation.z=.105
-  box(p,snow,1.17,.15,1.04,.8,1.51,-.15).rotation.z=-.17
-  fir(1.71,-.91,2.26)
- }else if(i===1){
-  box(p,'#596f74',2.72,1.48,1.13,0,.97,-.71)
-  for(const x of [-1,0,1]){
-   const h=x===0?2.55:1.91
-   box(p,'#66777d',.68,h,.77,x,h/2,-.32)
-   cone(.59,x===0?1.47:.96,'#206456',x,h+(x===0?.7:.46),-.32)
-   box(p,light,.16,.78,.04,x,1.34,.081)
-  }
-  cyl(p,light,.31,.065,0,2.06,.09).rotation.x=Math.PI/2
-  box(p,'#693626',4.1,.21,.86,0,.46,1.1)
-  for(const x of [-1.26,1.26]){
-   for(const z of [.71,1.49])box(p,red,.16,1.61,.17,x,.85,z)
-   box(p,red,.26,.19,1.32,x,1.65,1.1)
-   box(p,snow,.3,.09,1.38,x,1.79,1.1)
-  }
-  for(const z of [.72,1.48])box(p,red,4,.13,.11,0,.86,z)
- }else if(i===2){
-  const paint=['#b9342b','#f4b944','#f9e0a3','#b85829','#942636']
-  paint.forEach((c,j)=>timber((j-2)*.79,-.32,.77,1.59+(j%3)*.24,c))
-  box(p,'#75442b',4.1,.29,.52,0,.22,.52)
-  ferry(.5,1.38)
- }else if(i===3){
-  const green='#278875'
-  fir(-1.72,-.52,2.8);fir(.13,-1.11,3.2);fir(1.79,-.67,2.1)
-  for(const x of [-1.21,1.21]){
-   for(const dx of [-.23,.23]){
-    box(p,green,.17,2.57,.41,x+dx,1.37,.39)
-    cone(.16,.57,green,x+dx,2.89,.39)
-   }
-   box(p,green,.56,.17,.41,x,2.32,.39)
-  }
-  box(p,green,4.4,.23,.67,0,.81,.39)
-  for(let j=-6;j<6;j++){
-   const y=k=>1.46+k*k*.03
-   beam(v(j*.2,y(j),.7),v((j+1)*.2,y(j+1),.7),.047,green)
-   box(p,green,.036,y(j)-.89,.04,j*.2,(y(j)+.89)/2,.7)
-  }
-  box(p,red,1,.41,.42,-.22,1.12,.51)
-  box(p,light,.78,.19,.05,-.22,1.16,.73)
-  const wreath=ring(p,green,.102,.037,1.12);wreath.position.set(.21,1.12,.76);wreath.rotation.x=0
- }else if(i===4){
-  fir(-1.39,-.43,2.02);fir(1.57,-.43,2.34)
-  for(const d of [-1,1])beam(v(d*.71,.1,0),v(-d*.19,2.84,0),.105,snow)
-  cyl(p,snow,.09,3.97,0,2,0)
-  cone(1.03,.53,snow,0,2.81,0).rotation.x=Math.PI
-  cyl(p,light,.87,.24,0,3.11,0)
-  cone(1.09,.39,'#ff693a',0,3.42,0)
-  ball(p,light,.098,0,4,0)
-  ferry(-.57,1.37)
- }else{
-  box(p,'#a75842',2.93,1.75,.91,0,.94,-.83)
-  for(const x of [-1.18,0,1.18]){
-   const h=x?1.85:2.6
-   cyl(p,'#b06b48',.46,h,x,h/2,-.46)
-   cone(.66,1.09,'#248474',x,h+.54,-.46)
-   for(let j=0;j<3;j++)box(p,light,.15,.22,.07,x,.54+j*.52,.014)
-  }
-  for(const d of [-1,1])timber(d*1.21,.86,1,.81,'#8d4230')
-  fir(0,1.14,2.06)
-  for(let j=0;j<12;j++)ball(p,j%2?light:red,.075,.35*Math.sin(j*2),.42+j*.115,1.47)
- }
-}
-
 preparePostcards(renderer,items,true)
 shadows(renderer,scene,sun,{reach:15.5,center:[0,1,0]})
+// Hooks for automated checks: hold the clock, visit a stop at once, find where to tap.
+Object.assign(window.snowGlobe,{debug:{T,scene,camera,clock,secrets,map:mapSecrets,get local(){return local},turn(a,p){reset();goal=angle=a;if(p!=null)pitch=p},enter(i){reset();focus=i;disembark(clock.held?platformTime:performance.now());platformTime=-1e6},
+ where(act){const a=typeof act.spots==='function'?act.spots():act.spots;return a.map(([x,y,z])=>{const p=new T.Vector3(x,y,z),q=local?local.screen(p):p.project(camera);return [(q.x+1)/2*innerWidth,(1-q.y)/2*innerHeight]})}}})

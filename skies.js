@@ -1,5 +1,7 @@
 import * as T from './vendor/three.module.min.js'
 import {fuse} from './scenery.js'
+import {trace} from './terrain.js'
+import {toyland} from './toyland.js'
 
 // Everything the sleigh meets on its way round the Earth: weather, night, neighbours in the
 // air and presents on their way down. sleigh.js keeps the steering; this only decorates it.
@@ -12,42 +14,71 @@ export function skies({root,group,mesh,ball,box,cone,disk,rod,vec,geo,arc,nodes,
  const random=()=>(seed=seed*16807%2147483647)/2147483647
  const sound=(name,delay)=>window.Carols?.sfx(name,delay),temp=vec(),spin=new T.Quaternion(),basis=new T.Matrix4()
  // December sunlight circles slowly; on the far side the cities come on.
- const sun={value:geo(-23,-75)},night=(()=>{
-  const a=document.createElement('canvas');a.width=2048;a.height=1024;const c=a.getContext('2d'),w=2048,h=1024
-  c.fillStyle='#000';c.fillRect(0,0,w,h);c.beginPath();for(const p of land){p.forEach(([lon,lat],i)=>c[i?'lineTo':'moveTo']((180+lon)*w/360,(90-lat)*h/180));c.closePath()}c.clip()
-  const spot=(x,y,r,v)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(255,214,140,${v})`);g.addColorStop(.35,`rgba(255,160,70,${v*.4})`);g.addColorStop(1,'rgba(255,140,50,0)');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)}
-  for(let i=0;i<cities.length;i+=3){
-   const x=(180+cities[i])*w/360,y=(90-cities[i+1])*h/180,k=cities[i+2]
-   spot(x,y,k*1.5,.8);for(let j=0;j<k*7;j++){const q=random()*tau,r=random()**1.6*k*5;spot(x+r*Math.cos(q),y+r*.8*Math.sin(q),1.2+random()*2.2,.5+random()*.5)}
+ const {air}=earth.userData,{sun}=air
+ air.night.value=(()=>{
+  const a=document.createElement('canvas');a.width=2048;a.height=1024;const c=a.getContext('2d'),w=2048,h=1024,d=document.createElement('canvas');d.width=d.height=32
+  const e=d.getContext('2d'),g=e.createRadialGradient(16,16,0,16,16,16);for(const [s,v] of [[0,'#fff0c8'],[.22,'#ffcf7ae0'],[.5,'#ff9a4455'],[1,'#ff842800']])g.addColorStop(s,v);e.fillStyle=g;e.fillRect(0,0,32,32)
+  c.fillStyle='#000';c.fillRect(0,0,w,h);trace(c,land,w,h);c.clip();c.globalCompositeOperation='lighter'
+  const spot=(x,y,r,v)=>{c.globalAlpha=v;c.drawImage(d,x-r,y-r,r*2,r*2)},at=[]
+  for(let i=0;i<cities.length;i+=3)at.push([(180+cities[i])*w/360,(90-cities[i+1])*h/180,cities[i+2]])
+  // Roads string neighbouring cities together, one lamp at a time.
+  at.forEach(([x,y,k],i)=>at.slice(0,i).forEach(([u,v,m])=>{const far=Math.hypot(u-x,v-y);if(far<74&&far>5)for(let s=0;s<far;s+=2.6)spot(x+(u-x)*s/far+3*Math.sin(s*.13+i),y+(v-y)*s/far+3*Math.cos(s*.11+i),1.1+random(),.3+random()*.4)}))
+  for(const [x,y,k] of at){
+   spot(x,y,k*2.6,.3);spot(x,y,k*1.1,.75)
+   for(let j=0;j<k*16;j++){const q=random()*tau,r=random()**1.8*k*5.5;spot(x+r*Math.cos(q)*1.15,y+r*.8*Math.sin(q),1+random()*1.9,.35+random()*.6)}
   }
-  const t=new T.CanvasTexture(a);t.colorSpace=T.SRGBColorSpace;return t
+  const t=new T.CanvasTexture(a);t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;t.anisotropy=4;return t
  })()
- earth.material.onBeforeCompile=s=>{
-  s.uniforms.sun=sun;s.uniforms.night={value:night}
-  s.vertexShader=s.vertexShader.replace('void main() {','varying vec3 wn;void main() {wn=mat3(modelMatrix)*normal;')
-  s.fragmentShader=s.fragmentShader.replace('void main() {','varying vec3 wn;uniform vec3 sun;uniform sampler2D night;void main() {').replace('#include <emissivemap_fragment>',
-   'float day=smoothstep(-.22,.3,dot(normalize(wn),sun));diffuseColor.rgb*=mix(vec3(.25,.31,.6),vec3(1.12,1.07,1.),day);totalEmissiveRadiance+=texture2D(night,vMapUv).rgb*(1.-day)*1.9+vec3(1.,.34,.16)*exp(-pow((day-.45)*4.6,2.))*.045;')
- }
- // Soft clouds drift just below the sleigh, close enough to brush with the runners.
- const cover=group(root),clouds=[],puffs=[]
- for(let k=0;k<64;k++){
+ const play=toyland({root,group,mesh,ball,box,cone,disk,rod,vec,lit,earth,R})
+ // High weather: one thin shell of wisps and slow storms, with its shadow on the ground below.
+ const cover=group(root),clouds=[],puffs=[],shared={sun,noise:air.noise,cover:air.cover}
+ const veilOfCloud=mesh(cover,new T.SphereGeometry(R+.4,96,64),new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:shared,
+  vertexShader:'varying vec3 p,w,l;varying vec2 q;void main(){q=uv;l=normalize(position);p=(modelMatrix*vec4(position,1.)).xyz;w=normalize(p);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',
+  fragmentShader:`precision highp sampler3D;varying vec3 p,w,l;varying vec2 q;uniform vec3 sun;uniform sampler2D cover;uniform sampler3D noise;void main(){
+   vec3 n=normalize(w),e=normalize(vec3(n.z,0.,-n.x)),o=cross(n,e);vec4 a=texture(noise,l*3.1),b=texture(noise,l*9.7);
+   vec2 s=vec2(dot(sun,e),dot(sun,o));s=s/max(length(s),.2)*vec2(.006,.012);
+   float grain=(a.r-.5)*.34+(b.r-.5)*.11,d=texture2D(cover,q).r,k=smoothstep(.55,.8,d+grain),back=smoothstep(.5,.9,texture2D(cover,q+s).r+grain*.7),light=dot(n,sun);
+   float day=smoothstep(-.2,.3,light),lit=clamp(.66+(k-back)*1.3,0.,1.);
+   vec3 c=mix(vec3(.62,.72,.93),vec3(1.,.985,.96),lit);c=mix(c*vec3(.34,.46,.72),c,day)*mix(vec3(1.),vec3(1.,.8,.76),exp(-pow((light-.05)*5.,2.)));
+   gl_FragColor=vec4(c,k*.86*smoothstep(.02,.3,dot(n,normalize(cameraPosition-p)))*mix(.4,1.,smoothstep(3.,11.,distance(cameraPosition,p)))*mix(.6,1.,day));}`}));veilOfCloud.rotation.y=-Math.PI/2;veilOfCloud.renderOrder=1
+ // Fat little clouds drift just below the sleigh, close enough to brush with the runners.
+ for(let k=0;k<58;k++){
   const j=k%6,p=k<42?arc(nodes[j],nodes[(j+1)%6],.1+.8*random()):geo(random()*130-65,random()*360),side=nodes[j].clone().cross(nodes[(j+1)%6]).normalize()
   if(k<42)p.addScaledVector(side,(random()-.5)*.7).normalize()
   if(nodes.some(n=>n.angleTo(p)<.27))continue
-  const size=.62+random()*.5,east=vec(0,1,0).cross(p).normalize(),north=p.clone().cross(east),high=R+.8
-  clouds.push({p,size,met:-9});const turn=random()*tau
-  for(let q=0;q<7;q++){const u=(q-3)*.15*size,r=(.2-.028*Math.abs(q-3)+random()*.05)*size,o=p.clone().multiplyScalar(high+(q%2)*.07*size).addScaledVector(east,u*Math.cos(turn)+(random()-.5)*.12*size).addScaledVector(north,u*Math.sin(turn)+(random()-.5)*.12*size);puffs.push([o,r,p])}
+  const size=.62+random()*.5,east=vec(0,1,0).cross(p).normalize(),north=p.clone().cross(east),turn=random()*tau,n=6+(random()*3|0)
+  clouds.push({p,size,met:-9})
+  for(let q=0;q<n;q++){
+   // A wide soft base with a few domes heaped in the middle.
+   const u=(q/(n-1)-.5)*2,v=(random()-.5)*.24,tall=(1-u*u)*(q%2?.16:.05)*size,r=(.17+.13*(1-u*u)+random()*.05)*size
+   puffs.push([p.clone().multiplyScalar(R+.8+tall).addScaledVector(east,(u*Math.cos(turn)-v*Math.sin(turn))*.4*size).addScaledVector(north,(u*Math.sin(turn)+v*Math.cos(turn))*.4*size),r])
+  }
  }
- const fluff=new T.InstancedMesh(new T.IcosahedronGeometry(1,3),new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{sun},
-  vertexShader:'varying vec3 n,e,w;void main(){vec4 p=modelMatrix*instanceMatrix*vec4(position,1.);w=normalize(p.xyz);n=normalize(mat3(modelMatrix)*mat3(instanceMatrix)*normal);e=normalize(cameraPosition-p.xyz);gl_Position=projectionMatrix*viewMatrix*p;}',
-  fragmentShader:'varying vec3 n,e,w;uniform vec3 sun;void main(){float f=max(0.,dot(normalize(n),normalize(e))),u=dot(normalize(n),w)*.5+.5,d=smoothstep(-.25,.3,dot(w,sun));vec3 c=mix(vec3(.36,.42,.68),vec3(.95,.93,.95),u);c=mix(c*vec3(.72,.78,.98),c,d)+vec3(.25,.09,.04)*exp(-pow((d-.45)*4.,2.));gl_FragColor=vec4(c,smoothstep(.08,.85,f)*.5);}'}),puffs.length)
- {const o=new T.Object3D();puffs.forEach(([p,r,up],k)=>{o.position.copy(p);o.quaternion.setFromUnitVectors(vec(0,1,0),up);o.scale.set(r*1.2,r*.78,r*1.2);o.updateMatrix();fluff.setMatrixAt(k,o.matrix)})}
+ const fluff=new T.InstancedMesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:shared,
+  vertexShader:'varying vec2 q;varying vec3 w,l;varying float r;void main(){q=position.xy;l=instanceMatrix[3].xyz;r=instanceMatrix[0].x;w=(modelMatrix*vec4(l,1.)).xyz;vec4 p=viewMatrix*vec4(w,1.);p.xy+=q*r;gl_Position=projectionMatrix*p;}',
+  fragmentShader:`precision highp sampler3D;varying vec2 q;varying vec3 w,l;varying float r;uniform vec3 sun;uniform sampler3D noise;void main(){
+   float d=dot(q,q);if(d>1.)discard;vec3 n=vec3(q,sqrt(1.-d)),s=l*.31+vec3(q*r*.75,r);vec4 a=texture(noise,s),b=texture(noise,s*2.6);
+   float k=smoothstep(.08,.62,1.-sqrt(d)+(a.g-.5)*.75+(b.g-.5)*.35)*smoothstep(1.,.72,d);
+   n=normalize(n+vec3(a.r-.5,b.r-.5,0.)*1.1);vec3 up=normalize(w),o=normalize((vec4(n,0.)*viewMatrix).xyz);float light=dot(up,sun),day=smoothstep(-.2,.3,light);
+   float lit=clamp(.5+.36*dot(o,up)+.3*dot(n,vec3(-.5,.75,.3))*.8,0.,1.);vec3 c=mix(vec3(.55,.66,.92),vec3(1.,.985,.95),smoothstep(.2,.85,lit));
+   c=mix(c*vec3(.42,.56,.82),c,day)*mix(vec3(1.),vec3(1.,.84,.8),exp(-pow((light-.05)*4.,2.)));gl_FragColor=vec4(c,k*.82);}`}),puffs.length)
+ {const m=new T.Matrix4();puffs.forEach(([p,r],k)=>fluff.setMatrixAt(k,m.makeScale(r,r,r).setPosition(p)))}
  fluff.frustumCulled=false;fluff.renderOrder=1;cover.add(fluff)
- // Northern and southern lights stand around the poles.
- const polar=new T.ShaderMaterial({side:T.DoubleSide,transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{t:{value:0}},
-  vertexShader:'varying vec2 q;uniform float t;void main(){q=uv;float a=uv.x*6.2831853,b=1.1+.085*sin(a*3.+t*.22)+.05*sin(a*7.-t*.3)+.02*sin(a*13.+t*.5),r=6.25+uv.y*1.55;vec3 p=vec3(sin(a)*cos(b),sin(b),cos(a)*cos(b))*r;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
-  fragmentShader:'varying vec2 q;uniform float t;void main(){float a=q.x*6.2831853,s=.55+.25*sin(a*41.+t*.9)+.2*sin(a*97.-t*1.3),k=smoothstep(0.,.1,q.y)*pow(1.-q.y,1.7)*s*(.6+.4*sin(a*4.+t*.35));gl_FragColor=vec4(mix(vec3(.16,1.,.6),vec3(.62,.3,1.),smoothstep(.08,.75,q.y)),k*.62);}'})
- for(const d of [1,-1]){const o=mesh(root,new T.PlaneGeometry(1,1,220,6),polar);o.scale.y=d;o.frustumCulled=false;o.renderOrder=2}
+ // Northern and southern lights hang in folds round the poles, green at the hem and violet above.
+ const polar=new T.ShaderMaterial({side:T.DoubleSide,transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{t:air.time,noise:air.noise},
+  vertexShader:`attribute float sheet;varying vec2 q;varying float s,edge;varying vec3 at;uniform float t;void main(){q=uv;s=sheet;float a=uv.x*6.2831853,g=t*.09+sheet*2.1;
+   float b=1.16-.1*sheet+.07*sin(a*3.+g)+.055*sin(a*7.-g*1.7)+.028*sin(a*17.+g*2.3)+.012*sin(a*37.-g*3.),r=6.42+uv.y*(1.55-.25*sheet)*(.75+.25*sin(a*4.-g));
+   float o=a+.05*sin(a*9.+g)+.02*sin(a*23.-g*2.);vec3 p=vec3(sin(o)*cos(b),sin(b),cos(o)*cos(b))*r;vec4 e=modelMatrix*vec4(p,1.);at=e.xyz;edge=dot(normalize(cameraPosition-e.xyz),normalize(e.xyz));gl_Position=projectionMatrix*viewMatrix*e;}`,
+  // Edge on, or from straight above, a curtain is only a line, so it dims there.
+  fragmentShader:`precision highp sampler3D;varying vec2 q;varying float s,edge;varying vec3 at;uniform float t;uniform sampler3D noise;void main(){float a=q.x*6.2831853;vec2 c=vec2(cos(a),sin(a));
+   float ray=texture(noise,vec3(c*2.6,s*.3+t*.012)).g*.6+texture(noise,vec3(c*7.,s*.4-t*.02)).g*.4,part=smoothstep(.3,.62,texture(noise,vec3(c*.45,s*.37+t*.006)).r);
+   float k=smoothstep(0.,.14,q.y)*pow(1.-q.y,1.9)*(1.-.9*smoothstep(.25,.75,abs(edge)))*(.3+1.1*smoothstep(.25,.8,ray))*part*smoothstep(0.,.6,abs(dot(normalize(cross(dFdx(at),dFdy(at))),normalize(cameraPosition-at))));
+   vec3 h=mix(vec3(.12,1.,.56),vec3(.14,.86,.74),smoothstep(.1,.4,q.y));h=mix(h,vec3(.78,.28,.98),smoothstep(.28,.85,q.y+(ray-.5)*.3));gl_FragColor=vec4(h,k*.5);}`})
+ {
+  const one=new T.PlaneGeometry(1,1,260,7),n=one.attributes.uv.count,g=new T.BufferGeometry(),uv=[],sheet=[],ix=[];for(let k=0;k<3;k++){uv.push(...one.attributes.uv.array);for(let i=0;i<n;i++)sheet.push(k);for(const i of one.index.array)ix.push(i+k*n)}
+  g.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(n*9),3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('sheet',new T.Float32BufferAttribute(sheet,1));g.setIndex(ix)
+  for(const d of [1,-1]){const o=mesh(root,g,polar);o.scale.y=d;o.frustumCulled=false;o.renderOrder=2}
+ }
  // Aurora hoops sit on the route between the stars and give a gentle push.
  const hoops=[],shimmer=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{t:{value:0}},
   vertexShader:'varying vec2 q;varying float f;void main(){q=uv;vec4 p=modelViewMatrix*vec4(position,1.);f=abs(dot(normalize(normalMatrix*normal),normalize(-p.xyz)));gl_Position=projectionMatrix*p;}',
@@ -123,8 +154,8 @@ export function skies({root,group,mesh,ball,box,cone,disk,rod,vec,geo,arc,nodes,
   deliver(from,i,time){parcel(from,islands[i].position.clone().addScaledVector(nodes[i],.2),{stop:i,time,quiet:true})},
   start(position,heading,t){skein.p.copy(position).applyAxisAngle(position.clone().cross(heading).normalize(),.95);skein.p.addScaledVector(heading.clone().cross(position),.12).normalize();skein.h.copy(heading).addScaledVector(skein.p,-heading.dot(skein.p)).normalize();skein.until=skein.rest=0;hoops.forEach(h=>h.used=-9)},
   update(t,dt,{reins,position,heading,team,flying,camera}){
-   sun.value.copy(geo(-23,-75-t*.9));polar.uniforms.t.value=shimmer.uniforms.t.value=ribbon.uniforms.t.value=t
-   cover.rotation.y=t*.0035;gates.visible=!!reins;flock.visible=flying>.5||!!reins
+   sun.value.copy(geo(-20,-52-t*.7));air.time.value=shimmer.uniforms.t.value=ribbon.uniforms.t.value=t
+   cover.rotation.y=t*.0035;air.drift.value=cover.rotation.y/tau;play(t);gates.visible=!!reins;flock.visible=flying>.5||!!reins
    const side=heading.clone().cross(position)
    if(camera){eye=camera;eye.t=t}
    ahead=reins?(x=-.95,y=0)=>position.clone().multiplyScalar(R+2.05+y).addScaledVector(heading,2.8).addScaledVector(side,x):null

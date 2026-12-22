@@ -383,7 +383,7 @@ const pines={parts:[],spots:[]}
  }
 }
 
-// Three Christmas notes hidden around the village.
+// The Christmas letter. It stays out of sight until all the secrets are found.
 const envelopeTex=paint(256,180,(g,w,h)=>{g.fillStyle='#fff8ec';g.fillRect(0,0,w,h);g.strokeStyle='#b58759';g.lineWidth=6;g.beginPath();g.moveTo(6,8);g.lineTo(w/2,h*.6);g.lineTo(w-6,8);g.stroke();g.strokeRect(4,4,w-8,h-8)})
 const envelopes=noteSpots.map(([x,z],n)=>{
  const e=new THREE.Group();e.position.set(x,groundY(x,z),z);scene.add(e)
@@ -492,6 +492,7 @@ function sync(){
  gift.visible=complete&&level===3
  treeSign.visible=complete
  if(complete)drawMarker(treeSign,level<3?'Level '+(level+1)+' unlocked':choice?'Your gift':'Your present',level<3?'Tap the tree to continue':choice?choice:'Waiting under the tree',level<3?'todo':'gift')
+ envelopes[0].e.visible=earned(0)
  envelopes.forEach((e,n)=>{const got=found.has(n);e.seal.material.color.set(got?'#168374':'#cd2748');e.sparkle.visible=!got})
  if(complete&&!doneBefore[level-1]&&shownLevel===level&&started){confetti.burst(clock,star.getWorldPosition(new THREE.Vector3()));shake(1.2);showcase=true}
  doneBefore[level-1]=complete
@@ -567,7 +568,7 @@ function pickAt(x,y){
  const b=canvas.getBoundingClientRect()
  ndc.set((x-b.left)/b.width*2-1,-(y-b.top)/b.height*2+1)
  raycaster.setFromCamera(ndc,camera)
- if(raycaster.intersectObject(envelopes[0].e,true).length)return {type:"note",n:0}
+ if(envelopes[0].e.visible&&raycaster.intersectObject(envelopes[0].e,true).length)return {type:"note",n:0}
  // Guides and their signs come first; otherwise whatever is nearest.
  let first=null
  for(const hit of raycaster.intersectObjects(pickables,true)){

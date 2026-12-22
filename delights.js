@@ -19,6 +19,7 @@ export function delights(scene,{snowy,present,group,solid}){
   g.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(pts),string));return g
  }
  return {
+  sparks,
   play(ray){
    const hit=ray.intersectObjects(solid(),true).find(h=>h.object.isMesh&&!h.object.isInstancedMesh&&h.object.material.isMeshStandardMaterial)
    if(!hit||hit.distance>27){
