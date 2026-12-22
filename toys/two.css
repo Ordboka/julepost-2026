@@ -92,7 +92,7 @@
 .liv-board u{position:absolute;left:50%;top:2px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9d8f,#b3202b 60%);box-shadow:1px 3px 3px #3b1d0a88}
 .liv-clip.on{outline:3px solid #ffd184}
 .liv-clip:focus-visible{outline:3px solid #123c7a}
-.c0{left:1.5%;top:8px;rotate:-2.5deg}.c1{left:34.5%;top:18px;rotate:1.5deg}.c2{left:67.5%;top:6px;rotate:2.5deg}.c3{left:16%;top:116px;rotate:2deg}.c4{left:53%;top:119px;rotate:-2deg}
+:where(.liv-clip).c0{left:1.5%;top:8px;rotate:-2.5deg}:where(.liv-clip).c1{left:34.5%;top:18px;rotate:1.5deg}:where(.liv-clip).c2{left:67.5%;top:6px;rotate:2.5deg}:where(.liv-clip).c3{left:16%;top:116px;rotate:2deg}:where(.liv-clip).c4{left:53%;top:119px;rotate:-2deg}
 .liv-origin{bottom:5px;padding:14px 8px 5px;background:#f4e7c8;box-shadow:1px 3px 6px #3b1d0a77;opacity:.93;z-index:1}
 .liv-origin b{display:block;font:700 14px/1.2 Georgia,serif}
 .liv-origin span{display:block;font-size:12.5px;line-height:1.25;filter:blur(3.5px);opacity:.6;transition:.5s}
@@ -108,7 +108,7 @@
 .toy .liv-found{font:600 15px/1.4 "Segoe UI",system-ui,sans-serif;color:var(--red)}
 .toy-box .liv-gather{display:block;width:100%;margin-top:10px}
 @media(min-width:700px){.liv-board{height:330px}.liv-board .liv-clip{width:18%;height:84px;padding-inline:10px}.liv-clip b{font-size:15px;height:38px}.liv-clip small{font-size:11.5px}
- .c0{left:1%;top:12px}.c1{left:20.5%;top:44px}.c2{left:81%;top:14px}.c3{left:40.5%;top:12px}.c4{left:60.5%;top:46px}
+ :where(.liv-clip).c0{left:1%;top:12px}:where(.liv-clip).c1{left:20.5%;top:44px}:where(.liv-clip).c2{left:81%;top:14px}:where(.liv-clip).c3{left:40.5%;top:12px}:where(.liv-clip).c4{left:60.5%;top:46px}
  .liv-origin.p{left:16%;width:38%}.liv-origin.m{right:5%;width:30%}.liv-origin span{font-size:14px}.liv-read{min-height:92px}}
 
 /* Iris */
