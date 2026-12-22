@@ -17,7 +17,7 @@ const examples=[
 function station(i){
  if(!seen.has(i)){seen.add(i);save();info();ding(523,659,784)}
  const v=workshop[i]
- panel(`${postcard(i)}<small>STATION 0${i+1} / 06 &nbsp; · &nbsp; ${v.name}</small><h2>${v.product}</h2><p>${v.intro}</p>
+ panel(`${postcard(i)}<small>STATION 0${i+1} / 06 &nbsp; · &nbsp; ${v.name}</small><h2>${v.product}</h2><p>${v.intro}</p>${window.Memory?.neighbour(level-1,i)||''}
  <div class="sample"><b>A prompt to try at home</b><p>${examples[i]}</p></div>
  ${v.topics.map(([,a],j)=>`<details><summary>${headings[i][j]}</summary><p>${a}</p></details>`).join('')}`,
  [['Railway',closeBox],[$('#next').textContent,nextStop]])

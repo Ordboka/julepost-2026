@@ -336,6 +336,7 @@ function secretAt(e,only){
  if(!only)mapSecrets.tap(a)
  return true
 }
+let trace=null
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,a:angle,p:pitch}}
 canvas.onpointermove=e=>{
  if(!drag){canvas.classList.toggle('pointing',hit(e)!==undefined||!!local?.near(ray,e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2)||!!secretAt(e,true));return}
@@ -359,7 +360,7 @@ canvas.onpointercancel=()=>drag=null
 canvas.onpointerup=e=>{
  if(!drag)return
  const tap=!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8;drag=null
- if(tap&&!travel){const i=hit(e);if((local?i==null:true)&&secretAt(e))return;if(local&&i==null)return void local.play(ray,e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);if(i===8)readNote(level-1);else if(i===7)line?.driving?line.whistle():spin();else if(i!=null)visit(i)}
+ if(tap&&!travel){const i=hit(e);if((local?i==null:true)&&secretAt(e))return;if(!local&&!line.driving&&(i==null||i===7)&&trace?.tap(ray))return;if(local&&i==null)return void local.play(ray,e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);if(i===8)readNote(level-1);else if(i===7)line?.driving?line.whistle():spin();else if(i!=null)visit(i)}
 }
 canvas.addEventListener('pointerdown',e=>{
  if(e.pointerType==='touch')pointers.set(e.pointerId,[e.clientX,e.clientY])
@@ -512,6 +513,8 @@ layout();sync();draw(0);$('#veil').classList.add('gone')
 
 preparePostcards(renderer,items,true)
 shadows(renderer,scene,sun,{reach:15.5,center:[0,1,0]})
+// Something from the village may be travelling along.
+if(Memory.visits()[0].size===6)import('./traces.js').then(t=>{trace=t.railway({coach:cars[2]});window.snowGlobe.debug.trace=trace}).catch(console.error)
 // Hooks for automated checks: hold the clock, visit a stop at once, find where to tap.
 Object.assign(window.snowGlobe,{debug:{T,scene,camera,clock,secrets,map:mapSecrets,get local(){return local},turn(a,p){reset();goal=angle=a;if(p!=null)pitch=p},enter(i){reset();focus=i;disembark(clock.held?platformTime:performance.now());platformTime=-1e6},
  where(act){const a=typeof act.spots==='function'?act.spots():act.spots;return a.map(([x,y,z])=>{const p=new T.Vector3(x,y,z),q=local?local.screen(p):p.project(camera);return [(q.x+1)/2*innerWidth,(1-q.y)/2*innerHeight]})}}})

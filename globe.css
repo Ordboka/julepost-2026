@@ -190,3 +190,5 @@ select{width:100%;padding:10px;margin:8px 0;background:#fff;color:inherit;border
 @media(prefers-reduced-motion:reduce){#letter{animation:none}}
 #score{white-space:nowrap}header:has(#secrets){gap:7px}
 @media(max-width:420px),(min-width:821px){#secrets span{display:none}}
+/* A guide passing on a word from a neighbour in one of the other worlds. */
+dialog .aside{margin:14px 0;padding:10px 14px;border-left:3px solid #c08f4a;background:#ffedc480;font-style:italic}

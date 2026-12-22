@@ -4,7 +4,7 @@ import {fuse} from './scenery.js'
 // Twelve keepsakes, one from every stop. Each fits in a nook about 38 by 45 centimetres and
 // stands on y=0, facing the room. The words about them are in home-words.js.
 const white='#f4f1ea',snow='#f3f7ff',red='#c8323a',ink='#241f2c',gold='#e6b04a',fir='#1f6a4c'
-const makers=[
+export const makers=[
  // A white roof to walk on, and somebody stripy with skis.
  (b,g)=>{
   b.plate('#dfe7f2',[[-.16,0],[.16,0],[.16,.16],[.03,.16]],.16,0,.02,-.09);b.plate(white,[[-.17,0],[-.13,0],[.05,.17],[.17,.17],[.17,.19],[.03,.19]],.19,0,.02,-.1)

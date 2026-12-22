@@ -1,4 +1,4 @@
-// A camera for all three worlds. The viewfinder lies on top of the running scene, so turning,
+// A camera for all three worlds and the living room. The viewfinder lies on top of the running scene, so turning,
 // zooming, driving and steering all go on underneath. The prints wait in the storybook's album.
 ;(()=>{
 const ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8.2h3.7l1.5-2.5h6.6l1.5 2.5h3.7v10.6h-17z"/><circle cx="12" cy="13.2" r="3.5"/><path d="M18 10.8h.1"/></svg>'
@@ -121,10 +121,10 @@ async function shoot(){
   const photo=await toBlob(picture,.88),small=await toBlob(tiny,.84)
   slide(small)
   try{
-   await Prints.add({photo,small,world:level-1})
+   await Prints.add({photo,small,world:level-1,caption:window.homeRoom?.caption()||''});dispatchEvent(new Event('newprint'))
    count();tell('Kept in your album. '+many(Prints.count())+' so far.')
   }catch(e){
-   const info={at:Date.now(),world:level-1,caption:''}
+   const info={at:Date.now(),world:level-1,caption:window.homeRoom?.caption()||''}
    tell((e.full?'The album is full.':'This browser could not keep the photograph.')+' <button class="rescue">Save it to your device</button>',true)
    said.querySelector('.rescue').onclick=async()=>Prints.save(await Prints.framed(info,photo),Prints.fileName(info))
   }
@@ -177,7 +177,7 @@ window.Carols?.define?.({
 })
 load(0)
 // Only when a 3D world is really running.
-const wait=setInterval(()=>{if(window.snowGlobe&&window.takePicture){clearInterval(wait);open.hidden=false;place()}},250)
+const wait=setInterval(()=>{if((window.snowGlobe||window.homeRoom?.debug)&&window.takePicture){clearInterval(wait);open.hidden=false;place()}},250)
 setTimeout(()=>clearInterval(wait),90000)
 window.dadsCamera={start,stop,shoot,get framing(){return framing},get busy(){return busy},get box(){return box}}
 })()

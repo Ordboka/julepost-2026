@@ -8,6 +8,7 @@ import {tree,railway,TREE} from './home-tree.js'
 import {shelf} from './home-shelf.js'
 import {cat} from './home-cat.js'
 import {littleGlobe,letters,candles,paperStar,radio,plate,mug,clock,secretBulbs,parcels,storybook,nisse} from './home-things.js'
+import {twelve,gallery} from './home-living.js'
 import {keepsakes,advent} from './home-words.js'
 
 // The living room in 3D: puts everything in its place, lights it, moves the camera and finds what was tapped.
@@ -31,6 +32,7 @@ export function build({canvas,reduce,rosters,met,letterFound,choice,secretCount,
  const face=clock(scene),bulbs=secretBulbs(scene,lights,secretCount,total),gift=parcels(scene,{choice,complete}),tome=storybook(scene,vec(-.28,.024,-.18)),imp=nisse(scene,vec(-1.6,0,-1.98))
  const puss=cat(scene,[{p:vec(.1,.026,-.86),turn:-.35},{p:vec(-.02,.16,-1.66),turn:-.5},{p:vec(-2.06,.6,-2.12),turn:-.6,via:.9},{p:vec(.42,.026,-.55),turn:-2.2}],{reduce,sfx,say,changed})
  set.tune=k=>set.set(k>=0,Math.max(0,k));set.tune(habits.radio);out.weather(habits.weather)
+ const parcels12=twelve(scene,lights,{opened:Memory.parcels().opened,today:Memory.day(today())}),wall=gallery(scene)
  // Lamplight, firelight, the tree and a little blue from the snow.
  const L=(c,x,y,z,d,decay=1.6)=>{const l=new T.PointLight(c,0,d,decay);l.position.set(x,y,z);scene.add(l);return l}
  const air=new T.HemisphereLight('#ffe0bd','#4a2620',.5),lamp=L('#ffb066',place.lamp.x+.12,place.lamp.y+.05,place.lamp.z+.3,7),hearth=L('#ff8434',0,.75,-1.05,8,1),spruceLight=L('#ffc06a',TREE.x-.5,1.5,TREE.z+1.15,4.5),cup0=L('#ffd394',0,2.75,-1.35,2.6),blue=L('#5f92ff',WIN.x,1.5,BACK+.55,3.6)
@@ -48,7 +50,7 @@ export function build({canvas,reduce,rosters,met,letterFound,choice,secretCount,
   room:()=>free.a<.95?{at:vec(.05,1.72,-1.3),w:4.2,h:4.3,yaw:0,pitch:.085}:{at:vec(.02,1.7,-1.6),w:5.85,h:4.5,yaw:0,pitch:.085},
   card:()=>free.a<.95?{at:vec(.05,1.72,-1.3),w:4.05,h:4.2,yaw:0,pitch:.07}:{at:vec(0,1.7,-1.7),w:5.7,h:4.85,yaw:0,pitch:.07},
   tree:()=>({at:vec(TREE.x-.03,1.42,TREE.z+.5),w:2.02,h:2.6,yaw:-.3,pitch:.05}),shelf:()=>({at:vec(0,2.46,CUP.z),w:1.98,h:1.92,yaw:0,pitch:-.02}),
-  letters:()=>({at:vec(0,1.15,-1.8),w:1.7,h:1.35,yaw:0,pitch:.04}),window:()=>({at:vec(WIN.x+.03,1.66,BACK),w:1.62,h:1.75,yaw:.1,pitch:-.01})
+  twelve:()=>({at:vec(0,1.68,-1.8),w:2.1,h:1.05,yaw:0,pitch:.05}),letters:()=>({at:vec(0,1.15,-1.8),w:1.7,h:1.35,yaw:0,pitch:.04}),window:()=>({at:vec(WIN.x+.03,1.66,BACK),w:1.62,h:1.75,yaw:.1,pitch:-.01})
  }
  const free={x:0,y:0,w:1,h:1,a:1},cam={at:vec(),d:7,yaw:0,pitch:.1},from={at:vec(),d:0,yaw:0,pitch:0},to={at:vec(),d:0,yaw:0,pitch:0},aimAt=vec()
  let trip=null,offYaw=0,offPitch=0,offX=0,zoom=1,goalYaw=0,goalPitch=0,goalX=0,goalZoom=1,where='room'
@@ -81,6 +83,8 @@ export function build({canvas,reduce,rosters,met,letterFound,choice,secretCount,
   ...spruce.ornaments.map(o=>({id:'o'+o.i,name:o.has?rosters[o.c][o.k].product:'An empty hook',at:one(o.w),r:.1,small:1,near:'tree',do:()=>act.ornament(o.i)})),
   ...keeps.map(k=>({id:'k'+k.i,name:k.has?keepsakes[k.i][0]:'An empty nook',at:one(k.w),r:.19,small:1,near:'shelf',do:()=>act.keepsake(k.i)})),
   ...post.map(l=>({id:'l'+l.i,name:l.open?'A letter for Dad':'A sealed letter',at:one(l.w),r:.13,small:1,near:'letters',do:()=>act.letter(l.i)})),
+  ...parcels12.days.map(d=>({id:'d'+d.i,name:d.open?'Day '+(d.i+1)+': '+TWELVE[d.i].title:d.now?'Today’s parcel':'Parcel for day '+(d.i+1),at:one(d.w),r:.09,small:1,near:'twelve',do:()=>act.day(d.i)})),
+  ...[0,1,2,3].map(k=>({id:'p'+k,name:'Your photograph',at:()=>wall.frames[k]?[wall.frames[k].w]:[],r:.17,small:1,do:()=>act.picture(k)})),
   {id:'nisse',name:'?',at:()=>imp.out>.4?[imp.w]:[],r:.11,small:1,do:()=>act.nisse()},{id:'sleigh',name:'The Christmas Flight',at:()=>out.flying?[out.at(tmp)]:[],r:.55,small:1,do:()=>act.sleigh()},
   {id:'cat',name:'The cat',at:()=>[puss.w],r:.2,small:1,do:()=>act.cat()},{id:'globe',name:'The Snow Globe',at:one(ball.w),r:.23,small:1,do:()=>act.globe()},{id:'plate',name:'Biscuits',at:one(dish.w),r:.15,small:1,do:()=>act.plate()},{id:'mug',name:'Cocoa',at:one(cup),r:.07,small:1,do:()=>act.mug()},
   {id:'radio',name:'The radio',at:one(set.w),r:.19,small:1,do:()=>act.radio()},{id:'candles',name:'Candles',at:()=>[wax.w,...wax.w2],r:.15,small:1,do:()=>act.candles()},{id:'parcel',name:choice||'For Dad',at:one(gift.w),r:.25,small:1,do:()=>act.parcel()},
@@ -137,7 +141,7 @@ export function build({canvas,reduce,rosters,met,letterFound,choice,secretCount,
   fire.update(s,dt);const f=fire.state.light;if(calm)shown=metCount;else if(fresh.length&&t>1.9)shown=Math.min(metCount,shown+dt*Math.max(3,fresh.length/4.5))
   spruce.update(s,dt,{calm,fill:shown});line.update(s,dt);puss.update(t,dt,line.open?line.at(tmp2):null)
   for(const [,o] of fresh)if(o.chime&&t>o.born){o.chime=false;sfx('hang')}
-  for(const e of keeps)e.update(t,calm);for(const e of post)e.update(t,calm);gift.update(t,calm);wax.update(s,dt,calm);star.update(s,calm);set.update(s,dt,calm);dish.update(dt,calm);ball.update(t,dt);imp.update(t,calm)
+  for(const e of keeps)e.update(t,calm);for(const e of post)e.update(t,calm);gift.update(t,calm);wax.update(s,dt,calm);star.update(s,calm);parcels12.update(t,calm);wall.update(t,calm);set.update(s,dt,calm);dish.update(dt,calm);ball.update(t,dt);imp.update(t,calm)
   if(t>nextSleigh){nextSleigh=t+34;out.call(t);if(view()==='window')sfx('bells')}
   out.update(t,dt);lights.time.value=s;bits.step(calm?0:dt,renderer.domElement.height)
   if(set.on&&sound()&&!calm&&frame%46===0)bits.throw(set.w.x+.05,set.w.y+.16,set.w.z,{vy:.16,vx:.05*Math.sin(t*3),life:2.2,s:.028,tint:['#ffd98a','#ff9f8a','#a8e0ff'][frame%3],sway:.12})
@@ -153,7 +157,7 @@ export function build({canvas,reduce,rosters,met,letterFound,choice,secretCount,
  const clockwork=handClock(renderer,film1,draw),loop=ms=>{requestAnimationFrame(loop);if(!clockwork.held)draw(ms)}
  addEventListener('resize',layout);const watch=new ResizeObserver(layout);watch.observe($('.tray'));watch.observe($('section'))
  layout();requestAnimationFrame(loop)
- return {get t(){return t},get day(){return day},fire,out,puss,dish,ball,line,gift,wax,imp,set,layout,fly,timeOfDay,
+ return {get t(){return t},get day(){return day},fire,out,puss,wall,days:parcels12.days,dish,ball,line,gift,wax,imp,set,layout,fly,timeOfDay,
   ring(i,lit){const o=spruce.ornaments[i];o.bump=t;if(lit?.has(i))o.want=1},lift(i){keeps[i].bump=t},tap(i){post[i].bump=t},
   crumbs(){if(!reduce)for(let k=0;k<12;k++)bits.throw(dish.w.x,dish.w.y+.05,dish.w.z,{vx:(Math.random()-.5)*.5,vy:.3+Math.random()*.4,vz:(Math.random()-.5)*.4,fall:2.4,life:.7,s:.011,tint:'#d9a560'})},
   // Hooks for automated checks: hold the clock, find where to tap.

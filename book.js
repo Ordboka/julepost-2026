@@ -59,6 +59,13 @@ const complete=c=>progress[c].size===6
 const now=()=>CH.findIndex((_,c)=>!complete(c))
 const allDone=()=>CH.every((_,c)=>complete(c))
 const reachable=p=>inAlbum(p)||CH.every((_,c)=>endOf(c)>=p||complete(c))
+// Where to carry on: the page he left, or the next open chapter once that one is finished. 0 is a first visit.
+const leftOff=(()=>{
+ const pg=pages[bookmark],begun=progress.some(s=>s.size)
+ if(bookmark>2&&pg&&reachable(bookmark)&&!(pg.c!=null&&complete(pg.c)))return bookmark
+ if(bookmark<3&&!begun)return 0
+ const c=CH.findIndex((_,c)=>!complete(c));return c<0?choice?GIFT+2:GIFT:startOf(c)
+})()
 function save(){
  const c=pages[at]?.c
  if(c!=null&&reachable(startOf(c)))level=c+1
@@ -116,14 +123,14 @@ const head=c=>`<header class="rh"><span>Chapter ${CH[c].roman}</span><span>${CH[
 let giftStage=choice?2:0,pending=choice||'ChatGPT Plus',changing=false
 
 const R={
- cover:()=>`<div class="cloth"><div class="frame">
+ cover:()=>{const c=Cover.page({met:progress,gift:choice,begun:leftOff>0});return `<div class="cloth">${c.snow}<div class="frame">
   <div class="kick">A Christmas storybook · 2026</div>
   <h1>Merry Christmas,<br><i>Dad</i></h1>
-  ${Art.cover()}
-  <p class="sub">Three little worlds<br>and one present under the tree</p>
+  ${c.art}
+  <p class="sub">${c.line}</p>
   <button class="seal" data-act="open"><span>Open</span></button>
-  ${bookmark>2?`<button class="cont" data-act="continue">Continue reading · page ${bookmark}</button>`:''}
- </div></div>`,
+  ${leftOff?`<button class="cont" data-act="continue">Carry on ${Cover.place(pages[leftOff])} →</button>`:''}
+ </div></div>`},
  endpaper:()=>`<div class="endpaper"><div class="bookplate">
   <div class="exl">Ex Libris</div><div class="owner">Dad</div>
   <p>This book belongs to Dad.<br>Merry Christmas, from Benjamin.</p></div>
@@ -398,7 +405,7 @@ addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 const ACT={
  intro:el=>mode==='single'?next():enter(el),enter,
  twelve:()=>{save();rustle();location.assign('twelve.html')},
- open:()=>turnTo(1),continue:()=>turnTo(bookmark),next,prev,close:()=>card.close(),home:()=>location.assign('home.html'),
+ open:()=>turnTo(1),continue:()=>turnTo(leftOff),next,prev,close:()=>card.close(),home:()=>location.assign('home.html'),
  toc:el=>{if(el.getAttribute('aria-disabled')){const t=+el.dataset.to;return blocked(t)}turnTo(+el.dataset.to)},
  q:el=>question(+el.dataset.c,+el.dataset.i,+el.dataset.n),
  plans:el=>plans(+el.dataset.i),

@@ -8,8 +8,7 @@ import {worlds,ideas,keepsakes,carols,biscuits,greeting} from './home-words.js'
 const $=s=>document.querySelector(s),canvas=$('#globe'),modal=$('dialog'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 const rosters=[instructors,workshop,people],tally=[9,15,15],total=39
 const read=(k,d)=>{try{return JSON.parse(localStorage[k])??d}catch{return d}}
-const saved=read('villageLevels',{}),visits=saved.visits||[];if(visits.length===2)visits.splice(1,0,[])
-const met=[0,1,2].map(k=>new Set(visits[k]||[])),letterFound=new Set(saved.found||[]),choice=saved.choice||''
+const saved=read('villageLevels',{}),met=Memory.visits(),letterFound=new Set(Array.isArray(saved.found)?saved.found:[]),choice=typeof saved.choice==='string'?saved.choice:''
 const finds=['globeSecrets','railSecrets','skySecrets'].map((k,i)=>{const a=read(k,[]);return Array.isArray(a)?Math.min(tally[i],new Set(a).size):0}),secretCount=finds[0]+finds[1]+finds[2]
 const complete=c=>met[c].size===6,openWorld=c=>met.slice(0,c).every(s=>s.size===6),allMet=met.every(s=>s.size===6),metCount=met.reduce((n,s)=>n+s.size,0)
 const visited=i=>met[1+(i/6|0)].has(i%6),kept=keepsakes.filter((_,i)=>visited(i)).length
@@ -19,6 +18,9 @@ let sound=true;try{sound=localStorage.storySound!=='off'}catch{}
 const sfx=(n,d)=>window.Carols?.sfx(n,d)
 // The gift spread and the spread about this room, as numbered in book.js.
 const GIFT=9,PAGE=11
+// The Twelve Days on the mantelpiece, and Dad's photographs with the newest first.
+const days=Memory.parcels().opened,framing=()=>document.body.classList.contains('framing')
+let pictures=[]
 
 // ---------- the panel ----------
 const icon=d=>`<i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></i>`
@@ -29,8 +31,10 @@ const ICONS={
  fire:'M12 21c-4 0-6.500-2.500-6.500-6C5.500 10 11 8.500 10.500 3c4 2.500 8 7 8 12 0 3.500-2.500 6-6.500 6zM12 21c-1.700 0-3-1.200-3-3 0-2 2-3 2.500-5 2 1.500 3.500 3 3.500 5s-1.300 3-3 3z',
  radio:'M3.500 8.500h17v11h-17zM7 8.500L17 4M8 14a2 2 0 1 0 .01 0M14 12.500h4M14 15.500h4',candle:'M9 10h6v10H9zM12 10V8M12 3c1.500 1.500 1.700 4 0 5-1.700-1-1.500-3.500 0-5zM6 20h12',
  cat:'M5 9V4l4 3h6l4-3v5c1 5-2 10-7 10S4 14 5 9zM9.500 11.500v1M14.500 11.500v1M11 15l1 1 1-1',window:'M4 3.500h16v17H4zM12 3.500v17M4 12h16',plate:'M12 4a8 8 0 1 0 .01 0M12 8.500a3.500 3.500 0 1 0 .01 0',
+ twelve:'M3 12h7v8H3zM14 12h7v8h-7zM8.500 3h7v7h-7zM12 3v7M6.500 12v8M17.500 12v8',camera:'M3.500 8.200h3.700l1.500-2.500h6.600l1.500 2.500h3.700v10.600h-17zM12 9.700a3.500 3.500 0 1 0 .01 0',
  bulbs:'M3 5c5 6 13 6 18 0M7 9v2M12 10v2M17 9v2M7 11a1.700 2.300 0 1 0 .01 0M12 12a1.700 2.300 0 1 0 .01 0M17 11a1.700 2.300 0 1 0 .01 0'}
 function panel(html,buttons){
+ if(framing())return
  modal.innerHTML=html+'<div class="bar"></div>'
  buttons.forEach(([text,fn],i)=>{const b=document.createElement('button');b.textContent=text;b.onclick=fn;if(i===buttons.length-1)b.className='go';$('.bar').append(b)})
  if(!modal.open)modal.showModal()
@@ -39,17 +43,18 @@ function panel(html,buttons){
 const close=()=>modal.close()
 modal.addEventListener('click',e=>{if(e.target===modal)close()})
 
-let still2d=false,view='room',clockOffset=0,world=null,quiet=false,hintTimer=0,faint=0
+let still2d=false,view='room',clockOffset=Memory.now()-Date.now(),world=null,quiet=false,hintTimer=0,faint=0
 const lit=new Set(),today=()=>new Date(Date.now()+clockOffset)
 const burning=()=>world?world.fire.state.on:habits.fire
 const usual=()=>view==='tree'?(metCount?'Tap an ornament to light it and remember one good idea.':'Eighteen hooks, waiting for eighteen guides.')
  :view==='shelf'?(kept?'Tap a keepsake to pick it up.':'Twelve empty nooks. Every stop you visit leaves something here.')
  :view==='letters'?'A letter opens when every secret in its world is found.'
+ :view==='twelve'?Memory.day(today())>=0&&!days.has(Memory.day(today()))?'Today’s parcel is the one that glows.':'Twelve small parcels, one a day from Christmas Day to 5 January. Open them in any order.'
  :view==='window'?'Tap the sky to change the weather.'
  :!burning()&&!still2d?'The fire is laid and ready. Somebody should light it.'
  :greeting(today())+(metCount<18?' The room fills up as you meet more guides.':' Everything here is something you did.')
 function say(text,ms=9000){$('#hint').textContent=text;clearTimeout(hintTimer);hintTimer=setTimeout(()=>$('#hint').textContent=usual(),ms)}
-const go=url=>location.assign(url),visit=c=>go('globe.html?chapter='+(c+1)),nextWorld=()=>[0,1,2].find(c=>!complete(c))??0
+const go=url=>{if(!framing())location.assign(Memory.link(url))},visit=c=>go('globe.html?chapter='+(c+1)),nextWorld=()=>[0,1,2].find(c=>!complete(c))??0
 
 function info(){
  $('#score').textContent=metCount+' / 18'
@@ -71,6 +76,7 @@ function list(){
  if(view==='room'){
   add('tree','Tree',metCount+' of 18 ornaments',()=>look('tree'),allMet?'done':'');add('shelf','Shelf',kept+' of 12 keepsakes',()=>look('shelf'),kept===12?'done':'')
   add('letters','Letters',letterFound.size+' of 3 opened',()=>look('letters'),letterFound.size===3?'done':'');add('parcel','Parcel',choice||(allMet?'Ready to unwrap':'With your name on'),()=>act.parcel(),choice?'done':'')
+  add('twelve','Twelve Days',days.size?days.size+' of 12 opened':'Twelve small parcels',()=>look('twelve'));add('camera','Pictures',pictures.length?pictures.length===1?'One on the wall':Math.min(4,pictures.length)+' on the wall':'Take the first one',()=>pictures.length?act.picture(0):window.dadsCamera?.start())
   add('fire','Fire',burning()?'Put a log on':'Waiting for a match',()=>act.fire());add('radio','Radio',habits.radio<0?'Off':carols[habits.radio][1],()=>act.radio())
   add('candle','Candles',wax,()=>act.candles());add('window','Window',sky,()=>look('window'))
   add('cat','Cat',!world||world.puss.asleep?'Asleep':'Awake',()=>act.cat());add('plate','Biscuits','Go on, take one',()=>act.plate())
@@ -81,6 +87,7 @@ function list(){
   if(view==='tree')rosters.forEach((r,c)=>r.forEach((v,k)=>{const has=met[c].has(k),i=c*6+k;add('o'+i,has?v.product:'Empty hook',has?v.name:'Waiting for '+v.name,()=>act.ornament(i),(has?'':'quiet')+(lit.has(i)?' lit':''),`<i class="bead ${has?'':'none'}" style="--tone:${chapterPaint[c][k]}"></i>`)}))
   if(view==='shelf')keepsakes.forEach(([name],i)=>{const has=visited(i),v=rosters[1+(i/6|0)][i%6];add('k'+i,has?name:'Empty nook',has?'From '+v.name:'Stop '+(i%6+1)+', '+['','railway','flight'][1+(i/6|0)],()=>act.keepsake(i),has?'':'quiet','')})
   if(view==='letters')[0,1,2].forEach(i=>add('l'+i,letterFound.has(i)?'Letter '+(i+1):'Sealed letter',letterFound.has(i)?'Opened':finds[i]+' of '+tally[i]+' secrets',()=>act.letter(i),letterFound.has(i)?'done':'quiet',icon(ICONS.letters)))
+  if(view==='twelve')TWELVE.forEach((d,i)=>{const has=days.has(i),now=Memory.day(today())===i;add('d'+i,has?d.title:'Parcel '+(i+1),now?'Today':'Day '+(i+1)+', '+(i<7?25+i+' December':i-6+' January'),()=>act.day(i),(has?'':'quiet')+(now?' today':''),'')})
   if(view==='window'){add('sleigh','Sleigh',openWorld(2)?'Call it over':'Not flying yet',()=>act.sleigh());add('window','Weather',sky,()=>act.sky());add('candle','Candles',wax,()=>act.candles())}
  }
  box.replaceChildren(...items.map(({key,name,sub,fn,cls,ic})=>{const b=document.createElement('button');b.dataset.key=key;b.className=cls;b.innerHTML=ic+`<div>${name}${sub?`<span>${sub}</span>`:''}</div>`;b.onclick=fn;return b}))
@@ -88,6 +95,7 @@ function list(){
  if(before)(box.querySelector(`[data-key="${before}"]`)||box.firstChild)?.focus({preventScroll:true})
 }
 function look(name){
+ if(framing())return
  const box=$('#people'),from=box.contains(document.activeElement);view=name;info();box.scrollTop=box.scrollLeft=0;clearTimeout(hintTimer);$('#hint').textContent=usual();world?.fly(name)
  if(from)box.firstChild.focus({preventScroll:true})
 }
@@ -152,8 +160,25 @@ const act={
   const ready=finds[i]>=tally[i],can=openWorld(i)
   panel(`<p class="kicker">${worlds[i]}</p><h2>A sealed letter</h2><p>${ready?'You have found every secret there. The letter is waiting for you in that world. Read it there, and it hangs open here.':`The seal breaks when every secret in ${worlds[i]} is found. You have ${finds[i]} of ${tally[i]}.`}</p>`,[['Leave it',close],can?[ready?'Fetch the letter →':'Look for secrets →',()=>visit(i)]:['Meet the next guide →',()=>visit(nextWorld())]])
  },
+ day(i){sfx('rustle');go('twelve.html?from=home#day-'+(i+1))},
+ picture,
  lean:name=>{if(!quiet&&view!==name)look(name)},window(){view==='window'||quiet?act.sky():look('window')},away(){if(view!=='room'&&!quiet)look('room')}
 }
+
+// ---------- Dad's own photographs ----------
+let shown=''
+async function picture(k){
+ const q=pictures[k];if(!q)return
+ const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+ URL.revokeObjectURL(shown);shown=URL.createObjectURL(new Blob([q.small],{type:'image/jpeg'}))
+ panel(`<figure class="snap"><img src="${shown}" alt="Your photograph from ${Prints.WORLDS[q.world]}"><figcaption>${q.caption?`<b>${esc(q.caption)}</b>`:''}${Prints.WORLDS[q.world]} · ${Prints.when(q.at)}</figcaption></figure>`,[['Close',close],...(pictures.length>1?[['Next picture',()=>picture((k+1)%Math.min(4,pictures.length))]]:[]),['Open the album →',()=>go('index.html?page=album')]])
+ try{const full=await Prints.photo(q.id);if(pictures[k]===q&&modal.querySelector('.snap img')?.src===shown){const u=URL.createObjectURL(full);URL.revokeObjectURL(shown);modal.querySelector('.snap img').src=shown=u}}catch{}
+}
+// The wall waits until the room is up. Without a database it simply stays bare.
+const hangAll=()=>Prints.list().then(all=>{pictures=all.reverse();world?.wall.hang(pictures);if(view==='room')list()}).catch(()=>{})
+addEventListener('newprint',hangAll);setTimeout(hangAll,600)
+// What a photograph is of, as a first caption. Dad can write his own in the album.
+const caption=()=>({tree:'The tree',shelf:'Things brought home',letters:'On the mantelpiece',twelve:'Twelve small parcels',window:{snow:'Snow outside',aurora:'Northern lights',clear:'A clear sky'}[habits.weather]})[view]||(burning()?'By the fire':'The living room')
 
 // ---------- sounds that belong to this room ----------
 const tune=()=>Carols.radio(habits.radio<0?null:carols[habits.radio][0])
@@ -173,5 +198,5 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.open)quiet?sitBack(fa
 
 try{world=build({canvas,reduce,rosters,met,letterFound,choice,secretCount,total,complete,openWorld,visited,metCount,habits,save,sfx,say,act,modal,today,sound:()=>sound,quiet:()=>quiet,view:()=>view,changed:info})}
 catch(error){still2d=true;console.error(error);document.body.classList.add('flat');$('#nogl').hidden=false;$('#veil').classList.add('gone')}
-look('room')
-window.homeRoom={get debug(){return world?.debug},get view(){return view},act,look,sitBack,habits,met,time(h,date){const d=new Date(date||Date.now()),n=Math.floor(h);d.setHours(n,Math.round((h-n)*60));clockOffset=d-Date.now();world?.timeOfDay();look(view)}}
+look(new URLSearchParams(location.search).get('look')==='twelve'?'twelve':'room')
+window.homeRoom={caption,get pictures(){return pictures},get debug(){return world?.debug},get view(){return view},act,look,sitBack,habits,met,time(h,date){const d=new Date(date||Date.now()),n=Math.floor(h);d.setHours(n,Math.round((h-n)*60));clockOffset=d-Date.now();world?.timeOfDay();look(view)}}

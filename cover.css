@@ -1,0 +1,39 @@
+/* The gold picture on the cover: what is lit, what moves, and the snow of the season. */
+.coverart.scene{width:min(96%,62cqh);min-height:0;flex:0 1 auto;filter:none;overflow:visible}
+.scene .foil{fill:none;stroke:url(#gold);stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 1.5px 0 #3b080c)}
+.scene .off{fill:#3b080c66;stroke:#d6b15e;stroke-width:1.1}
+.scene .on{fill:#ffdf94;stroke:#fff0bd;stroke-width:.8}
+.scene .lit{filter:drop-shadow(0 0 3.5px #ffb340)}
+.scene .lit .fall,.scene .lit .puff{fill:#fff0cf}
+.scene .beam{fill:#ffe9a8;opacity:.55}
+.scene .caps{fill:none;stroke:#fff6e8;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.scene .waiting,.scene .now{fill:#ffcf6c40;stroke:#ffe9ae;stroke-width:2;stroke-linejoin:round;animation:coverglow 3.2s ease-in-out infinite}
+.scene .had{fill:#d6b15e66}.scene .spent{opacity:.55}
+.scene .burst{fill:none;stroke:#ffe39a;stroke-width:1.7;stroke-linecap:round;animation:coverburst 3.6s ease-out infinite}
+.scene .bulb{animation:coverglow 2.8s ease-in-out infinite}
+.scene .fall{animation:coverfall 5s linear infinite}
+.scene .puff{opacity:0;transform-box:fill-box;transform-origin:50% 50%;animation:coverpuff 3.6s ease-out infinite}
+.scene .flies{animation:coverfly 6s ease-in-out infinite}
+@keyframes coverglow{50%{opacity:.5}}
+@keyframes coverburst{0%{transform:scale(.2);opacity:0}25%{opacity:1}70%{transform:scale(1);opacity:.9}100%{transform:scale(1.06);opacity:0}}
+@keyframes coverfall{0%{transform:translateY(-7px);opacity:0}20%,75%{opacity:1}100%{transform:translateY(13px);opacity:0}}
+@keyframes coverpuff{0%{transform:scale(.4);opacity:0}20%{opacity:.7}100%{transform:translate(-26px,-13px) scale(1.7);opacity:0}}
+@keyframes coverfly{50%{transform:translate(-3px,-4px)}}
+.frame .sub a{color:#ffe3a0;text-decoration:underline;text-decoration-color:#d6b15e;text-underline-offset:3px;display:inline-block;padding:3px 6px}
+.frame .cont{min-height:44px;flex:none}
+.snowfall{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.snowfall i{position:absolute;top:-10px;width:var(--s);height:var(--s);border-radius:50%;background:#fff6e6;opacity:.6;animation:coversnow 12s linear infinite}
+@keyframes coversnow{to{transform:translate(26px,calc(100cqh + 20px))}}
+@media (prefers-reduced-motion:reduce){
+ .scene *,.snowfall i{animation:none!important}
+ .scene .puff{opacity:.45;transform:translate(-8px,-6px)}.scene .burst{opacity:.9}
+ .snowfall i{top:calc(var(--s)*17 - 40px)}.snowfall i:nth-child(2n){top:52%}.snowfall i:nth-child(3n){top:78%}.snowfall i:nth-child(5n){top:30%}
+}
+/* The picture gets the room it needs on wide pages, and everything still fits on a phone held sideways. */
+.frame{gap:min(2.2cqh,16px)}
+.frame h1{font-size:clamp(26px,min(12cqw,7.4cqh),66px)}
+.seal{width:clamp(56px,min(22cqw,12cqh),98px)}
+.short .frame{inset:4%;padding:2% 5%;gap:1.6cqh}
+.short .frame .kick{display:none}
+.short .frame h1{font-size:8.6cqh}
+.short .frame .sub{font-size:12px;line-height:1.25}.short .frame .sub a{padding:1px 6px}
