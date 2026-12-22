@@ -94,7 +94,8 @@ export function cabins({renderer,look,canvas,reduce,villager,lowPower}){
  function hush(){room.acts.forEach(a=>a.on&&stop(a));remark.hidden=true;quiet=0;rattle=0}
  function leave(){
   if(!room)return false
-  hush();room=null;at=-1;arrival.hidden=true;marks.replaceChildren();document.body.classList.remove('indoors')
+  const held=arrival.contains(document.activeElement)||marks.contains(document.activeElement)
+  hush();room=null;at=-1;arrival.hidden=true;marks.replaceChildren();if(held)canvas.focus({preventScroll:true});document.body.classList.remove('indoors')
   $('#home').title=homeTitle;$('#shake').title='Shake the snow globe';canvas.setAttribute('aria-label',canvasLabel);canvas.classList.remove('pointing','dragging')
   renderer.shadowMap.needsUpdate=true
   if(!reduce){warm.classList.add('on','now');void warm.offsetWidth;warm.classList.remove('now');warm.classList.remove('on')}

@@ -118,7 +118,7 @@
 .iris-desk canvas{position:relative;display:block;width:100%;height:auto;aspect-ratio:360/430;rotate:-1.2deg;clip-path:polygon(0 1.5%,4% 0,8% 1.5%,12% 0,16% 1.5%,20% 0,24% 1.5%,28% 0,32% 1.5%,36% 0,40% 1.5%,44% 0,48% 1.5%,52% 0,56% 1.5%,60% 0,64% 1.5%,68% 0,72% 1.5%,76% 0,80% 1.5%,84% 0,88% 1.5%,92% 0,96% 1.5%,100% 0,100% 98.5%,96% 100%,92% 98.5%,88% 100%,84% 98.5%,80% 100%,76% 98.5%,72% 100%,68% 98.5%,64% 100%,60% 98.5%,56% 100%,52% 98.5%,48% 100%,44% 98.5%,40% 100%,36% 98.5%,32% 100%,28% 98.5%,24% 100%,20% 98.5%,16% 100%,12% 98.5%,8% 100%,4% 98.5%,0 100%)}
 .iris-tape{position:relative;align-self:center;padding:6px;background:#fffaf0;border-radius:3px;box-shadow:0 3px 8px #2b140688}
 .iris-tape h3{font-size:12.5px;margin:0 2px 2px}
-.iris-tape button{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px;width:100%;margin:0;padding:0 2px 0 4px;min-height:40px;color:var(--ink);background:none;border:0;border-top:1px dashed #d5bb8d;border-radius:0}
+.iris-tape button{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px;width:100%;margin:0;padding:0 2px 0 4px;min-height:44px;color:var(--ink);background:none;border:0;border-top:1px dashed #d5bb8d;border-radius:0}
 .iris-tape button:last-child{border-top:2px solid var(--ink)}
 .iris-tape button:hover:not([aria-pressed=true]){background:#f6e6c4}
 .iris-tape .on{background:#ffe9b3}
@@ -152,7 +152,7 @@
 .max th{font-size:13px;font-weight:600;text-align:left;padding:4px 6px;background:#eef3ea;border:1px solid #cbd8c8;line-height:1.15}
 .max th:first-child{width:28%}
 .max tr:first-child th{text-align:center}
-.max th i{font-style:normal;font-weight:400;color:#5d7468;margin-right:5px}
+.max th i{font-style:normal;font-weight:400;color:#50665b;margin-right:5px}
 .max td{padding:0;border:1px solid #cbd8c8;background:#fff}
 .max .calc td{background:#f6f1e2}
 .max td button{width:100%;margin:0;min-height:44px;padding:2px 8px;text-align:right;font-size:17px;font-variant-numeric:tabular-nums;color:var(--ink);background:none;border:0;border-radius:0}
@@ -183,7 +183,7 @@
 .alex-levers{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 10px}
 .alex fieldset{min-width:0;margin:0;padding:4px;border:0;border-radius:9px;background:linear-gradient(#8a5a34,#6b3f22)}
 .alex legend{float:left;width:100%;height:36px;padding:0;text-align:center;font:700 12.5px/1.15 Georgia,serif;color:#fff2d8;display:flex;align-items:center;justify-content:center}
-.alex fieldset button{clear:both;display:block;width:100%;min-height:40px;margin:3px 0 0;padding:4px;color:#4a3423;background:#e7cfa4;border:1px solid #4d2d19;border-radius:6px}
+.alex fieldset button{clear:both;display:block;width:100%;min-height:44px;margin:3px 0 0;padding:4px;color:#4a3423;background:#e7cfa4;border:1px solid #4d2d19;border-radius:6px}
 .alex fieldset button:hover:not([aria-pressed=true]){background:#f6e6c4}
 .alex fieldset [aria-pressed=true]{color:#fff;background:#1f5b4a;box-shadow:inset 0 0 0 2px #ffd184}
 .alex fieldset [data-w=ai][aria-pressed=true]{background:#2b3f73}.alex fieldset [data-w=you][aria-pressed=true]{background:#a3242c}
@@ -258,7 +258,8 @@
 .suit-why .f1{border-color:#dba95c}.suit-why .f2{border-color:#78a98c}.suit-why .f3{border-color:#1f6b4c}
 .suit-why blockquote{margin:10px 0;padding:10px 14px;font:italic 16px/1.45 Georgia,serif;background:#f7e6c3;border:0;border-radius:4px}
 .suit-why cite{display:block;font:700 13px/1.4 "Segoe UI",system-ui,sans-serif;margin-top:4px}
-.toy .suit-gift{margin:8px 0 0;font-size:15px;line-height:1.45}
+.toy .suit-gift{margin:8px 0 0;font-size:15px;line-height:1.45}.suit-gift a{display:inline-block;padding:12px 0}
+@media(max-height:480px){.toy .suit-advice{position:static}}
 /* On a phone the advice sits between the balloons and the cards, and keeps its height, so nothing moves under a finger. */
 @media(max-width:699px){.toy .suit-advice{order:1;position:static;min-height:7.4em;display:flow-root;align-content:center;font-size:15px}.suit-side{order:2}.suit-why{order:3}}
 @media(min-width:700px){.suit{grid-template-columns:350px 1fr;gap:12px 18px}.suit-sky{height:266px}.suit-b svg{width:52px;height:68px;margin-left:-26px;translate:0 calc(var(--up)*-155px)}.suit-b::before{height:calc(var(--up)*155px)}.suit-advice,.suit-why{grid-column:1/-1}.suit-cards button{min-height:56px;font-size:14px}.suit-why li em{display:inline;margin-right:8px}}

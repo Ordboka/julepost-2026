@@ -4,7 +4,7 @@ const {take,kr}=ToyBits
 
 // ---------- Max: a live sheet ----------
 // Mittens earn 50 kr per 100 kr sold and candles 25. Candles going from 40% to 80% of sales turns
-// 40,000 profit on 100,000 into 36,000 on 120,000, exactly the numbers in Max's own example.
+// 40,000 profit on 100,000 into 36,000 on 120,000.
 const names={B2:'Sales last month',C2:'Sales this month',B3:'Profit last month',C3:'Profit this month',B4:'Profit share last month',C4:'Profit share this month',F:'Total sales, as a formula',P:'Total sales, pasted in'}
 Toys.add(2,3,{
  title:'Sales up, profit down',lead:'Change a number and see what follows along, and what doesn’t.',

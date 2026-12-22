@@ -576,7 +576,7 @@ function doorstep(i,done){
  if(near)stepOut(0)
  const g=guides[i],narrow=camera.aspect<1;mode='focus';focusIndex=i;calling=i;callAt=clock
  // If a room cannot be fetched, the conversation still opens at the door.
- const talkHere=()=>{calling=-1;rooms.undazzle();done()},ready=rooms.load(i).then(()=>true,()=>false)
+ const talkHere=()=>{calling=-1;rooms.undazzle();window.dadsCamera?.stop();done()},ready=rooms.load(i).then(()=>true,()=>false)
  const inside=()=>ready.then(ok=>{if(calling!==i)return;if(!ok)return talkHere();return rooms.enter(i).then(()=>{calling=-1;fly=null;lastInput=clock;if(!reduce)ding(784,988,1319)})}).catch(e=>{console.error(e);talkHere()})
  flyTo(porch(i,narrow),near?1.5:1.35,()=>{
   if(calling!==i)return
@@ -591,7 +591,7 @@ function turnBack(){calling=-1;rooms.undazzle()}
 function stepOut(dur=1.7){
  const i=rooms.at;if(i<0)return false
  rooms.leave();calling=-1;fly=null;guides[i].open=reduce?0:1
- Object.assign(cam,porch(i,camera.aspect<1));if(dur){overview(dur);info()}
+ Object.assign(cam,porch(i,camera.aspect<1));if(dur)overview(dur);info()
  if(showcase&&dur){showcase=false;celebrate();focus(6)}
  return true
 }

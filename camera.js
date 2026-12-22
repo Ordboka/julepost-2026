@@ -159,6 +159,7 @@ finder.querySelectorAll('[data-film]').forEach((b,i)=>b.onclick=e=>{load(i);ding
 addEventListener('keydown',e=>{
  if(!e.isTrusted||e.altKey||e.ctrlKey||e.metaKey)return
  if(!framing){if(e.key.toLowerCase()==='c'&&!modal.open&&!e.target.closest?.('input,textarea,select')){e.preventDefault();start()}return}
+ if(modal.open)return
  const inside=e.target.closest?.('#finder'),hold=()=>{e.preventDefault();e.stopImmediatePropagation()}
  if(e.key==='Escape'){hold();stop()}
  else if((e.key===' '||e.key==='Enter')&&!inside){hold();if(!e.repeat)shoot()}
