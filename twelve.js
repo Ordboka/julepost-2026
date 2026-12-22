@@ -15,7 +15,7 @@ const has=(k,i)=>state[k].includes(i)
 const noted=()=>TWELVE.map((d,i)=>state.notes[i]?.trim()&&`Day ${i+1}, ${d.title}: ${state.notes[i].trim()}`).filter(Boolean)
 
 // ---------- dates: 25 December is day one, 5 January is day twelve ----------
-const now=()=>new Date()
+const now=()=>Memory.now()
 const dayOf=d=>d.getMonth()===11&&d.getDate()>=25?d.getDate()-25:d.getMonth()===0&&d.getDate()<=5?d.getDate()+6:-1
 const season=()=>{const d=now();return d.getFullYear()-(d.getMonth()===0&&d.getDate()<=5?1:0)}
 const dateOf=(i,y=season())=>new Date(y,11,25+i)
@@ -35,6 +35,9 @@ $('#snd').onclick=()=>{sound=!sound;try{localStorage.storySound=sound?'on':'off'
 soundUi()
 // Go back to the page he left. The book itself decides whether that page is open yet.
 try{const p=+localStorage.storybookPage;if(p>1)$('#back').href='index.html?page='+p}catch{}
+// Whoever came from the mantelpiece in the living room goes back to it.
+if(new URLSearchParams(location.search).get('from')==='home'){$('#back').href='home.html?look=twelve';$('#back').textContent='‹ Back to the living room'}
+$('#back').href=Memory.link($('#back').getAttribute('href'))
 
 // ---------- the shelf ----------
 function cell(i){

@@ -56,3 +56,9 @@
 }
 @media (max-width:820px) and (max-height:520px){.hearth #people{display:flex}.hearth header{padding:0}.hearth #hint{display:none}}
 @media (prefers-reduced-motion:reduce){#tag,#rise{transition:none}}
+/* The camera hangs in the corner here too, and Dad's photographs open in a cream mount. */
+.hearth #camera{background:#3a1a1dd9}.still #camera{display:none}
+.hearth #people .today{border:1px solid var(--gold);color:#ffe2a0;box-shadow:0 0 12px #ffc76540}
+.snap{margin:0 0 14px;padding:12px 12px 14px;background:#fdf8ec;box-shadow:0 6px 20px #0004,inset 0 0 0 1px #c9a24a66;text-align:center}
+.snap img{display:block;width:min(100%,58vh);aspect-ratio:1;margin:0 auto 10px;background:#0002}
+.snap figcaption{font:italic 15px/1.4 Georgia,serif;color:#5b4632}.snap b{display:block;font:700 26px/1.2 Caveat,"Segoe Script","Bradley Hand",cursive;color:#2b3a6b}

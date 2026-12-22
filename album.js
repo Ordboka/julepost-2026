@@ -1,4 +1,4 @@
-// The travel album at the back of the storybook: photographs from the three worlds (prints.js)
+// The travel album at the back of the storybook: photographs from the three worlds and the living room (prints.js)
 // and a passport with one stamp for every stop (stamps.js). book.js binds these pages in.
 const Album=(()=>{
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c])
@@ -34,7 +34,7 @@ function mount(q,k){
  const turn=[-2.4,1.8,1.2,-1.6,2.2,-1.1,-2,1.5][k%8]
  if(!q)return `<div class="mount empty" style="--turn:${turn}deg"><div class="spot"><u></u><u></u><u></u><u></u>${prints.length||!ready?'':`<span>${PROMPTS[k%6]}</span>`}</div></div>`
  const hold=k%3===1?'<u></u><u></u><u></u><u></u>':k%3?'<s></s>':'<s class="a"></s><s class="b"></s>'
- return `<div class="mount" style="--turn:${turn}deg"><button class="snap${k%3===1?' plain-snap':''}" data-act="print" data-id="${q.id}" aria-label="Look at the photograph ${q.caption?'“'+esc(q.caption)+'”':'from '+Prints.WORLDS[q.world]+', '+Prints.when(q.at)}">${hold}<img src="${url(q)}" alt=""><span class="cap">${esc(q.caption)}</span></button><small>${Prints.WORLDS[q.world].replace('The ','')} · ${short(q.at)}</small></div>`
+ return `<div class="mount" style="--turn:${turn}deg"><button class="snap${k%3===1?' plain-snap':''}" data-act="print" data-id="${q.id}" aria-label="Look at the photograph ${q.caption?'“'+esc(q.caption)+'”':'from '+Prints.WORLDS[q.world]+', '+Prints.when(q.at)}">${hold}<img src="${url(q)}" alt="">${q.world===3?`<i class="homemark">${Prints.POSTMARK}</i>`:''}<span class="cap">${esc(q.caption)}</span></button><small>${Prints.WORLDS[q.world].replace('The ','')} · ${short(q.at)}</small></div>`
 }
 const render={
  album:({leaf},n)=>{
