@@ -22,7 +22,7 @@ with sync_playwright() as p:
   a.locator('#people button').nth(2).click();a.wait_for_function("document.querySelector('#next').textContent==='Meet Cora →'")
   click('#next');a.wait_for_selector('dialog[open]');assert 'Context'==text('.person').split('\n')[0] and text('.ask')=='Ask Cora something, if you like'
   assert '✓' in a.locator('#people button').nth(2).inner_text()
-  click('.toy-card');assert '2 of 6 pages' in text('.cora-room');assert a.evaluate("document.querySelector('dialog').classList.contains('more')")
+  click('.toy-card');assert '2 of 6 pages' in text('.cora-room');a.wait_for_function("document.querySelector('dialog').classList.contains('more')",timeout=5000)
   a.evaluate("document.querySelector('dialog').scrollTop=9999");a.wait_for_function("!document.querySelector('dialog').classList.contains('more')")
   if phone:assert a.evaluate("parseFloat(getComputedStyle(document.querySelector('.t1-note')).fontSize)")>=15
   click('.bar button');click('[data-topic]');assert text('.bar button')=='Back to Cora';click('.bar button')
