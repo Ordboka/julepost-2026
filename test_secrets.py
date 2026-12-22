@@ -40,14 +40,15 @@ with sync_playwright() as p:
   assert not a.locator('#letter').count()
   a.wait_for_function('!snowGlobe.debug.secrets.acts.finale.on')
   # Only now does the letter arrive.
+  a.wait_for_selector('#letter');a.wait_for_timeout(2500)
   a.click('#letter',force=True);a.wait_for_selector('dialog[open]')
   assert '30 minutes' in a.inner_text('dialog') and '2,000 NOK' in a.inner_text('dialog')
   a.click('.bar button')
   assert 'globeSecrets' not in a.evaluate('localStorage.villageLevels') and len(a.evaluate('JSON.parse(localStorage.globeSecrets)'))==9
   a.reload();a.wait_for_function('!!window.snowGlobe')
   assert '9 / 9' in chip()
-  # Cabins still open their conversations.
-  a.click('#people button');a.wait_for_selector('dialog[open]')
+  # Cabins still lead to their conversations.
+  a.click('#people button');a.click('#arrival');a.wait_for_selector('dialog[open]')
   print(w,h,motion,errors)
   assert not errors
   a.close()
