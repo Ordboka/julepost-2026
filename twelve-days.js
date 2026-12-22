@@ -9,7 +9,7 @@ const TWELVE=[
  check:'Does each game fit what you told it?',
  look:'Check each game against what you told it. Can you play it with what you have? Did it remember the person who dislikes charades? If a game ignores something, say so in the same chat. You do not have to start again.',
  next:'Let’s play [the second one]. Write the rules as a short card I can read aloud, and play through one example round so everyone understands. What do new players usually get wrong?',
- book:['Cora','Context is what the model has in front of it for one response.']
+ book:['Cora','Context is what the model has in front of it when it answers.']
 },
 {
  title:'Dinner from the fridge',habit:'Show it a picture',mins:10,need:'A phone with a camera',
@@ -20,7 +20,7 @@ const TWELVE=[
  look:'Read the list before the recipes. If it has taken a jar for something else, the dinner will be wrong too. It cannot smell the food or know how long it has been open. That part is still your job.',
  next:'You got one thing wrong: [the jar is lingonberry jam, not beetroot]. Change the first dinner to match, then give me the recipe in numbered steps, with metric measures and the oven temperature in Celsius.',
  care:'Look at the photo before you send it. Medicines, letters on the counter and people in the background do not need to come along.',
- book:['Iris','A multimodal model can connect text with other inputs such as images.']
+ book:['Iris','If it reads one digit of the model number wrong, though, you may get the wrong page.']
 },
 {
  title:'Let it ask first',habit:'Let it interview you',mins:10,need:'Something you have not decided yet',
@@ -41,7 +41,7 @@ const TWELVE=[
  look:'Open the manual and search for the quote. Is it there, word for word? The page number may be a little off, because the page printed on the paper and the page in the file are not always the same. A quote you cannot find does not count.',
  next:'What else in this document should I know about [using it in very cold weather] that I did not think to ask? Give me at most three points, each with a quote and a page number.',
  care:'A manual is safe to share. Before you upload a contract or anything from the health service, look for names, addresses and national ID numbers, and cover them or leave the document out. If a file is too large, send only the pages you need.',
- book:['Ada','An exact quote you can locate in the original document is stronger evidence than a confident summary.']
+ book:['Ada','If an assistant says a warranty lasts five years, ask for the exact sentence and find it in the document yourself.']
 },
 {
  title:'Trace a claim',habit:'Follow it back to the source',mins:10,need:'A headline or a post that made you wonder',
@@ -51,7 +51,7 @@ const TWELVE=[
  check:'Does the link open, and does it say that?',
  look:'Open the link. Does the page exist, and does it say what the assistant says it does? An article about a study is not the study. If the link is dead or the quote is missing, you still do not know, and that is worth knowing.',
  next:'Now look for a source that does not build on the first one, such as a public record or a separate study. If they disagree, show me where. If you find none, say so plainly.',
- book:['Liv','A citation helps only when the source exists and supports the specific claim.']
+ book:['Liv','A realistic title and author can be invented, and a real page can be misread.']
 },
 {
  title:'A budget that adds up',habit:'Ask for the formula',mins:15,need:'A spreadsheet and some rounded numbers',
@@ -62,7 +62,7 @@ const TWELVE=[
  look:'Do one sum by hand. With the example numbers, about 10 933 kroner should be left each month. Then change one number in the sheet. If the total does not move, you were given a number instead of a formula.',
  next:'Add a column for an expensive winter month where [electricity costs twice as much]. Keep it all as formulas, and tell me which cells I can safely change to try other numbers.',
  care:'Rounded amounts are enough. Leave out account numbers and your national ID number, and never give an assistant a password or a BankID code.',
- book:['Max','A formula makes the assumptions visible and recalculates next month.']
+ book:['Max','If the total looks strange, you can click the cell and see which rows it counted.']
 },
 {
  title:'Explain it back',habit:'Learn it in your own words',mins:10,need:'Something you have always wondered about',
@@ -72,7 +72,7 @@ const TWELVE=[
  check:'Did it correct something you actually wrote?',
  look:'Answer without scrolling up. A useful reply points at something you actually wrote. If all you get is praise, ask what a teacher in the subject would have corrected.',
  next:'Take me one step further: [why is blue the hardest colour to make?] Tell me which part of your explanation was simplified, and what I could look up to check it.',
- book:['Ada','A convincing continuation can include an invented fact.']
+ book:['Ada','The model is good at likely text, and an invented fact can sound very likely.']
 },
 {
  title:'The story behind a photo',habit:'You remember, it writes',mins:15,need:'One old photo and what you remember',
@@ -84,7 +84,7 @@ const TWELVE=[
  next:'Here are my answers: [what I remembered]. Work them in and leave the rest as it is. Then suggest a file name for the photo that begins with the year, so my photos sort themselves by date.',
  care:'You do not need to upload the photo. The story is enough. Leave out health and other private matters about people who are still with us.',
  tip:'Tell it in Norwegian if that is how you remember it. You can talk instead of typing, too. Most phone keyboards have a microphone.',
- book:['Iris','A document can contain names, signatures or account details unrelated to your question.']
+ book:['Iris','Cover or remove what the question doesn’t need, such as your national identity number, signature or account number.']
 },
 {
  title:'The difficult letter',habit:'Keep the last word',mins:10,need:'A message you have been putting off',
@@ -95,7 +95,7 @@ const TWELVE=[
  look:'Go through it one sentence at a time. Is it true? Would you say it out loud to this person? Assistants like to apologise and exaggerate on your behalf. Cross that out.',
  next:'Now read it as the person who will receive it. What might annoy you, and what could be misunderstood? Change only those sentences, and show me the old and new versions side by side.',
  care:'“A neighbour” or “my doctor” works as well as a real name. You can fill in names and customer numbers yourself before you send it.',
- book:['Alex','I’d let an agent prepare the draft and keep approval of the recipient and final wording with a person.']
+ book:['Alex','A draft is easy to change, but a sent message isn’t.']
 },
 {
  title:'One trip, two assistants',habit:'Compare on something real',mins:15,need:'Two different assistants. Free versions are fine',
@@ -106,7 +106,7 @@ const TWELVE=[
  look:'Send exactly the same words to both, each in a new chat. Then pick two details from each plan, such as an opening hour and a travel time, and look them up. Which plan holds up? Which one was more open about what it did not know?',
  next:'Another assistant made this plan for the same trip: [paste the other plan]. Where do the two disagree on facts, and what should I check? Then take the best from both and make a version for a day of heavy rain.',
  care:'Planning does not need passport numbers, card details or booking codes.',
- book:['Eve','The best comparison uses one task you actually do.']
+ book:['Eve','The best test is a task you actually have.']
 },
 {
  title:'Build a scorekeeper',habit:'Try to break it',mins:15,need:'A computer is easiest',
@@ -116,7 +116,7 @@ const TWELVE=[
  check:'Does Undo take away the whole round?',
  look:'If you can see the app beside the chat, try it there. If you only get code, ask how to save it and open it in your browser. Play two rounds with easy numbers, then press Undo. Did the whole round disappear? What happens if you leave a score empty?',
  next:'I tested it. I did this: [pressed Undo after round two]. I expected [both players to lose their points from that round]. Instead [only one of them did]. Fix that and nothing else, give me the whole file again, and tell me two more things to test.',
- book:['Sam','A test pairs a specific input with the result you expect.']
+ book:['Sam','A test pairs something you put in with the result you expect.']
 },
 {
  title:'How I like to be helped',habit:'Write down what works',mins:15,need:'Your notes from the other days',
@@ -127,6 +127,6 @@ const TWELVE=[
  look:'Would you recognise yourself in it? Cut what is only polite. Then try it: start a new chat, paste the note at the top and ask something from an earlier day. Is the answer better?',
  next:'Benjamin and I are going to spend an evening setting up my AI subscription. These are my notes from twelve days of trying things: [paste your notes here]. I got stuck on [reading long answers on my phone].\n\nSuggest a plan for the evening with at most four things, the most useful first, and a short list of what we should have ready.',
  care:'Some assistants can save standing instructions in their settings. A note on your phone works just as well. Keep addresses, health and ID numbers out of it.',
- book:['Cora','A saved preference can be brought into a later conversation, but that doesn’t mean the model has every previous message.']
+ book:['Cora','Many assistants can carry details from one chat to the next, such as your hobbies or your allergies.']
 }
 ]

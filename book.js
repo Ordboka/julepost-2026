@@ -33,7 +33,7 @@ CH.forEach((ch,c)=>{
  pages.push({k:'open-art',c},{k:'open-text',c})
 })
 const GIFT=pages.length
-pages.push({k:'gift-art'},{k:'gift-text'},{k:'twelve-art'},{k:'twelve-text'},{k:'colophon'},{k:'back'})
+pages.push({k:'gift-art'},{k:'gift-text'},{k:'home-art'},{k:'home-text'},{k:'twelve-art'},{k:'twelve-text'},{k:'colophon'},{k:'back'})
 const LAST=pages.length-1
 const startOf=c=>3+2*c,endOf=c=>4+2*c
 
@@ -128,6 +128,7 @@ const R={
   ${CH.map((ch,c)=>{const open=reachable(startOf(c))
    return `<li><button data-act="toc" data-to="${startOf(c)}" ${open?'':'aria-disabled="true"'} class="${open?'':'locked'}"><span class="roman">${ch.roman}</span><span class="t">${worlds[c]}<small>${open?ch.sub:'Meet everyone in Chapter '+CH[c-1].word+' to open'}</small></span><span class="dots" aria-label="${progress[c].size} of 6 met">${[0,1,2,3,4,5].map(k=>`<i class="${progress[c].has(k)?'on':''}"></i>`).join('')}</span><span class="pg">${open?startOf(c):'🔒'}</span></button></li>`}).join('')}
   <li><button data-act="toc" data-to="${GIFT}" class="${allDone()?'':'locked'}" ${allDone()?'':'aria-disabled="true"'}><span class="roman">✦</span><span class="t">The Gift<small>${choice?'You chose '+esc(choice):allDone()?'Waiting under the tree':'Meet all eighteen villagers'}</small></span><span></span><span class="pg">${allDone()?GIFT:'🔒'}</span></button></li>
+  <li><button data-act="home"><span class="roman">⌂</span><span class="t">Home for Christmas<small>${allDone()?'The fire is laid. Come and sit down':'A room that fills up as you go. Always open'}</small></span><span></span><span class="pg">→</span></button></li>
   <li><button data-act="twelve"><span class="roman">❄</span><span class="t">The Twelve Days<small>${twelve('done').length?twelve('done').length+' of 12 tried':'Small things to try after Christmas'}</small></span><span></span><span class="pg">→</span></button></li></ol>
   <p class="found">✉ Christmas notes found: <b>${found.size} of 3</b></p>
   <a class="alt" href="classic.html">Prefer the pixel village? Walk it instead →</a>${folio(2)}</div>`,
@@ -138,15 +139,19 @@ const R={
  <p class="sub">${CH[c].title} · ${progress[c].size} / 6</p>${complete(c)?'<button class="plain" data-act="next">Turn the page →</button>':''}${folio(n)}</div>`,
  'gift-art':(_,n)=>`<figure class="pic-page"><div class="pic">${Art.giftScene(!allDone()).replace('class="art giftart"',`class="art giftart${giftStage>0?' untied':''}${giftStage>1?' open':''}"`)}</div><figcaption><b>Under the tree</b><span class="gcap">${giftCaption()}</span></figcaption>${folio(n)}</figure>`,
  'gift-text':(_,n)=>`<div class="inner gift">${giftText()}${folio(n)}</div>`,
+ 'home-art':(_,n)=>`<figure class="pic-page"><button class="pic portal" data-act="home"><img src="plate3.jpg" alt="A timber living room on Christmas Eve, with a fire and a tree"></button><figcaption><b>Home for Christmas</b><span>Tap the picture to go in</span></figcaption>${folio(n)}</figure>`,
+ 'home-text':(_,n)=>`<div class="inner opener"><div class="kick">Afterwards</div><h2>Home for Christmas</h2>
+ <p class="lede drop">All three journeys end in the same place: a warm room with an armchair. Every guide you met has hung an ornament on the tree, and every stop has left something on the shelf.</p><button class="cta" data-act="home">Go inside →</button>
+ <p class="sub">Light the fire · wake the cat · watch the snow</p>${folio(n)}</div>`,
  'twelve-art':(_,n)=>`<figure class="pic-page"><button class="pic portal" data-act="twelve" aria-label="Open the Twelve Days">${TwelveArt.scene(twelve('opened'),twelve('done'))}</button><figcaption><b>The Twelve Days</b><span>Tap the shelves to open them</span></figcaption>${folio(n)}</figure>`,
  'twelve-text':(_,n)=>`<div class="inner opener"><div class="kick">After Christmas Eve</div><h2>The Twelve Days</h2>
   <p class="lede drop">Twelve small parcels, one for each day from Christmas Day to 5 January. In each there is one real thing to try with an AI assistant. They take 5 to 15 minutes, and you can open them whenever you like.</p>
   <button class="cta" data-act="twelve">Open the parcels →</button>${twelve('done').length?`<p class="sub">${twelve('done').length} of 12 tried</p>`:''}${folio(n)}</div>`,
  colophon:(_,n)=>`<div class="inner colophon"><div class="theend">The End</div><p class="lede">…or rather, the beginning. Every villager in this book is happy to be asked again, and <a href="twelve.html" data-act="twelve">twelve small parcels</a> are waiting for the days after Christmas.</p>
   <h3>Christmas notes</h3><div class="notes">${[0,1,2].map(k=>found.has(k)?`<button class="envtile" data-act="note" data-note="${k}"><span>✉</span>Note ${k+1}</button>`:`<div class="envtile missing"><span>?</span>${secretsIn(k)} of ${[9,15,15][k]} secrets found in ${NOTE_WHERE[k]}</div>`).join('')}</div>
-  <p class="sign">With love,<br>Benjamin</p>${folio(n)}</div>`,
+  <p class="sign">With love,<br>Benjamin</p><button class="plain" data-act="home">Sit by the fire for a while →</button>${folio(n)}</div>`,
  back:()=>`<div class="endpaper back"><div class="bookplate"><div class="exl">Read it again</div>
-  <button data-act="toc" data-to="2">Back to the contents</button><a class="alt" href="twelve.html" data-act="twelve">Open the Twelve Days</a><a class="alt" href="classic.html">Walk the pixel village</a></div></div>`
+  <button data-act="toc" data-to="2">Back to the contents</button><button data-act="home">Home for Christmas</button><a class="alt" href="twelve.html" data-act="twelve">Open the Twelve Days</a><a class="alt" href="classic.html">Walk the pixel village</a></div></div>`
 }
 function noteAt(id){return id in NOTES?NOTES[id]:null}
 function giftCaption(){return !allDone()?'Meet all eighteen villagers to open it.':giftStage===0?'Tap the bow to untie it.':giftStage===1?'Now lift the lid.':'Merry Christmas!'}
@@ -330,7 +335,7 @@ function markMet(){
 }
 function ui(){
  const pg=pages[at],c=pg.c
- $('#where').innerHTML=c!=null?`<b>Chapter ${CH[c].roman}</b> · ${progress[c].size} of 6 met`:pg.k.startsWith('twelve')?'<b>The Twelve Days</b>':at>=GIFT?'<b>The Gift</b>':'<b>A Christmas storybook</b>'
+ $('#where').innerHTML=c!=null?`<b>Chapter ${CH[c].roman}</b> · ${progress[c].size} of 6 met`:pg.k.startsWith('home')?'<b>Home for Christmas</b>':pg.k.startsWith('twelve')?'<b>The Twelve Days</b>':at>=GIFT?'<b>The Gift</b>':'<b>A Christmas storybook</b>'
  $('#notes').textContent='✉ '+found.size+'/3'
  $('#notes').setAttribute('aria-label',`Christmas notes found: ${found.size} of 3`)
  const [l,r]=view()
@@ -382,7 +387,7 @@ addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 const ACT={
  intro:el=>mode==='single'?next():enter(el),enter,
  twelve:()=>{save();rustle();location.assign('twelve.html')},
- open:()=>turnTo(1),continue:()=>turnTo(bookmark),next,prev,close:()=>card.close(),
+ open:()=>turnTo(1),continue:()=>turnTo(bookmark),next,prev,close:()=>card.close(),home:()=>location.assign('home.html'),
  toc:el=>{if(el.getAttribute('aria-disabled')){const t=+el.dataset.to;return blocked(t)}turnTo(+el.dataset.to)},
  q:el=>question(+el.dataset.c,+el.dataset.i,+el.dataset.n),
  plans:el=>plans(+el.dataset.i),

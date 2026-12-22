@@ -221,6 +221,8 @@ const FX={
 }
 return {
  play(name){if(theme===name)return;theme=name;queue=null;turn=0;fade();if(on&&ac)wake()},
+ // The radio at home plays one carol of your choice, or nothing at all.
+ radio(song){if(song)THEMES.radio={songs:[song],lead:'both',shift:12,vol:.8,pace:.94,comp:'arp'};theme=null;this.play(song?'radio':null);if(!song)fade()},
  enable(v){on=!!v;if(on)wake();else fade();if(!on)queue=null},
  // Set without waking, before the first tap has given permission to play sound.
  ready(name,v){theme=name;on=!!v},
