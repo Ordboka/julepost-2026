@@ -1,0 +1,58 @@
+/* Home for Christmas: the panel of the three worlds, warmed by the fire. */
+.hearth{background:#160b0d;--glass:linear-gradient(150deg,#3a1a1df0,#1a0d14e8);--line:rgba(255,205,140,.28)}
+.hearth #veil{background:#160b0d}
+.hearth .vignette{background:radial-gradient(ellipse 78% 74% at var(--cx,50%) 50%,transparent 52%,rgba(18,6,8,.6))}
+.hearth button{background:#5a2a2acc;border-color:#a8765c}
+.hearth button:hover{background:#7a3a35}
+.hearth #next{background:var(--gold);border-color:#ffe1a8;color:#3a1a14}.hearth #next:hover{background:#ffe0a6}
+.hearth .foot{color:#d3b8a4}.hearth #classic{color:#ffe6c4}
+.hearth #people{grid-template-columns:1fr 1fr;gap:6px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#a8765c transparent;padding:3px;margin:0 -3px}
+.hearth #people button{min-height:46px;background:#4a2224b8;padding:5px 8px;font-size:14.5px}
+.hearth #people button:hover{background:#6a3230}
+.hearth #people span{color:#e6cdb8;font-size:12.5px}
+.hearth #people .done{border-color:#8fc9a0;color:#c9f0cf}
+.hearth #people .quiet{color:#cdb2a2;border-style:dashed;border-color:#8a6252}
+.hearth #people .wide{grid-column:1/-1;min-height:44px;justify-content:center;background:#7a2a30}
+.hearth #people .ic{flex:none;width:24px;height:24px;color:var(--gold)}
+.ic svg{width:24px;height:24px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.hearth #people .bead{flex:none;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff9,transparent 45%),var(--tone)}
+.hearth #people .bead.none{background:none;border:1.5px dashed #b08a78}
+.hearth #people .lit .bead{box-shadow:0 0 0 2px #fff3d0,0 0 14px 3px var(--tone)}
+.hearth .dock{grid-template-columns:1fr 1fr 1fr}
+.hearth #lamps[aria-pressed=false]{background:#2a1418;color:#d9bca8}
+.hearth dialog button{background:#5b2a2c;border-color:#8a5a50}.hearth dialog .go{background:#b93145;border-color:#f68678}
+.keep{display:flex;gap:16px;align-items:center}
+.keep .orb{flex:none;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fffc,transparent 38%),radial-gradient(circle at 60% 70%,#0000 40%,#0004),var(--tone);box-shadow:0 0 0 6px color-mix(in srgb,var(--tone) 22%,transparent),0 0 34px color-mix(in srgb,var(--tone) 60%,transparent)}
+.keep .orb.none{background:none;border:2px dashed #a58a6a;box-shadow:none}
+.keep h2{margin:2px 0 0;font-size:27px}
+.keep small{margin:0;font-size:15px;color:#655132}
+.idea{margin:18px 0 6px!important;padding:16px 18px;border-radius:12px;background:#ffedc4;border:1px dashed #c08f4a;font:italic 20px/1.42 Georgia,serif!important}
+.by{margin-top:0!important;color:#655132;font-size:15px!important}
+/* A name beside whatever the pointer is over. */
+#tag{position:fixed;z-index:3;left:0;top:0;padding:5px 12px;border-radius:99px;background:#fff3d6f2;color:#3a1a1c;font:600 14px/1.3 Georgia,serif;pointer-events:none;opacity:0;transition:opacity .15s;white-space:nowrap;box-shadow:0 4px 14px #0006}
+#tag.on{opacity:1}
+/* Without WebGL there is still the list, and everything on it. */
+.hearth.flat #lamps{display:none}.hearth.flat .dock{grid-template-columns:auto 1fr}.hearth.flat #next{grid-column:auto;grid-row:auto}
+.hearth.flat #nogl{left:50%;top:44%;right:auto;bottom:auto;translate:-50% -50%;width:min(300px,80vw)}@media (min-width:821px){.hearth.flat #nogl{left:68%}}
+/* Sitting back: nothing but the room. */
+#rise{position:fixed;z-index:3;left:50%;translate:-50% 0;bottom:calc(16px + env(safe-area-inset-bottom));background:#3a1a1db0;border-color:#ffd18455;transition:opacity .8s;border-radius:99px;padding:8px 18px}
+#rise[hidden]{display:none}#rise.faint{opacity:.16}#rise:hover,#rise:focus-visible{opacity:1}
+.still main{visibility:hidden}
+/* On a wide screen only the list scrolls. The buttons below it are always in view. */
+@media (min-width:821px){
+ .hearth h1{font-size:clamp(27px,2.5vw,37px);margin:10px 0 8px}
+ .hearth section{flex:none}.hearth .tray{display:flex;flex-direction:column;flex:0 1 auto;min-height:250px}
+ .hearth #people{flex:0 1 auto;min-height:104px}.hearth .tray>:not(#people){flex:none}
+}
+@media (max-height:720px) and (min-width:821px){.hearth #people button{min-height:44px;font-size:13px}.hearth #people .ic{display:none}}
+@media (max-height:480px) and (min-width:821px){.hearth .tray{min-height:210px}.hearth .dock{grid-template-columns:auto auto auto 1fr}.hearth #hint{display:none}}
+@media (max-width:820px){
+ .hearth #people{max-height:none;overflow-x:auto;overflow-y:hidden;margin:0 -12px;padding:3px 12px}
+ .hearth #people button{min-height:44px;padding:4px 11px 4px 8px;white-space:nowrap}
+ .hearth #people .wide{padding:4px 14px}
+ .hearth .dock{grid-template-columns:auto auto auto 1fr}
+ .keep .orb{width:52px;height:52px}.keep h2{font-size:23px}.idea{font-size:18px!important}
+ #tag{display:none}
+}
+@media (max-width:820px) and (max-height:520px){.hearth #people{display:flex}.hearth header{padding:0}.hearth #hint{display:none}}
+@media (prefers-reduced-motion:reduce){#tag,#rise{transition:none}}
