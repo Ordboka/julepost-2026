@@ -53,7 +53,7 @@ function visit(i){
 }
 function readNote(i){
  if(!found.has(i)){found.add(i);save();ding(659,784,1047)}
- panel(`<small>Christmas note #${i+1} ? ${found.size} of ${vouchers.length} found</small>
+ panel(`<small>Christmas note #${i+1} · ${found.size} of ${vouchers.length} found</small>
  <h2>For Dad</h2><p>This note gives you <strong>30 minutes of consulting time with me</strong>, worth <strong>2,000 NOK</strong>. Bring any question you like!</p>
  <p>Merry Christmas!<br>Benjamin</p>`,[['Back to the village',closeBox]])
 }

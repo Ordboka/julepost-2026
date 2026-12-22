@@ -10,9 +10,9 @@ const examples=[
  'Build a pocket calculator for splitting a restaurant bill. Show the total per person, and test that 600 kr split three ways gives 200 kr each.',
  'Find the original announcement behind these three news stories. Group stories that share a source and flag any claims you cannot verify.',
  'Turn this receipt into a table. Mark blurry figures as uncertain and check whether the lines add up to the printed total.',
- 'Compare these two months of sales. Show the change in kroner and percent, then list the information missing to calculate profit.',
+ 'Compare these two power bills. Show the change in kroner and percent, and how much comes from use and how much from price. List anything that is missing.',
  'Sort these messages into receipts, invitations and other mail. Draft a reply to each invitation and let me review it before sending.',
- 'Summarise this report in five lines. Include the deadline, cost and person responsible. Quote the page number for each.'
+ 'Summarise this report in five lines. Include the deadline, cost and person responsible. Give the page number for each.'
 ]
 function station(i){
  if(!seen.has(i)){seen.add(i);save();info();ding(523,659,784)}
