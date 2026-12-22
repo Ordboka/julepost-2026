@@ -10,12 +10,12 @@ const stationStories=[
  'A green bridge stretches between tall firs. The last streetcar crosses the river with a wreath on its nose.',
  // Seattle
  'A saucer of warm light floats above the evergreens. Down on the water, a little white ferry is taking the last few families home.',
- // Québec City
- 'Snow settles on the copper roofs above the market. Two mugs of hot chocolate are waiting for us under the tree.'
+ // Gävle
+ 'Something golden stands on the square, as tall as the houses and made entirely of straw. Every morning, Dad, the whole town peeks out to see if it’s still there.'
 ]
 const stops=[
  // Madrid
- {lat:40.42,lon:-3.7,story:'Under the red balconies, a Christmas market fills the square. Follow the lights through the arches and look for the little star above the stalls.'},
+ {lat:40.42,lon:-3.7,story:'Under the red balconies, a Christmas market fills the square. Follow the lights through the arches and keep an eye on the clock on the roof.'},
  // Lalibela
  {lat:12.03,lon:39.04,story:'In the highlands, a church is carved down into the rock. Pilgrims in white shawls gather by candlelight for Christmas in January.'},
  // San Fernando

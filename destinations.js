@@ -3,7 +3,7 @@ import {shadows} from './film.js'
 import {delights} from './delights.js'
 import {scenery,looks} from './scenes.js'
 import {runner} from './quest.js'
-import {stations,landings} from './moments.js'
+import {stations,landings} from './stops/index.js'
 
 // Street-level worlds share the globe's materials, but have their own terrain,
 // foreground, lighting and camera. Build each one only on its first landing.
@@ -136,7 +136,7 @@ export function destination(i,kit){
  const sky=(k,p)=>p.set((k*5%8/7-.5)*17,6+k*3%4*1.5,-13-k%3*2)
  const hidden=runner([act],kit.quest,{reduce,sparks:fun.sparks,sky}),center=new T.Vector3(0,2.37,0),aim=new T.Vector3()
  // With reduced motion the landmark shows one still picture of its moment, then rests again.
- const moment=(railway?stations:landings)[i];let pose=0,resting=0
+ const moment=(railway?stations:landings)[i].landmark;let pose=0,resting=0,cast=null
  function skip(sec,height){for(let k=Math.ceil(sec/.15);k--;){pose+=.15;moving.forEach(fn=>fn(pose,height))}}
  // The sleigh passes overhead just after landing and lets one more present go.
  const rider=kit.rider?.(),down=new T.Raycaster();let landed=0,dropped=true
@@ -172,7 +172,8 @@ export function destination(i,kit){
   // present or light a firework.
   play(ray,x,y){
    ray.setFromCamera({x,y},local)
-   if(!stage.touch(ray))return reduce?null:fun.play(ray)
+   // One story at a time: while the secret is out, a tap is only a tap.
+   if(hidden.on||!stage.touch(ray))return reduce?null:fun.play(ray)
    kit.quest.find(moment.id);hidden.rest(reduce?4.5:moment.dur)
    if(reduce){skip(moment.still,innerHeight);resting=clock+4.5}
    return 'scene'
@@ -182,6 +183,8 @@ export function destination(i,kit){
    if(!prepared){prepared=true;shadows(renderer,scene,sun,{reach:15,center:[0,1,-3]});renderer.shadowMap.needsUpdate=true}
    const height=renderer.getDrawingBufferSize(buffer).y;if(resting&&time>resting){resting=0;skip(20,height)}
    moving.forEach(fn=>fn(reduce?pose:t,height));fun.update(t,height);hidden.update(time,dt)
+   // Slow machines keep their shadows still. Redraw them when the actors come and go.
+   if(cast!==hidden.on){cast=hidden.on;renderer.shadowMap.needsUpdate=true}
    if(rider&&t){if(entry>.9){landed=t;dropped=false}flyby(t)}
    const {k,at,close}=hidden.look,d=(view.distance+entry*7)/zoom/(1+(close-1)*k)
    local.position.set(d*Math.sin(yaw),2.37+d*Math.sin(pitch)+entry*4,d*Math.cos(yaw)*Math.cos(pitch))

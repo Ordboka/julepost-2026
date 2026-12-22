@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.min.js'
 // Fifteen secrets are hidden along the railway and the flight: three on the map and two at every
-// stop, the landmark (moments.js) and one that hides. The snow globe has nine of its own. This file
+// stop, the landmark and one that hides (stops/). The snow globe has nine of its own. This file
 // counts them, gives clues, plays them one at a time and delivers the letter at the end.
 //
 // A secret is an object:

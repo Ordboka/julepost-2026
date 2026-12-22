@@ -40,10 +40,10 @@ with sync_playwright() as p:
    for i in range(6):
     a.evaluate('i=>snowGlobe.debug.enter(i)',i);step(1)
     assert landmark(i),(chapter,kind,'landmark',i)
-    step(9)
+    step(13)
     assert play('snowGlobe.debug.local.act'),(chapter,kind,'stop',i)
     assert not a.locator('dialog[open]').count()
-    step(12)
+    step(13)
     assert not a.evaluate('!!snowGlobe.debug.local.hidden.on'),('still running',i)
    for k in range(3):
     act=f'snowGlobe.debug.map.acts[{k}]';ok=False

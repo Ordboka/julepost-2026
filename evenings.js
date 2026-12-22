@@ -1,6 +1,9 @@
 import * as T from './vendor/three.module.min.js'
 import {bake} from './bake.js'
 import {fireworks} from './fireworks.js'
+import {rooftopTiger} from './stops/oslo.js'
+import {angel,landmark as concert} from './stops/trondheim.js'
+import {strawGoat,jackdaws} from './straw-goat.js'
 
 // Six winter evenings beside the line. Each one has its own light, its own small lives
 // going on, and one thing worth tapping. The places are never named.
@@ -11,9 +14,9 @@ const moods=[
  {sky:['#1d1748','#f0906c'],hemi:['#ffe4dc','#7d6fb0',1.2],sun:['#ffc191',1.45],fog:'#b57c8e',water:'#213a63'},
  {sky:['#1a1446','#c983ae'],hemi:['#ebe4ff','#6c6eac',1.2],sun:['#ffcfc4',1.3],fog:'#9a78a8',water:'#1c3d58'},
  {sky:['#070e36','#6d74bd'],hemi:['#dbe4ff','#5c66a8',1.12],sun:['#d5dcff',1.2],fog:'#6a72b0',water:'#12305c'},
- {sky:['#1a1a4a','#f2a07c'],hemi:['#ffe9d8','#7a6db0',1.18],sun:['#ffc48f',1.4],fog:'#b88796',water:'#17345a'}
+ {sky:['#0a1a55','#7fa6e0'],hemi:['#dbe6ff','#6473b4',1.15],sun:['#ffdcb0',1.35],fog:'#6f8cc6',water:'#17345a'}
 ]
-const invites=['And tap the glass hall.','And ring the great bells.','And try a bite of the gingerbread house.','And wave to the streetcar.','And tap the saucer in the sky.','And drop a marshmallow in a mug.']
+const invites=['And tap the tiger on the roof.','And ring the bells to wake the archangel.','And try a bite of the gingerbread house.','And tap the stag on the roof.','And tap the saucer in the sky.','And tickle the great straw goat.']
 
 export function buildStation(i,kit,props){
  const {group,box,disk,ball,cone,rod,thread,vec,mesh,snow,gold,ink,fir,red,lit,light}=kit
@@ -152,7 +155,7 @@ export function buildStation(i,kit,props){
  }
  const sfx=(n,d)=>window.Carols?.sfx(n,d)
  const since=()=>clock-began,swell=(a,b,c)=>{const s=since();return T.MathUtils.smoothstep(s,0,a)*(1-T.MathUtils.smoothstep(s,b,c))}
- moving.push(t=>{clock=t;water.value=t;const k=.5+.5*Math.sin(t*2.6);twinkle.visible=!played;twinkle.scale.setScalar((.9+.9*k)*(i===5?.55:1));twinkle.material.rotation=t*.5;twinkle.material.opacity=.35+.6*k})
+ moving.push(t=>{clock=t;water.value=t;const k=.5+.5*Math.sin(t*2.6);twinkle.visible=!played;twinkle.scale.setScalar((.9+.9*k));twinkle.material.rotation=t*.5;twinkle.material.opacity=.35+.6*k})
 
  // Shared foreground: lamps, drifts and falling snow.
  for(const d of [-1,1]){
@@ -168,7 +171,7 @@ export function buildStation(i,kit,props){
  function paving(a,b){for(let j=0;j<12;j++)for(let x=-2;x<=2;x++)box(world,[a,b][(x+j+2)%2],1.22,.06,.66,x*1.26+(j%2)*.34,.01,1.75+j*.69)}
  function planks(a,b,w=6){for(let j=0;j<15;j++)box(world,j%2?a:b,w,.05,.54,0,.013,1.75+j*.57)}
 
- ;[opera,cathedral,wharf,bridge,saucerTower,castleMarket][i]()
+ ;[opera,cathedral,wharf,bridge,saucerTower,goatSquare][i]()
  bake(world)
 
  // White marble rising out of the fjord, and two brick towers keeping the time.
@@ -182,7 +185,7 @@ export function buildStation(i,kit,props){
   for(let r=0;r<3;r++)for(let k=-1;k<=1;k++)box(world,warm[(r+k+4)%4],.34,.66,.06,-5.05+k*.62,3.4-r*1.1,-11.18)
   disk(world,'#e7b64c',.82,.12,-7,6.1,-11.14).rotation.x=Math.PI/2;disk(world,tint('#fff3cf'),.7,.14,-7,6.1,-11.12).rotation.x=Math.PI/2
   const hands=[.52,.36].map((l,k)=>{const h=live(-7,6.1,-11);box(h,ink,.07,l,.05,0,l/2-.05,k*.03);return h})
-  moving.push(t=>{hands[0].rotation.z=-t*.5;hands[1].rotation.z=-2.2-t*.042})
+  moving.push(t=>{const k=1-swell(.5,10,11.4);hands[0].rotation.z=-(t*.5%tau)*k;hands[1].rotation.z=-((2.2+t*.042)%tau)*k})
   // The opera: ramps, a glowing glass hall and a white box for the stage.
   const ice='#f7fbff',ice2='#d3e0f2'
   slab(world,'#9fb6d2',[vec(-6.8,.24,-1.7),vec(6.9,.24,-1.7),vec(7.6,.55,-9),vec(-5.4,.55,-9)],.5)
@@ -205,26 +208,31 @@ export function buildStation(i,kit,props){
   const climb=[vec(-4.9,.31,-2.35),vec(2.2,3.43,-5.4)]
   for(let k=0;k<26;k++){const p=climb[0].clone().lerp(climb[1],k/26).addScaledVector(vec(.4,0,.9),k%2?.09:-.09);box(world,'#8ea5c6',.15,.03,.08,p.x,p.y+.02,p.z).rotation.set(0,.4,.4)}
   for(let k=0;k<4;k++)stroll(folk(0,0,0,.62),climb[0].clone().add(vec(0,0,-.14*k)),climb[1].clone().add(vec(0,0,-.14*k)),.42+k*.05,k*.47)
-  const floors=[3.5,3.5,3.5,.32,.32,.32],crowd=[[2.3,-4.3],[3,-4.4],[6.6,-4.2],[-.6,-2.3],[5.4,-2.5],[6,-2.6]].map(([x,z],k)=>folk(x,floors[k],z,.62))
-  moving.push(t=>{const k=swell(.5,7.5,8.5);crowd.forEach((g,n)=>{g.position.y=floors[n]+Math.abs(Math.sin(t*(k>.5?7:2.2)+n*2))*(.03+.22*k);g.rotation.y=.4*Math.sin(t*.6+n)})})
+  const floors=[3.5,3.5,3.5,.32,.32,.32],crowd=[[4,-4.5],[4.7,-4.6],[6.6,-4.2],[.95,-2.05],[1.9,-2.1],[2.85,-2.15]].map(([x,z],k)=>folk(x,floors[k],z,.62))
+  moving.push(t=>{const s=since(),k=s>5.6&&s<7.6?1:0;crowd.forEach((g,n)=>{g.position.y=floors[n]+Math.abs(Math.sin(t*(k?7:2.2)+n*2))*(.03+.19*k);g.rotation.y=.4*Math.sin(t*.6+n)-(n>2?.5:0)})})
   // A floating sauna and some gulls.
   const sauna=live(-3.1,.3,-.5);box(sauna,'#8b5a3c',1.5,.16,1,0,0,0);box(sauna,'#a96b41',1.02,.72,.72,.1,.44,0);box(sauna,white,1.16,.1,.86,.1,.84,0);box(sauna,warm[1],.3,.3,.02,.02,.5,.38);disk(sauna,ink,.05,.4,.42,1.05,-.1);bake(sauna)
   moving.push(t=>{sauna.position.y=.32+.035*Math.sin(t*1.4);sauna.rotation.z=.03*Math.sin(t*1.1)});smoke(-2.68,1.55,-.6,.45);folk(-.62,.09,.2,.42,sauna,'#e2734a')
   gulls(3,-1,6.4,-6);pine(9.6,-9,5);pine(-10.4,-9.4,5.4);pine(-9.2,-8.4,3.6)
   bulbs(vec(-7,5.9,1),vec(7,5.9,1),1.05,28)
-  // Notes drift out through the roof when the orchestra finds its pitch.
+  // The bells on the roof of the right-hand tower play on the hour, and their notes drift over the town.
   const notes=Array.from({length:14},(_,k)=>{
    const g=live(),c=tint(['#ffdf8a','#ff9f8a','#9fe6ff','#ffffff'][k%4]);ball(g,c,.15,0,0,0).scale.y=.11;box(g,c,.035,.5,.035,.13,.25,0)
    if(k%2){ball(g,c,.15,.36,.05,0).scale.y=.11;box(g,c,.035,.5,.035,.49,.3,0);box(g,c,.4,.08,.035,.31,.52,0).rotation.z=.12}else box(g,c,.16,.07,.035,.2,.44,0).rotation.z=-.5
    bake(g);return g
   })
-  stage.start=()=>sfx('orchestra')
+  box(world,ink,2,.09,.14,-3.1,8.62,-12.2);for(const d of [-1,1])box(world,ink,.09,1.2,.14,-3.1+d*.95,8.05,-12.2)
+  const bells=[.27,.22,.18].map((r,k)=>{const g=live(-3.68+k*.58,8.55,-12.2);disk(g,ink,.025,.2,0,-.1,0);mesh(g,new T.CylinderGeometry(r*.5,r*1.15,r*2,14),'#f0bd4f',0,-.18-r,0);ball(g,'#f0bd4f',r*.5,0,-.18,0);ball(g,ink,r*.3,0,-.2-r*2,0);bake(g);return g})
+  const tiger=rooftopTiger(kit,{live,sparks:sparks(.3,1200),judges:crowd.slice(3),sfx,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches});let then=0
+  stage.start=()=>tiger.start()
   moving.push(t=>{
-   const k=swell(.6,7.4,8.6),s=since()
-   bars.forEach(([g,m],n)=>{const beat=.35+.65*Math.abs(Math.sin(s*(3.2+n%5*.7)+n*1.3));g.scale.y=T.MathUtils.lerp(2.62,.5+2.15*beat,k);m.opacity=.36+.44*k*beat+.05*Math.sin(t*1.3+n)})
-   inside.intensity=13+22*k
-   notes.forEach((g,n)=>{const f=(s-.9-n*.42)/2.9;g.visible=f>0&&f<1;if(!g.visible)return;g.position.set(1.8+n%7*.72+.5*Math.sin(f*7+n),3.7+f*4.2,-3.4+(n%3)*.3);g.rotation.z=.3*Math.sin(f*8+n);g.scale.setScalar(1.25*Math.min(1,f*6,(1-f)*4))})
+   const k=swell(.6,9.2,10.4),s=since();tiger.draw(s,t,Math.max(0,t-then));then=t
+   bells.forEach((g,n)=>g.rotation.z=.6*k*Math.sin(s*8.3+n*1.9))
+   // The hall hums along.
+   bars.forEach(([g,m],n)=>{const beat=.35+.65*Math.abs(Math.sin(s*(3.2+n%5*.7)+n*1.3));g.scale.y=T.MathUtils.lerp(2.62,1.4+1.25*beat,k);m.opacity=.36+.2*k*beat+.05*Math.sin(t*1.3+n)})
+   notes.forEach((g,n)=>{const f=(s-.3-n*.62)/2.6;g.visible=f>0&&f<1;if(!g.visible)return;g.position.set(-3.1+(n%3-1)*.5+f*(1.2+n%4*.7),8.5+f*2.2+.3*Math.sin(f*7+n),-11.6);g.rotation.z=.3*Math.sin(f*8+n);g.scale.setScalar(1.7*Math.min(1,f*6,(1-f)*4))})
   })
+  spot(2.25,4.4,-4.4,2.4,2.5,1.4,2.5,5.75,-3.9)
   spot(4.3,2.4,-4.6,7.4,4.4,3,4.4,2.1,-3.3)
  }
 
@@ -285,13 +293,22 @@ export function buildStation(i,kit,props){
   const brass=new T.MeshStandardMaterial({color:'#f0b84a',metalness:.4,roughness:.3,emissive:'#7a4a10',emissiveIntensity:.6})
   const bells=[-2.5,0,2.5].map(x=>{const g=live(x*.84,x?4.5:5.3,cz+(x?1.75:1.2));mesh(g,new T.LatheGeometry([[0,-.6],[.36,-.6],[.24,-.45],[.2,-.2],[.1,-.02],[0,0]].map(([a,b])=>new T.Vector2(a,b)),14),brass);drop(g,ink,.08,0,-.65,0);g.scale.setScalar(x?.95:1.25);return g})
   const rings=Array.from({length:5},()=>{const m=new T.Mesh(new T.TorusGeometry(1,.02,6,56),new T.MeshBasicMaterial({color:'#ffe0a0',transparent:true,depthWrite:false}));m.userData.live=true;m.visible=false;world.add(m);return m})
-  stage.start=()=>sfx('toll')
+  // The archangel on the left tower. While he plays, the little music box keeps quiet.
+  const minstrel=angel({T,kit,live,home:[-2.12,4.5,cz+1.62],perch:[0,6.36,-.35]})
+  // Another tap during the song lets him finish it.
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;let first=-99
+  stage.start=()=>{
+   if(!calm&&clock-first<concert.dur){began=first;return}
+   first=began;sfx('toll');sfx('angel-song',3.1);const c=window.Carols;if(!c)return
+   c.play('');setTimeout(()=>{if(!c.state.theme)c.play('rail')},concert.dur*1000)
+  }
   moving.push(t=>{
-   const k=swell(.3,5.2,8),s=since()
+   const k=swell(.3,2.6,4.6),s=since(),glow=swell(.3,8.6,11.2),sing=T.MathUtils.smoothstep(s,3,3.3)*(1-T.MathUtils.smoothstep(s,9.2,9.6))
+   minstrel(s);choir.forEach((g,n)=>{g.position.y+=.17*sing*Math.abs(Math.sin((s-3.1)*tau+n*.5))})
    bells.forEach((g,n)=>g.rotation.z=k*.75*Math.sin(s*5.06+n*.9)+.03*Math.sin(t+n))
    rings.forEach((m,n)=>{const f=(s-n*.62-.05)/2.2;m.visible=f>0&&f<1;if(!m.visible)return;m.position.set([0,-2.1,2.1,0,0][n],4.7,cz+2);m.scale.setScalar(.5+f*6);m.material.opacity=.75*(1-f)**2})
-   petals.forEach(([m,r,n])=>m.color.copy(hue.setHSL((.03+r*.05+n*.055*k+t*.12*k)%1,.95,.62)).multiplyScalar(.85+.35*Math.sin(t*1.5+n*.8+r)*(.3+k)+.5*k))
-   curtain.material.uniforms.time.value=t;curtain.material.uniforms.gain.value=.62+.75*k
+   petals.forEach(([m,r,n])=>m.color.copy(hue.setHSL((.03+r*.05+n*.055*glow+t*.12*glow)%1,.95,.62)).multiplyScalar(.85+.35*Math.sin(t*1.5+n*.8+r)*(.3+glow)+.5*glow))
+   curtain.material.uniforms.time.value=t;curtain.material.uniforms.gain.value=.62+.5*glow
   })
   spot(0,4.4,cz+.6,7.2,8,3.4,0,5.4,cz+2.4)
  }
@@ -355,8 +372,29 @@ export function buildStation(i,kit,props){
   for(const d of [-1,1]){ball(mouse,grey,.17,d*.25,.72,0).scale.z=.05;ball(mouse,'#f2a7a7',.11,d*.25,.72,.05).scale.z=.03;drop(mouse,ink,.045,d*.11,.52,.34)}
   drop(mouse,'#f08090',.055,0,.42,.38);mesh(mouse,new T.ConeGeometry(.2,.36,12),red,0,.86,.02).rotation.z=.2;drop(mouse,white,.07,-.05,1.05,.02);mesh(mouse,new T.TorusGeometry(.2,.05,6,14),white,0,.7,.02).rotation.x=Math.PI/2;ball(mouse,bread,.1,.02,.24,.36);bake(mouse)
   const crumbs=sparks(.3,500);states.forEach((g,k)=>g.visible=!k)
+  // One bite, and the whole wharf turns to gingerbread, house by house, as it does in the
+  // town the children here bake every winter. Two iced fronts, shared by all the neighbours.
+  const fronts=[0,1].map(v=>{
+   const g=live(),line=(...at)=>{for(let k=1;k<at.length;k++){const [a,b]=at[k-1],[c,d]=at[k],n=Math.ceil(Math.hypot(c-a,d-b)/.09);for(let q=0;q<=n;q++)drop(g,icing,.052,a+(c-a)*q/n,b+(d-b)*q/n,.15)}}
+   plate(g,v?bread:'#a4561f',[[-1.12,0],[1.12,0],[1.12,3.45],[0,5],[-1.12,3.45]],.13)
+   for(const d of [-1,1]){box(g,icing,1.98,.2,.16,d*.58,4.3,.1).rotation.z=-d*.945;for(let q=0;q<6;q++){drop(g,tint(sweets[(q+v)%4]),.115,d*(.1+q*.2),4.98-q*.277,.24);drop(g,icing,.085,d*(.2+q*.18),4.55-q*.25,.17)}}
+   for(const y of [1.5,2.65])for(const x of [-.6,.6]){box(g,warm[0],.46,.54,.05,x,y,.14);line([x-.27,y-.31],[x+.27,y-.31],[x+.27,y+.31],[x-.27,y+.31],[x-.27,y-.31]);line([x,y-.3],[x,y+.3])}
+   if(v){const heart=[];for(let q=0;q<=22;q++){const a=q/22*tau;heart.push([.3*Math.sin(a)**3,3.65+.3*(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/16])}line(...heart);drop(g,tint(sweets[0]),.13,0,3.66,.14)}
+   else{disk(g,icing,.32,.06,0,3.65,.14).rotation.x=Math.PI/2;for(let q=0;q<6;q++)drop(g,tint(sweets[q%2*3]),.08,.2*Math.cos(q*tau/6),3.65+.2*Math.sin(q*tau/6),.19)}
+   line([-1,2.08],[-.5,2],[0,2.1],[.5,2],[1,2.08]);box(g,'#6b3414',.5,.85,.06,0,.43,.14);line([-.3,0],[-.3,.9],[0,1.08],[.3,.9],[.3,0])
+   for(const x of [-.95,.95])for(let q=0;q<5;q++)disk(g,q%2?icing:'#e23b4e',.09,.2,x,.1+q*.2,.16)
+   bake(g);world.remove(g);return g
+  })
+  // [front, mouse, height of the roof, how long the magic takes to reach it]
+  const town=paints.map((c,k)=>{
+   if(!c)return
+   const front=fronts[k%2].clone(),guest=mouse.clone(),top=4.9+[.1,.5,0,.42,0,.25,.6,.1][k];front.position.set((k-3)*2.34-1.2,.3,wz+.2);guest.position.set(front.position.x,0,wz+.02);world.add(front,guest)
+   return [front,guest,top,.75+Math.abs(k-4)*.24]
+  }).filter(Boolean)
+  const spring=k=>1+2.7*(k-1)**3+1.7*(k-1)**2,step=(s,a,b)=>Math.min(1,Math.max(0,(s-a)/(b-a)));let iced=9
   stage.start=()=>{
    eaten=(eaten+1)%4;sfx(eaten?'crunch':'saucer');states.forEach((g,k)=>g.visible=k===eaten)
+   iced=0
    const b=bites[eaten].at(-1);crumbs.puff(vec(gx+b[0],b[1],wz+.4),{n:60,speed:2.2,color:eaten?'#e9a35c':'#fff3d6',life:1.1,gravity:6})
   }
   moving.push(t=>{
@@ -364,6 +402,13 @@ export function buildStation(i,kit,props){
    const s=since(),k=s<4?swell(.25,2.8,3.6):.55*Math.max(0,Math.sin(t*.5))**6
    mouse.position.set(gx+.72,gh-1.05+1.25*k+(s<3?.05*Math.sin(t*22):0),wz-.55);mouse.rotation.set(0,.25*Math.sin(t*1.7),.08*Math.sin(t*9)*(s<3?1:0));mouse.visible=k>.02
    states[eaten].scale.y=1+.05*Math.exp(-s*5)*Math.sin(s*28)
+   town.forEach(([front,guest,top,at],k)=>{
+    const up=spring(step(s,at,at+.42))*(1-step(s,at+4,at+4.3)**2),peep=spring(step(s,at+1.5,at+1.8))*(1-step(s,at+3.4,at+3.65))
+    front.visible=up>.01;front.scale.set(1+.25*(1-up)*step(up,0,.2),Math.max(.01,up*(top-.3)/5),1)
+    guest.visible=peep>.01;guest.position.y=top-1.05+.95*peep+.06*Math.abs(Math.sin(s*7+k));guest.rotation.set(0,.35*Math.sin(s*2.4+k),.12*Math.sin(s*7+k))
+   })
+   // A pinch of sugar and a rising note as each pair of neighbours is done.
+   if(iced<4&&s>.75+(iced+1)*.24-.1){iced++;if(s<4){sfx('twinkle');for(const [front,,top,at] of town)if(Math.abs(at-.75-iced*.24)<.01)crumbs.puff(vec(front.position.x,top*.75,wz+.6),{n:34,speed:1.9,color:'#ffe9c8',life:.9,gravity:4})}}
   })
   spot(gx,2.8,wz,2.5,5.6,1.6,gx+.75,gh+.5,wz+.6)
   // A fishing boat strung with lights.
@@ -408,10 +453,10 @@ export function buildStation(i,kit,props){
   const tram=live(0,deck+.24,bz+.22);box(tram,'#c9363c',2.9,.62,.86,0,.5,0);box(tram,'#f6e8cc',2.9,.6,.84,0,1.08,0);box(tram,'#8e2230',3.02,.12,.98,0,1.44,0);box(tram,white,2.7,.1,.86,0,1.54,0);box(tram,ink,2.7,.14,.7,0,.12,0)
   for(let k=-3;k<=3;k++)box(tram,warm[(k+3)%4],.3,.42,.88,k*.4,1.08,0);for(const d of [-1,1]){box(tram,warm[0],.03,.4,.6,d*1.46,1.08,0);drop(tram,light,.11,d*1.47,.48,0);kit.hot(tram,d*1.6,.48,.1,1)}
   wreath(tram,0,.5,.46,.2);rod(tram,ink,vec(.2,1.55,0),vec(.75,2,0),.025);bake(tram)
-  // A neon stag leaps over the rooftops. Its nose waits for Christmas.
+  // A neon stag leaps over the rooftops. Its nose waits for Christmas. Every tube can light on its own.
   const roof=group(world,.6,0,-12.6);box(roof,'#7d3f3a',4.4,3.3,1.6,0,1.65,0);box(roof,white,4.6,.16,1.8,0,3.38,0);for(let r=0;r<2;r++)for(let k=-3;k<=3;k++)pane(roof,k*.58,1.1+r*1.15,.82,.3,.6)
   for(const x of [-1.5,1.5])rod(roof,ink,vec(x,3.4,.2),vec(x*.8,4.4,.2),.05)
-  const neon=new T.MeshBasicMaterial({color:'#bff4ff'}),stag=live(.5,4.2,-12.3),tube=(pts,r=.075)=>mesh(stag,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(([x,y])=>vec(x,y,0))),pts.length*7,r,6),neon);stag.scale.setScalar(1.2)
+  const tubes=[],stag=live(.5,4.2,-12.3),tube=(pts,r=.075)=>{const m=new T.MeshBasicMaterial();mesh(stag,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(([x,y])=>vec(x,y,0))),pts.length*7,r,6),m);tubes.push(m)};stag.scale.setScalar(1.2)
   tube([[1.1,.95],[.55,1.12],[-.1,1.02],[-.55,1.2],[-.88,1.72],[-1.02,1.95],[-1.3,1.9],[-1.62,1.68],[-1.6,1.55],[-1.25,1.55],[-1.05,1.3],[-.9,.85],[-.5,.62],[.1,.6],[.7,.5],[1.15,.62],[1.1,.95]])
   for(const leg of [[[-.8,.75],[-1.25,.5],[-1.7,.72]],[[-.62,.65],[-1.05,.22],[-1.5,.3]],[[.95,.6],[1.35,.2],[1.75,-.05]],[[1.08,.75],[1.6,.5],[2,.32]],[[1.12,.95],[1.3,1.1]]])tube(leg)
   for(const horn of [[[-.95,1.95],[-.7,2.3],[-.35,2.42]],[[-.78,2.2],[-.85,2.6]],[[-.55,2.35],[-.5,2.7]]])tube(horn,.06)
@@ -427,19 +472,46 @@ export function buildStation(i,kit,props){
   moving.push(t=>{const a=t*.36;beaver.position.set(Math.cos(a)*3.4-.4,.16+.03*Math.sin(t*3),-3.1+Math.sin(a)*1.3);beaver.rotation.y=-Math.atan2(Math.cos(a)*1.3,-Math.sin(a)*3.4);beaver.rotation.z=.05*Math.sin(t*3)})
   planks('#a27c68','#ab8874')
   const pair=[folk(-3,.05,2,1),folk(-3.55,.05,2.15,.72)];moving.push(t=>pair.forEach((g,k)=>{g.rotation.y=2.6+.15*Math.sin(t+k);g.position.y=.05+Math.abs(Math.sin(t*(3+k)))*.05*(1+4*swell(.2,3,5))}))
-  stage.start=()=>{sfx('tram');sfx('tram',.75);sfx('saucer',.9)}
-  spot(0,deck+1,bz+.2,4,2.3,1.6);spot(.6,5.5,-12.3,4.6,3.4,1.4)
+  // Behind it, in warmer neon, the outline of the state, just as on the real roof.
+  const border=new T.MeshBasicMaterial(),edge=[[.02,.9],[.07,1],[.16,.98],[.23,.86],[.34,.84],[.48,.9],[.62,.95],[.97,.95],[.98,.82],[.9,.64],[.88,.5],[.94,.42],[.94,0],[.02,0],[0,.14],[.04,.45],[.05,.7]].map(([x,y])=>vec(x*5.9-2.75,3.62+y*3.5,-12.55)),outline=new T.CurvePath()
+  edge.forEach((p,k)=>outline.add(new T.LineCurve3(p,edge[(k+1)%edge.length])));mesh(world,new T.TubeGeometry(outline,150,.045,5),border).userData.live=true
+  // The electrician waits on the roof with the red nose under one arm and a ladder ready.
+  const NX=.5-1.66*1.2,ladder=group(world,NX+.42,3.46,-11.9);ladder.rotation.z=.12
+  for(const d of [-1,1])rod(ladder,'#ffd98a',vec(d*.17,0,0),vec(d*.17,2.1,0),.035);for(let k=0;k<7;k++)rod(ladder,'#ffd98a',vec(-.17,.2+k*.29,0),vec(.17,.2+k*.29,0),.028)
+  const elf=live(),elfHat=live(0,1.02,0,elf),reach=[-1,1].map(d=>{const g=live(d*.2,.66,.04,elf);rod(g,'#ffb52e',vec(),vec(0,-.34,0),.075);ball(g,faces[0],.085,0,-.4,0);bake(g);return g})
+  mesh(elf,new T.CylinderGeometry(.15,.3,.6,10),'#ffb52e',0,.44,0);disk(elf,'#fff4df',.262,.07,0,.36,0);for(const d of [-1,1])box(elf,'#352a3c',.13,.22,.17,d*.11,.1,.02)
+  ball(elf,faces[0],.22,0,.92,0);for(const d of [-1,1])drop(elf,ink,.032,d*.08,.95,.2);drop(elf,'#f07960',.045,0,.9,.22)
+  mesh(elfHat,new T.ConeGeometry(.22,.38,10),red,0,.2,0);mesh(elfHat,new T.TorusGeometry(.19,.055,6,12),white,0,.04,0).rotation.x=Math.PI/2;drop(elfHat,white,.075,0,.41,0);bake(elfHat);bake(elf)
+  // The nose washes the river red as well.
+  const shine=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:flare.material.map,color:'#ff3040',transparent:true,depthWrite:false,blending:T.AdditiveBlending}));shine.rotation.x=-Math.PI/2;shine.position.set(NX+.3,.24,-4.6);shine.userData.live=true;world.add(shine)
+  stage.start=()=>{sfx('tram');sfx('blackout',.3);sfx('pluck',2.95);sfx('neon',3.6);sfx('saucer',4.1);sfx('tram',5.2);sfx('tram',5.8)}
+  spot(.1,5.4,-12.1,4.8,3.8,1.4,NX,6.15,-11.7);spot(0,deck+1,bz+.2,4,2.3,1.6)
   let where=0,go=1,before=0
+  const {smoothstep}=T.MathUtils,icy=new T.Color('#c6f6ff'),LIT=3.7,socket=vec(-1.66,1.62,.05),hand=vec()
   moving.push(t=>{
-   const dt=Math.min(.1,Math.max(0,t-before));before=t;const s=since(),k=swell(.4,6,7.6)
-   // Ding ding! It pauses to say hello, then rolls on.
-   go+=((s<3.2?0:1)-go)*(1-Math.exp(-dt*3));where+=dt*go*.3;const x=8.8*Math.sin(where)
-   tram.position.set(x,deck+.24+.012*Math.sin(t*17)*go+(s<2?Math.abs(Math.sin(s*9))*.1*(1-s/2):0),bz+.22);tram.rotation.z=.01*Math.sin(t*3)*go
-   spots[0].position.x=x;twinkle.position.set(x+.9,deck+1.9,bz+1.2)
-   chase((f,n)=>.62+.3*Math.sin(t*2+n*1.7)+k*1.5*Math.max(0,Math.sin(f*16-t*9))**3)
-   const leap=s>1&&s<9,jump=s>1&&s<2.6?(s-1)/1.6:0,hum=.8+.1*Math.sin(t*2.2)-(Math.sin(t*13)>.985?.3:0)
-   neon.color.set(leap?'#d8fbff':'#9fdfee').multiplyScalar(leap?1.15:hum);nose.material.color.set(leap?(Math.sin(t*7)>-.3?'#ff3b48':'#c02034'):'#8a2434');flare.scale.setScalar(leap?2.2+.6*Math.sin(t*7):.01)
-   stag.position.y=4.2+Math.sin(jump*Math.PI)*.7;stag.rotation.z=.16*Math.sin(jump*tau)
+   const dt=Math.min(.1,Math.max(0,t-before));before=t;const s=since(),on=played&&s>LIT,glee=on&&s<9
+   // The streetcar stops to watch, then rolls on with a double ding.
+   go+=((played&&s<5.2?0:1)-go)*(1-Math.exp(-dt*3));where+=dt*go*.3;const x=8.8*Math.sin(where)
+   tram.position.set(x,deck+.24+.012*Math.sin(t*17)*go+(glee&&s<6.4?Math.abs(Math.sin(s*9))*.12:0),bz+.22);tram.rotation.z=.01*Math.sin(t*3)*go
+   spots[1].position.x=x
+   // A fuse goes, he climbs, he screws, he gives it a pat. Then he comes down much faster than he went up.
+   const up=played?smoothstep(s,.7,2.1)*(1-smoothstep(s,3.85,4.15)):0,climbing=s>.7&&s<2.1,screw=s>2.1&&s<LIT,land=s>4.15&&s<8.6?Math.abs(Math.sin((s-4.15)*6))*.32:0,fly=s>3.72&&s<4.5?Math.sin((s-3.72)/.78*Math.PI):0
+   elf.position.set(NX+.44-.2*up+(climbing?.05*Math.sin(s*18):0),3.46+up*1.42+land,-11.62);elf.rotation.set(0,screw?-.55:.12*Math.sin(t*1.3),climbing?.1*Math.sin(s*18):.03*Math.sin(t*2));elfHat.position.y=1.02+fly*.7;elfHat.rotation.z=fly*1.4
+   const lift=screw?2.75+.14*Math.sin(s*15):climbing?1.7+.7*Math.sin(s*18):glee?2.5+.35*Math.sin(s*12):.5
+   reach[0].rotation.set(0,0,-(screw?2.6+.14*Math.sin(s*15):lift));reach[1].rotation.set(0,0,glee?lift:climbing?1.7-.7*Math.sin(s*18):.35)
+   // Until it is in its socket, the nose goes wherever his hand goes.
+   const fit=played?smoothstep(s,2.05,2.4):0
+   elf.updateWorldMatrix(true,true);stag.updateWorldMatrix(true,false);hand.set(0,-.52,.12);stag.worldToLocal(reach[0].localToWorld(hand));nose.position.lerpVectors(hand,socket,fit);nose.scale.setScalar(.15*(1+(glee?.35*Math.max(0,1-(s-LIT)*1.4)+.1*Math.sin(s*7):0)))
+   nose.material.color.set(on?'#ff3444':'#c22438').multiplyScalar(on?1.5:.9)
+   const burst=on?Math.max(0,1-(s-LIT)/1.1):0
+   flare.position.x=socket.x;flare.scale.setScalar(on?1.7+.25*Math.sin(t*3)+burst*2.2+(glee?.5:0):.01);flare.material.opacity=on?.6+.4*burst:0;shine.scale.set(1.7,on?8+burst:.01,1);shine.material.opacity=on?.2+.35*burst+.06*Math.sin(t*2.2):0
+   // From the nose the light runs back through antlers, body and legs, and out along the bridge.
+   tubes.forEach((m,n)=>{const wait=LIT+.3+(n>5?(n-5)*.12:.4+n*.14),dark=played&&s<wait,flick=s<.45&&Math.sin(s*61)>0||s>wait-.25&&Math.sin(s*47+n)>.3;m.color.copy(icy).multiplyScalar(dark?(flick?.8:.2):glee?1.12:.76+.05*Math.sin(t*2.2)-(Math.sin(t*13+n*.2)>.985?.25:0))})
+   border.color.set('#ffb95c').multiplyScalar(played&&s<LIT+1.3?.2:glee?1.05:.72)
+   const wave=(s-LIT-.5)*.42
+   chase((f,n)=>played&&s<LIT+.5+Math.abs(f-.45)*2.4?(s<.4&&Math.sin(s*61)>0?.7:.14):.62+.3*Math.sin(t*2+n*1.7)+(glee?1.3*Math.max(0,Math.sin(Math.abs(f-.45)*22-wave*20))**3:0))
+   const jump=s>5.2&&s<6.8&&played?(s-5.2)/1.6:0
+   stag.position.y=4.2+Math.sin(jump*Math.PI)*.75;stag.rotation.z=.16*Math.sin(jump*tau)
   })
  }
 
@@ -458,14 +530,16 @@ export function buildStation(i,kit,props){
   for(const a of [0,tau/3,2*tau/3]){const c=(r,y)=>vec(Math.sin(a+.5)*r,y,nz+Math.cos(a+.5)*r);thread(world,steel,[c(1.75,.2),c(.95,2),c(.42,3.3),c(.6,4.5),c(1.15,5.6)],.13);rod(world,steel2,c(1.12,1.5),vec(0,1.5,nz),.05)}
   disk(world,steel2,.3,5.6,0,2.8,nz);disk(world,steel,1.05,.16,0,1.55,nz);for(let y=.7;y<5.3;y+=.55)disk(world,steel,.34,.05,0,y,nz)
   const saucer=live(0,5.7,nz)
-  turn(saucer,[[.3,-.35],[1.3,-.12],[2.25,.16],[2.3,.24],[0,.24]],steel);turn(saucer,[[1.72,.2],[1.86,.66],[0,.66]],warm[1]);turn(saucer,[[2.14,.6],[2.14,.68],[0,.68]],'#ff9a4a');turn(saucer,[[2.12,.66],[2.06,.76],[1.35,1.02],[.6,1.2],[.32,1.6],[0,1.62]],steel)
+  turn(saucer,[[.3,-.35],[1.3,-.12],[2.25,.16],[2.3,.24],[0,.24]],steel);turn(saucer,[[1.72,.2],[1.86,.66],[0,.66]],warm[1]);turn(saucer,[[2.14,.6],[2.14,.68],[0,.68]],'#ff9a4a');turn(saucer,[[2.12,.66],[2.06,.76],[1.35,1.02],[.6,1.2],[.32,1.6],[0,1.62]],'#f59a3c')
   for(let k=0;k<22;k++){const a=k*tau/22;rod(saucer,steel2,vec(Math.sin(a)*1.8,.22,Math.cos(a)*1.8),vec(Math.sin(a)*1.92,.64,Math.cos(a)*1.92),.025)}
   rod(saucer,steel,vec(0,1.6,0),vec(0,2.35,0),.05);bake(saucer)
-  const rimAt=[];for(let k=0;k<44;k++){const a=k*tau/44;rimAt.push(vec(Math.sin(a)*2.3,5.9,nz+Math.cos(a)*2.3))}
+  const below=world.children.length,rimAt=[];for(let k=0;k<44;k++){const a=k*tau/44;rimAt.push(vec(Math.sin(a)*2.3,5.9,nz+Math.cos(a)*2.3))}
   const rim=chain(rimAt,['#fff0b0','#ffb765'],.075);star(0,8.2,nz,.22)
   // Lights strung from the mast, the way they do it every winter.
   const mast=[];for(let k=0;k<10;k++)for(let j=1;j<=7;j++){const a=k*tau/10+.2;mast.push(vec(Math.sin(a)*j*.28,8.05-j*.21,nz+Math.cos(a)*j*.28))}
   const crown=chain(mast,['#8dffc0','#ffe08a','#ff8a8a','#8fd0ff'],.055)
+  // Everything up there hangs in one piece, because it can leave.
+  const top=live(0,5.7,nz),aloft=[saucer,...world.children.slice(below).filter(o=>o!==top)];for(const o of aloft){o.position.sub(top.position);top.add(o)}
   const halo=new T.PointLight('#ffb765',18,12);halo.position.set(0,4.6,nz+2);world.add(halo)
   const cab=live(0,1,nz+.42);box(cab,'#ffb12e',.42,.5,.3);box(cab,warm[0],.3,.3,.32,0,.02,0);bake(cab)
   const wheel=live(-6.7,2.75,-10.6),pods=[];for(const [r,w] of [[2.05,.055],[1.8,.03]])mesh(wheel,new T.TorusGeometry(r,w,6,56),white)
@@ -482,83 +556,150 @@ export function buildStation(i,kit,props){
   const waves=[-1,1].map(d=>folk(d*.9,1.5,.35,.5,ferry))
   moving.push(t=>{ferry.position.set(5.6*Math.sin(t*.14+.3),.46+.03*Math.sin(t*1.2),-4.3);ferry.rotation.z=.012*Math.sin(t);waves.forEach((g,k)=>g.position.y=1.5+Math.abs(Math.sin(t*3+k))*.08)})
   gulls(3,1,5.2,-5);planks('#546078','#606d82');railing()
-  // The lift shoots up, the lights race round and the roof lets go of a few rockets.
-  const rockets=sparks(.36,3600),queue=[],at=vec()
-  stage.start=()=>{sfx('saucer');queue.length=0;for(let k=0;k<5;k++)queue.push([clock+1.5+k*.42,k])}
+  // It was drawn as a flying saucer for a world's fair in 1962. So up goes the lift, off comes the
+  // top for a turn round the bay, and it parks a little crooked, as anyone would.
+  const rockets=sparks(.36,3600),queue=[],at=vec(),ramp=T.MathUtils.smoothstep,turnAt=[[0,5.7,nz],[0,7,nz],[-4.6,6.6,-10.6],[-3.4,5.2,-6.4],[.6,4.9,-4.6],[4.4,5.8,-7],[3.4,7.3,-11],[0,6.9,nz],[0,5.7,nz]].map(p=>vec(...p)),route=new T.CatmullRomCurve3(turnAt,false,'centripetal'),ahead=vec()
+  stage.start=()=>{sfx('saucer');sfx('saucerLiftoff',1);sfx('saucerHover',2.4);sfx('saucerDock',6.85);queue.length=0;for(let k=0;k<3;k++)queue.push([clock+7.7+k*.2,k]);for(let k=0;k<30;k++)queue.push([clock+1.5+k*.17,-1]);queue.push([clock+6.85,-2]);queue.sort((a,b)=>a[0]-b[0])}
   moving.push(t=>{
-   while(queue.length&&t>=queue[0][0]){const k=queue.shift()[1];at.set((k-2)*2.6,7.9-Math.abs(k-2)*.5,nz-.6);sfx('boom',rockets.launch(at,{shape:['ring','ball','star','ball','heart'][k],scale:1.25,rise:.55,ground:5.6,n:170}))}
-   const s=since(),k=swell(.3,5,7),up=s<8?s<1.4?T.MathUtils.smoothstep(s,0,1.2):1-T.MathUtils.smoothstep(s,5,8):.5-.5*Math.cos(t*.3);cab.position.y=.8+up*4.3
-   saucer.rotation.y=t*.25+(s<8?T.MathUtils.smoothstep(s,0,6)*tau*2:0)
-   rim((f,n)=>.6+.25*Math.sin(t*1.6+n)+k*1.5*Math.max(0,Math.sin(f*tau*4-t*10)));crown((f,n)=>.6+.4*Math.sin(t*2.2+n*1.9)+.5*k);halo.intensity=18+34*k
+   const s=since(),k=swell(.3,6.5,8.5),fly=s<9.4?ramp(s,1.7,6.85):0,away=fly>0&&fly<1
+   route.getPoint(fly,top.position);route.getPoint(Math.min(1,fly+.03),ahead).sub(top.position)
+   const shake=s<9.4?ramp(s,1,1.7)*(1-ramp(s,1.7,2.2)):0,crooked=s<9.4?ramp(s,6.3,6.85)*(1-ramp(s,7.55,7.75)):0,jolt=s>6.85&&s<9.4?Math.exp((6.85-s)*6)*Math.sin((s-6.85)*24):0
+   top.position.x+=.05*Math.sin(t*47)*shake;top.position.y+=.14*crooked-.12*jolt
+   top.rotation.set(away?T.MathUtils.clamp(ahead.z*.28,-.3,.3):0,0,(away?T.MathUtils.clamp(-ahead.x*.3,-.3,.3)*(1-crooked):0)+.17*crooked+.05*jolt)
+   while(queue.length&&t>=queue[0][0]){
+    const n=queue.shift()[1]
+    if(n>=0){at.set((n-1)*3.4,8.4-Math.abs(n-1)*.6,nz-.6);sfx('boom',rockets.launch(at,{shape:['ring','star','heart'][n],scale:1.25,rise:.55,ground:5.6,n:170}))}
+    else if(n===-1)rockets.puff(at.copy(top.position).setY(top.position.y-.3),{n:9,speed:1.1,color:'#ffc873',gravity:2.5,life:.9})
+    else for(const d of [-1,0,1])rockets.puff(at.set(d,5.6,nz+1),{n:22,speed:2.2,color:'#eef6ff',gravity:3})
+   }
+   const up=s<9.4?s<1.4?ramp(s,0,1.1):1-ramp(s,7.8,9.4):(.5-.5*Math.cos(t*.3))*ramp(s,9.4,12);cab.position.y=.8+up*4.3
+   saucer.rotation.y=t*.25+(s<9.4?ramp(s,.8,7)*tau*3:0);halo.position.set(top.position.x,top.position.y-1.1,top.position.z+2)
+   rim((f,n)=>.6+.25*Math.sin(t*1.6+n)+k*1.5*Math.max(0,Math.sin(f*tau*4-t*10)));crown((f,n)=>.6+.4*Math.sin(t*2.2+n*1.9)+.5*k);halo.intensity=18+16*k
   })
   spot(0,4.6,nz,4.8,7.4,4.6,0,6.6,nz+2.4)
  }
 
- // A copper-roofed castle on the cliff, the market below it, and two mugs on a barrel.
- function castleMarket(){
-  ridge(-40,4,1.1,'#7a6698',.6);ridge(-32,2.4,.9,'#5a5688',1,.4)
-  const cz=-14.6,brick='#b0644a',brick2='#99523e',copper='#3f9a86',copper2='#2f7d70',hill=1.5
-  for(let k=0;k<19;k++){const h=hill+.2+random()*.35;box(world,k%2?'#6c6286':'#7a7094',1.35,h,2,(k-9)*1.25,h/2,-12.6+random()*.4);ball(world,white,1,(k-9)*1.25,h,-12.4).scale.set(.86,.24,1.1)}
-  const castle=group(world,0,hill,cz)
-  const windows=(x,y,z,w,rows,cols,dy=.52)=>{for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const u=x+(c-(cols-1)/2)*w/cols;box(castle,'#f6e3c4',.25,.37,.04,u,y+r*dy,z);box(castle,random()<.82?warm[random()*4|0]:'#5b4060',.17,.29,.06,u,y+r*dy,z+.01)}}
-  function mansard(x,y,w,h,d){
-   plate(castle,copper,[[-w/2,0],[w/2,0],[w/2-.32,h],[-w/2+.32,h]],d,x,y,-d/2);box(castle,white,w-.6,.09,d*.8,x,y+h+.03,0)
-   for(let k=0;k<Math.floor(w/.72);k++){const u=x-w/2+.55+k*.72;if(u>x+w/2-.3)break;plate(castle,brick,[[-.17,0],[.17,0],[.17,.34],[0,.58],[-.17,.34]],.3,u,y+.08,d/2-.18);box(castle,warm[k%4],.15,.22,.04,u,y+.26,d/2+.13)}
-  }
-  const turret=(x,z,r,h,roof,c)=>{disk(castle,brick2,r,h,x,h/2,z);mesh(castle,new T.ConeGeometry(r*1.27,roof,18),c,x,h+roof/2,z);mesh(castle,new T.ConeGeometry(r*.56,roof*.45,18),white,x,h+roof*.79,z);drop(castle,gold,.1,x,h+roof+.03,z)}
-  for(const d of [-1,1]){
-   box(castle,brick,4.3,2.1,1.7,d*4.1,1.05,0);windows(d*4.1,.42,.86,4,3,8);mansard(d*4.1,2.1,4.5,.95,1.9)
-   turret(d*6.6,.3,.86,3.1,2,copper2);for(let y=.6;y<3;y+=.66)for(const e of [-.34,.34])box(castle,warm[1],.17,.3,.05,d*6.6+e,y,1.12)
-   turret(d*2,.7,.62,3.7,1.7,copper);for(let y=.6;y<3.5;y+=.66)box(castle,warm[2],.17,.3,.05,d*2,y,1.31)
-  }
-  box(castle,brick,2.9,4.5,2,0,2.25,0);windows(0,.5,1.01,2.6,7,5,.56);box(castle,'#f1d7ae',3.02,.12,2.1,0,4.42,0)
-  plate(castle,copper,[[-1.6,0],[1.6,0],[.62,1.75],[-.62,1.75]],2.1,0,4.5,-1.05);plate(castle,white,[[-.95,1.16],[.95,1.16],[.64,1.8],[-.64,1.8]],2.2,0,4.5,-1.1);for(const x of [-.7,0,.7]){plate(castle,brick,[[-.2,0],[.2,0],[.2,.42],[0,.76],[-.2,.42]],.3,x,4.56,.86);box(castle,warm[0],.18,.28,.04,x,4.78,1.18)}
-  rod(castle,ink,vec(0,6.2,0),vec(0,7.05,0),.03);const flag=live(.02,8.42,cz);box(flag,red,.6,.34,.03,.32,0,0);moving.push(t=>flag.rotation.y=.35*Math.sin(t*2.6))
-  // The toboggan run, down from the terrace.
-  const top=vec(6.9,3.9,-12),end=vec(2.9,.25,-6.2),run=k=>top.clone().lerp(end,k).setY(.25+3.65*(1-k)**1.35)
-  for(let k=0;k<22;k++){
-   const a=run(k/22),b=run((k+1)/22),m=a.clone().add(b).multiplyScalar(.5),g=group(world,...m.toArray());g.lookAt(b)
-   box(g,wood,1.25,.12,.42,0,-.07,0);box(g,'#dff0ff',1,.05,.42,0,.01,0);for(const d of [-1,1])box(g,wood,.1,.3,.42,d*.6,.08,0)
-   if(k%2===0){for(const d of [-1,1])drop(world,warm[k%4],.075,m.x+d*.52,m.y+.42,m.z+d*.36);if(m.y>.6)rod(world,wood,m,vec(m.x,0,m.z),.07)}
-  }
-  const sled=live();box(sled,red,.5,.08,1,0,.12,0);for(const d of [-1,1])box(sled,gold,.05,.05,1.1,d*.2,.05,0);bake(sled);folk(0,.12,-.15,.6,sled);folk(0,.12,.26,.48,sled)
-  moving.push(t=>{const c=t*.17%1,k=c<.5?(c/.5)**1.9:1;sled.visible=c<.62;const p=run(k),q=run(Math.min(1,k+.02));if(k>=1){const s=(c-.5)/.12;p.x-=s*1.4;p.z+=s*1.9;q.set(p.x-1,p.y,p.z+1.36)}sled.position.copy(p);sled.position.y+=.06;sled.lookAt(q.x,q.y+.06,q.z)})
-  // Market street.
-  paving('#8d7480','#9a8386')
-  for(const d of [-1,1]){
-   stall(d*3.35,-1.7,d>0?red:fir)
-   const x=d*7,z=-4.4,h=2.7;plate(world,d>0?'#8e4a3e':'#6d5f8c',[[-1.5,0],[1.5,0],[1.5,h],[0,h+1.5],[-1.5,h]],3,x,0,z-1.5)
-   for(const e of [-1,1]){box(world,white,2.3,.18,3.4,x+e*.82,h+.82,z).rotation.z=-e*.785;pane(world,x+e*.75,h-.7,z+1.54,.5,.62)}
-   pane(world,x,h+.35,z+1.54,.42,.5);box(world,wood,.66,1.3,.12,x-.5,.65,z+1.5);box(world,warm[2],1,.8,.1,x+.55,.95,z+1.5);wreath(world,x-.5,.95,z+1.58,.2);smoke(x+.8,h+1.7,z-.6)
-   evergreen(d*5.7,1.1,2.9);pine(d*9.6,-3,5)
-  }
-  evergreen(0,-6.2,5);const fairy=[];for(let k=0;k<74;k++){const f=k/74,a=f*tau*6;fairy.push(vec(Math.sin(a)*1.72*(1-f*.93),.75+f*4.1,-6.2+Math.cos(a)*1.72*(1-f*.93)))}
-  const spiral=chain(fairy,['#ffe9a0','#ff8f8f','#9fe8ff','#ffe9a0','#b8ff9f'],.07),heart=new T.PointLight('#ffb765',14,9);heart.position.set(0,3.2,-3.2);world.add(heart)
-  for(let k=0;k<4;k++)stroll(folk(0,0,0,.85),vec(-5+k*2.4,0,-3.2-k%2*.5),vec(-1.2+k*2.2,0,-3-k%3*.4),.38+k*.05,k*.55)
-  for(const [x,z,r] of [[-2.1,-.55,2.9],[2.3,-.5,3.4],[4.2,-.6,2.8]])folk(x,0,z,.9).rotation.y=r
-  // The barrel, and hot chocolate for two.
-  const bx=-2.75,bz=2.35;mesh(world,new T.LatheGeometry([[0,0],[.5,0],[.6,.42],[.5,.84],[0,.84]].map(([a,b])=>new T.Vector2(a,b)),18),'#8f5636',bx,0,bz);for(const y of [.16,.68])mesh(world,new T.TorusGeometry(.545,.03,6,22),ink,bx,y,bz).rotation.x=Math.PI/2;disk(world,'#b57a4e',.66,.07,bx,.87,bz)
-  const mugs=[-1,1].map((d,k)=>{const x=bx+d*.3,z=bz+(k?.04:.12),c=k?'#2c7d6b':'#c8303f';mesh(world,new T.CylinderGeometry(.25,.21,.46,20),c,x,1.14,z);mesh(world,new T.TorusGeometry(.13,.04,6,14),c,x+d*.28,1.14,z);disk(world,'#fff3dc',.262,.03,x,1.37,z);disk(world,'#5d2f1a',.215,.035,x,1.375,z);drop(world,'#fff',.045,x,1.17,z+.235);return [x,1.4,z]})
-  for(const [x,y,z] of mugs)for(let j=0;j<4;j++){const m=wisp();moving.push(t=>{const f=(t*.4+j/4+x+9)%1,k=1+1.1*swell(.8,3,5);m.position.set(x+.07*Math.sin(6*f+j),y+f*.95*k,z);m.scale.setScalar((.05+.13*f)*k*Math.min(1,(1-f)*3))})}
-  const mallows=[],splash=sparks(.17,600);let mug=mugs[0]
-  const hearts=Array.from({length:5},()=>{const s=new T.Shape();s.moveTo(0,-.16);s.bezierCurveTo(-.26,.02,-.18,.24,0,.1);s.bezierCurveTo(.18,.24,.26,.02,0,-.16);const m=new T.Mesh(new T.ShapeGeometry(s),new T.MeshBasicMaterial({color:'#fff1ea',transparent:true,opacity:.85,side:T.DoubleSide,depthWrite:false}));m.userData.live=true;m.visible=false;world.add(m);return m})
-  stage.start=()=>{
-   mug=mugs[stage.last.userData.mug];const old=mallows.filter(m=>m.mug===mug);if(old.length>4){world.remove(old[0].g);mallows.splice(mallows.indexOf(old[0]),1)}
-   const g=live(...mug);mesh(g,new T.CylinderGeometry(.075,.08,.12,12),'#fff6f0').castShadow=true;mallows.push({g,mug,start:clock,done:false,a:random()*tau,r:.03+random()*.08});sfx('throw')
-  }
-  moving.push(t=>{
-   const s=since(),k=swell(.8,3,5)
-   for(const m of mallows){
-    const f=(t-m.start)/.62,[x,y,z]=m.mug
-    if(f<1){m.g.position.set(x+m.r*Math.cos(m.a),y+2.2*(1-f*f),z+m.r*Math.sin(m.a));m.g.rotation.set(f*7,0,f*5);continue}
-    if(!m.done){m.done=true;sfx('plop');splash.puff(vec(x,y+.05,z),{n:34,speed:1.3,color:'#b0683c',life:.55,gravity:6})}
-    m.g.position.y=y+.02+.02*Math.sin(t*2+m.a)+.1*Math.exp(-(f-1)*4)*Math.sin((f-1)*18);m.g.rotation.set(.3*Math.sin(m.a),m.a,.3*Math.cos(m.a))
+ // A town square at the blue hour, and a goat of straw as tall as the houses. Everybody in town
+ // hopes it is still there in the morning.
+ function goatSquare(){
+  ridge(-40,4.4,1,'#5f7dbd',.6);ridge(-33,2.6,.8,'#46639f',1,.4)
+  // Merchants' houses around the square. Every window keeps a paper star or a candle bridge.
+  const fz=-13.9,plaster=['#d99a52','#b9594a','#e6c388','#7f97b8','#cf7c55','#d8b06a'],roofs=['#4b4a72','#7a3d3c','#3f5470']
+  const paper=(p,c,r,x,y,z)=>{const pts=[];for(let k=0;k<14;k++){const a=k*Math.PI/7,q=k%2?r*.46:r;pts.push([Math.sin(a)*q,Math.cos(a)*q])}return plate(p,tint(c),pts,.03,x,y,z)}
+  const candles=(x,y,z,s=1)=>{box(world,'#f8ead2',.34*s,.035,.05,x,y-.06*s,z);for(let k=-2;k<=2;k++){const h=(.2-Math.abs(k)*.055)*s;box(world,'#f8ead2',.022,h,.03,x+k*.072*s,y-.05*s+h/2,z);box(world,tint('#fff6cf'),.04*s,.065*s,.04,x+k*.072*s,y-.03*s+h,z)}}
+  function facade(x,w,h,c,roof,n){
+   box(world,c,w,h,3,x,h/2,fz-1.5);box(world,'#f6e6cc',w+.1,.12,3.1,x,h,fz-1.5);box(world,'#f6e6cc',w+.04,.08,3.04,x,1.42,fz-1.5)
+   for(const d of [-1,1])box(world,'#f6e6cc',.12,h,.08,x+d*(w/2-.08),h/2,fz)
+   const cols=Math.round(w/.82),rows=Math.floor((h-1.5)/.95)
+   for(let q=0;q<rows;q++)for(let k=0;k<cols;k++){
+    const u=x+(k-(cols-1)/2)*(w-.35)/cols,y=2.02+q*.95,kind=(k*2+q*3+n)%5
+    box(world,'#fff3dd',.46,.66,.05,u,y,fz+.02);box(world,tint(kind===4?'#3a4470':kind%2?'#c8722e':'#e8a048'),.35,.54,.06,u,y,fz+.035);box(world,'#fff3dd',.03,.54,.07,u,y,fz+.045);box(world,'#fff3dd',.35,.03,.07,u,y+.1,fz+.045);box(world,white,.5,.06,.12,u,y-.36,fz+.06)
+    if(kind===1)paper(world,'#fff0a8',.15,u,y+.02,fz+.1);else if(kind===3)paper(world,'#ff6a4a',.15,u,y+.02,fz+.1);else if(kind!==4)candles(u,y-.18,fz+.12)
    }
-   hearts.forEach((m,n)=>{const f=(s-.75-n*.26)/1.9;m.visible=f>0&&f<1;if(!m.visible)return;m.position.set(mug[0]+.22*Math.sin(f*6+n*2),mug[1]+.2+f*2,mug[2]);m.scale.setScalar((.6+f*1.1)*Math.min(1,(1-f)*3));m.material.opacity=.9*(1-f)})
-   spiral((f,n)=>.62+.3*Math.sin(t*2+n*1.7)+1.4*k*Math.max(0,Math.sin(f*14-t*8))**2);heart.intensity=14+14*k
+   // Shop windows below, and a snowy roof with attic windows above.
+   for(const d of [-1,1]){box(world,tint('#ffc56a'),w*.32,.86,.06,x+d*w*.27,.72,fz+.03);const a=box(world,(n+d)%2?red:fir,w*.36,.07,.55,x+d*w*.27,1.3,fz+.27);a.rotation.x=.4}
+   box(world,wood,.5,1.1,.08,x,.55,fz+.04);wreath(world,x,.8,fz+.1,.13)
+   plate(world,roof,[[-w/2-.1,0],[w/2+.1,0],[w/2-.42,1.05],[-w/2+.42,1.05]],3,x,h+.05,fz-3);plate(world,white,[[-w/2+.12,.52],[w/2-.12,.52],[w/2-.38,1.16],[-w/2+.38,1.16]],2.96,x,h+.05,fz-2.9)
+   for(let k=0;k<Math.floor(w/1.3);k++){const u=x+(k-(Math.floor(w/1.3)-1)/2)*1.2;plate(world,c,[[-.24,0],[.24,0],[.24,.42],[0,.68],[-.24,.42]],.5,u,h+.1,fz-.38);box(world,warm[(k+n)%4],.24,.3,.04,u,h+.34,fz+.14);const s=box(world,white,.6,.08,.55,u,h+.74,fz-.1);s.scale.x=.44}
+   box(world,'#8e4a3e',.34,.8,.34,x-w*.3,h+1.4,fz-1.8);box(world,white,.42,.1,.42,x-w*.3,h+1.83,fz-1.8)
+  }
+  ;[[-11.6,3.6,4.2],[-8.1,3.2,3.6],[-4.9,3,4.5],[-1.7,3.2,3.7],[1.5,3,4.2],[9.6,3.5,3.8],[13,3.2,4.4]].forEach(([x,w,h],n)=>facade(x,w,h,plaster[n%6],roofs[n%3],n));smoke(-5.8,6.6,-15.7,.7);smoke(8.5,5.9,-15.7,.7)
+  // The town hall, with a clock that has watched all of it.
+  facade(5.45,4.5,4.4,'#efd9a6','#3f8f80',2)
+  const tx=5.45,tz=fz-1;box(world,'#efd9a6',1.5,2,1.5,tx,6,tz);box(world,'#fff3dd',1.7,.14,1.7,tx,7,tz);disk(world,'#fff3dd',.52,.08,tx,6.25,tz+.77).rotation.x=Math.PI/2;disk(world,tint('#ffe9b0'),.44,.1,tx,6.25,tz+.78).rotation.x=Math.PI/2
+  box(world,ink,.05,.34,.04,tx,6.4,tz+.86);box(world,ink,.24,.05,.04,tx+.1,6.25,tz+.86)
+  mesh(world,new T.SphereGeometry(.82,16,8,0,tau,0,Math.PI/2),'#3f8f80',tx,7.05,tz);disk(world,'#efd9a6',.34,.5,tx,8,tz);spire(world,'#3f8f80',.42,1.15,tx,8.25,tz,10);drop(world,gold,.1,tx,9.45,tz);ball(world,white,.5,tx-.1,7.72,tz+.1).scale.y=.12
+  // Falu-red and ochre cottages closer by, and lights along the bare lime trees.
+  paving('#7f86a6','#8f97b6')
+  for(const d of [-1,1]){
+   const x=d*7.3,z=-4.6,h=2.5,c=d>0?'#a03a30':'#d39a45';plate(world,c,[[-1.5,0],[1.5,0],[1.5,h],[0,h+1.5],[-1.5,h]],3,x,0,z-1.5)
+   for(const e of [-1,1]){box(world,white,2.3,.18,3.4,x+e*.82,h+.82,z).rotation.z=-e*.785;box(world,'#fff3dd',.14,h,.1,x+e*1.45,h/2,z+1.5);pane(world,x+e*.75,h-.75,z+1.54,.56,.7,tint('#c8722e'));candles(x+e*.75,h-.95,z+1.68,1.3)}
+   pane(world,x,h+.35,z+1.54,.5,.5,tint('#c8722e'));paper(world,'#fff0a8',.2,x,h+.36,z+1.64);box(world,wood,.66,1.2,.12,x,.6,z+1.5);wreath(world,x,.85,z+1.6,.18);smoke(x+.8,h+1.7,z-.6)
+   stall(d*4.4,-2.1,d>0?red:fir);evergreen(d*5.9,1.1,2.7)
+  }
+  const twigs=[];for(const [x,z,s] of [[-4.3,-9.6,1],[4,-9.9,1.1],[-7.2,-10.4,1.1],[7.4,-10,1]]){
+   disk(world,'#5a4152',.1*s,1.9*s,x,.95*s,z)
+   for(let k=0;k<9;k++){const a=k*2.4,r=(.75+.3*(k%3))*s,y=(2.1+.42*(k%4))*s,pts=[vec(x,1.7*s,z),vec(x+Math.sin(a)*r*.6,(1.7*s+y)*.52,z+Math.cos(a)*r*.6),vec(x+Math.sin(a)*r,y,z+Math.cos(a)*r)];mesh(world,new T.TubeGeometry(new T.CatmullRomCurve3(pts),5,.035*s,4),'#5a4152');for(let j=0;j<5;j++)twigs.push(pts[1].clone().lerp(pts[2],j/4).add(vec(0,.05,0)))}
+  }
+  const shimmer=chain(twigs,['#ffe2a0','#ffcf78','#fff0c8'],.055)
+  // The goat, its platform, and a fence nobody has ever taken very seriously.
+  const mound=ball(world,white,1,.25,0,-6.1);mound.scale.set(3.6,.24,2.3)
+  const goat=stage.goat=strawGoat().stand(.3,.68,-6.1,Math.PI+.52);world.add(goat.root)
+  const posts=[];for(let k=0;k<=12;k++)posts.push([-2.55+k*.475,-3.55,0]);for(let k=1;k<=9;k++)for(const x of [-2.55,3.15])posts.push([x,-3.55-k*.52,1])
+  for(const [x,z] of posts){plate(world,'#c23a35',[[-.075,0],[.075,0],[.075,.56],[0,.68],[-.075,.56]],.05,x,0,z);drop(world,white,.085,x,.67,z+.03).scale.y=.05}
+  for(const y of [.2,.46]){box(world,'#a82f2c',5.8,.07,.05,.3,y,-3.58);for(const x of [-2.55,3.15])box(world,'#a82f2c',.05,.07,4.7,x,y,-5.9)}
+  // No matches, please.
+  const sx=-1.05,sz=-3.4;rod(world,wood,vec(sx,0,sz),vec(sx,1.02,sz),.04);disk(world,'#fff6e6',.33,.05,sx,1.2,sz+.03).rotation.x=Math.PI/2;rod(world,'#d9a25a',vec(sx-.03,1,sz+.08),vec(sx+.02,1.3,sz+.08),.025);drop(world,'#e0452e',.055,sx+.02,1.33,sz+.08);drop(world,tint('#ffc34a'),.04,sx+.03,1.41,sz+.08)
+  mesh(world,new T.TorusGeometry(.33,.045,6,24),red,sx,1.2,sz+.06);box(world,red,.62,.06,.04,sx,1.2,sz+.1).rotation.z=-.75
+  // A night watchman in a yellow vest, a row of fire buckets, and the camera the whole world looks through.
+  const guard=folk(2.35,0,-3,1,world,'#2f3f6b',g=>{mesh(g,new T.CylinderGeometry(.19,.25,.4,10),'#ffd21f',0,.5,0);mesh(g,new T.CylinderGeometry(.225,.232,.06,10),tint('#e9f4c0'),0,.48,0)});guard.rotation.y=-.3
+  for(let k=0;k<3;k++){mesh(world,new T.CylinderGeometry(.13,.09,.22,10),red,1.35+k*.3,.13,-3.15);ball(world,white,.12,1.35+k*.3,.24,-3.15).scale.y=.07}
+  rod(world,ink,vec(2.85,0,-3.2),vec(2.85,2.5,-3.2),.045);const eye=stage.camera=live(2.85,2.6,-3.2);box(eye,'#e8eefb',.24,.2,.42,0,0,.05);const lens=disk(eye,ink,.075,.1,0,0,.29);lens.rotation.x=Math.PI/2;drop(eye,tint('#ff4a4a'),.035,.08,.07,.27);box(eye,white,.28,.06,.46,0,.13,.05);bake(eye)
+  // Small people under a very big goat.
+  const crowd=[[.8,-2.95,2.9],[1.12,-2.85,3.5],[1.75,-2.7,3.6],[3.5,-.9,2.6],[3.85,-.8,3.2]].map(([x,z,r],k)=>{const g=folk(x,0,z,k===1||k===4?.58:.85);g.rotation.y=r;return {g,r,z}})
+  for(let k=0;k<3;k++)stroll(folk(0,0,0,.85),vec(-6+k*3,0,-10.6-k*.4),vec(-1+k*3,0,-10.4-k*.5),.38+k*.05,k*.55)
+  const heart=new T.PointLight('#ffb35a',30,10);heart.position.set(-1,3.4,-2.3);world.add(heart);for(const x of [-1.5,1.9])kit.hot(world,x,.5,-4.2,2.2)
+  // Bulbs hang to the sides, so that nothing crosses the goat.
+  for(const d of [-1,1]){bulbs(vec(d*4.36,3.1,2.53),vec(d*7.4,4.9,-3),.5,12);bulbs(vec(d*3.6,4.6,-12.6),vec(d*9.8,4.9,-12.6),.7,14,true)}
+
+  // ---- Jackdaws once ate most of it, straw by straw. Today they try again.
+  // Each bird has a perch: a joint of the goat and a place on it. The first takes the tail, the second the nose.
+  const seats=[[goat.tail,-.34,.82,0],[goat.head,1.12,-.02,-.02],[goat.head,-.75,1.95,-.46],[goat.body,-.2,1.34,-.1],[goat.head,-1.7,1.86,.6],[goat.body,-1.2,1.32,-.2],[goat.body,.75,1.28,-.25],[goat.head,-1.75,1.84,-.62],[goat.head,-.2,1.38,.34],[goat.head,.1,.52,-.1],[goat.body,-.75,1.34,.2],[goat.head,-2.3,1.02,-.7],[goat.body,.3,1.3,.25],[goat.head,-1.15,1.9,-.55]]
+  const flock=jackdaws(world,seats.length),dust=sparks(.2,500),S=9.4,resident=k=>k===2||k===3||k===4,P=vec(),Q=vec(),R=vec(),{smoothstep}=T.MathUtils,arc=f=>4*f*(1-f)
+  // It gets away with the tail and brings it back, looking sorry.
+  const loot=live();loot.visible=false;goat.tail.children.forEach(o=>loot.add(o.clone()))
+  let start=-99,step=0;const cue=(n,when)=>step===n&&when&&!!++step
+  stage.start=()=>{if(stage.held||clock-start<S)return;start=clock;step=0;sfx('jackdaws')}
+  const wild=k=>R.set(9-k%4*1.6,8.6+k%5*.8,-9+k%3*2)
+  // Where every bird is, at A seconds into the show; between shows only the residents sit there.
+  function roost(t,on,A,tug,gone){
+   const span=(a,b)=>smoothstep(A,a,b);goat.root.updateMatrixWorld(true)
+   seats.forEach(([part,x,y,z],k)=>{
+    const home=resident(k),land=.35+(k*5%14)*.09,fly=5.25+(k*3%7)*.05,out=k===0?4.35:fly,back=k===0?7.1:7.6+k*.12,perch=Q.set(x,y,z);part.localToWorld(perch);const yaw=-1.1+k*1.7%2.2;let flap=0,pitch=0,turn=yaw,roll=0,size=1.12
+    if(!on)size=home?size:0
+    else if(A<land+1.1&&!home){const f=smoothstep(A,land,land+1.1);wild(k);P.copy(R).lerp(perch,f);P.y+=arc(f)*.9;perch.copy(P);flap=Math.sin(A*26+k)*(1-f*f)+.01;turn=Math.atan2(-1,.3);size*=Math.min(1,f*6)}
+    else if(A<out){const peck=A>1.4&&A<5?Math.max(0,Math.sin(A*(9+k%3)+k*2)):0;pitch=.95*peck;if(k===0){pitch=-.45*tug;turn=yaw;flap=tug*Math.sin(A*40)}}
+    else{
+     // Everybody off! Tumble, recover, and disappear over the roofs.
+     const f=smoothstep(A,out,out+2.1),a=k*2.4;wild(k);P.copy(R).lerp(perch,1-f);P.x+=Math.cos(a)*2.6*arc(f);P.y+=(1.1+k%3*.7)*arc(f);P.z+=(1.5+Math.sin(a)*2)*arc(f)
+     flap=Math.sin(A*28+k);roll=(1-f)*Math.sin(f*16)*1.5;turn=1.2
+     if(home||k===0){const g=smoothstep(A,back,back+.9);if(g>0){P.copy(R).lerp(perch,g);P.y+=arc(g)*.8;flap=g<1?Math.sin(A*26+k)*(1-g*g):0;roll=0;turn=g<1?-1.3:yaw}size*=k===0?1-span(9,9.35):1}else size*=1-smoothstep(f,.8,1)
+     perch.copy(P)
+     if(k===0&&gone){loot.position.copy(P);loot.position.y-=.32;loot.rotation.set(0,Math.PI+.52,roll*.6);loot.scale.setScalar(.95)}
+    }
+    flock.put(k,perch,turn,pitch,roll,flap,size)
+    if(on&&A>1.5&&A<5&&!home&&Math.random()<.035)dust.puff(P.copy(perch),{n:3,speed:1,color:'#ffd272',life:.7,gravity:3})
+   })
+  }
+  // A secret that moves the goat takes the residents along.
+  stage.roost=()=>roost(0,false,0,0,false)
+  moving.push(t=>{
+   const s=clock-start,on=s<S&&!stage.held,A=on?s:0,span=(a,b)=>smoothstep(A,a,b),during=(a,b,c,d)=>span(a,b)*(1-span(c,d))
+   goat.rest();const breath=.5+.5*Math.sin(t*1.3);goat.body.scale.y=1+.006*breath;goat.head.rotation.z=.012*Math.sin(t*.8)
+   const shake=during(5.1,5.3,6,6.5),q=Math.sin(A*31),wind=during(4.5,5,5.05,5.2),tug=during(3.4,3.6,4.25,4.3),nose=during(1.6,1.8,4.9,5.1),gone=on&&A>4.3&&A<8.05,proud=during(6.6,6.9,8.6,9.2)
+   if(on){
+    goat.body.rotation.set(.13*shake*q,0,.07*wind);goat.body.scale.set(1+.03*wind,1+.07*wind-.05*during(5.1,5.2,5.3,5.6),1+.04*wind)
+    goat.neck.rotation.set(.2*shake*Math.sin(A*31-.7),.14*tug,.16*wind-.1*shake+.09*proud);goat.head.rotation.set(.42*shake*Math.sin(A*31-1.4),-.18*during(3.7,3.9,4.4,4.6),.2*wind-.22*nose+.14*proud+.03*nose*Math.sin(A*17))
+    goat.jaw.rotation.z=-.5*during(5.1,5.2,6.2,6.5)-.12*wind
+    const pull=tug*(.5+.12*Math.sin(A*26));goat.tail.scale.set(1-.2*pull,1+1.1*pull,1-.2*pull);goat.tail.rotation.z=.25*pull;goat.tail.visible=!gone
+    if(A>8.05)goat.tail.scale.setScalar(1+.35*Math.exp(-(A-8.05)*5)*Math.cos((A-8.05)*22))
+    goat.snow.visible=A<5.15||A>9.2
+    const cross=during(1.7,1.9,3.3,3.5),back=during(3.5,3.7,4.4,4.6),shut=(A>.9&&A<1)||(A>2.6&&A<2.7)||(A>7.5&&A<7.62)||shake>.5
+    goat.look((on?span(.15,.3)*(1-span(8.9,9.2)):0)*(shut?.1:1+.18*during(4.25,4.3,4.5,4.9)),.5*cross-1.3*back,.5*(1-cross)*(1-span(1.5,1.7))-.3*cross+.25*back)
+   }
+   loot.visible=gone;roost(t,on,A,tug,gone)
+   crowd.forEach(({g,r,z},n)=>{g.position.y=Math.abs(Math.sin(t*8+n*2))*.26*during(5.1,5.3,6.6,7);g.position.z=z+.25*during(5.1,5.3,8,8.6);g.rotation.y=r+.12*Math.sin(t*.7+n)})
+   guard.rotation.z=.07*Math.sin(t*.9)+.03;guard.scale.y=1-.1*(1-during(5.1,5.2,8.6,9.2))*(.5+.5*Math.sin(t*1.5));guard.position.y=.3*arc(during(5.1,5.4,5.4,5.7))
+   eye.rotation.set(-.35,Math.PI+.9+.35*Math.sin(t*.5),0,'YXZ')
+   shimmer((f,n)=>.62+.3*Math.sin(t*2+n*1.7)+.9*shake*Math.max(0,Math.sin(f*30-t*14)));heart.intensity=30+12*shake
+   if(!on)return
+   if(cue(0,A>1.7))sfx('pecking')
+   if(cue(1,A>3))sfx('pecking')
+   if(cue(2,A>4.28)){sfx('pop');dust.puff(goat.tail.getWorldPosition(P),{n:24,speed:1.8,color:'#ffd272',life:.8,gravity:4})}
+   if(cue(3,A>5.12)){sfx('greatbaa');sfx('drift',.1);for(let k=0;k<5;k++){dust.puff(goat.body.localToWorld(P.set(-1.4+k*.7,1.2,0)),{n:26,speed:3.4,color:'#eaf3ff',life:1,gravity:5});dust.puff(P,{n:14,speed:3,color:'#ffcf66',life:1.1,gravity:4})}}
+   if(cue(4,A>8.05)){sfx('plop');dust.puff(goat.tail.getWorldPosition(P),{n:14,speed:1.2,color:'#ffd272',life:.6,gravity:3})}
   })
-  mugs.forEach(([x,y,z],k)=>{spot(x,y-.05,z,.62,1,.7,bx,1.95,bz+.3);spots[k].userData.mug=k})
-  bulbs(vec(-7,5.9,-.5),vec(7,5.9,-.5),1.2,26);bulbs(vec(-8,5.4,-7),vec(8,5.4,-7),.9,24,true)
+  spot(-1.75,5.6,-5,2.3,2.6,2.2,.75,4.2,-4.7);spot(.3,3.9,-6,4.6,2.3,2.4);spot(.3,1.8,-6,3.6,2.2,2.2);spot(.4,6.6,-5.8,2.4,1.6,2.4)
  }
 }
 

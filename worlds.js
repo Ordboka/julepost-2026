@@ -7,9 +7,7 @@ import {presentExpress,add} from './train.js'
 import {stationModel} from './station-models.js'
 import {landscape,gondola,pylon} from './mountain.js'
 import {quest,runner,handClock} from './quest.js'
-import * as east from './station-secrets-1.js'
-import * as west from './station-secrets-2.js'
-import {stations} from './moments.js'
+import {stations,clues} from './stops/index.js'
 import {found as lineFound,railSecrets} from './rail-secrets.js'
 const rail=level===2,canvas=$('#globe'),renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true})
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(37,1,.1,200)
@@ -240,9 +238,8 @@ let angle=0,goal=0,pitch=rail?.52:.78,zoom=1,fit,drag=null,focus=null
 const kit=stationKit({group,lit,light,red,snow,gold,random:rand})
 const scenes=new Map()
 // Three secrets on the map, two at every station.
-const table=[...Object.entries(lineFound).map(e=>[-1,...e]),...Object.entries(east.found).map((e,i)=>[i,...e]),...Object.entries(west.found).map((e,i)=>[i+3,...e]),...stations.map((m,i)=>[i,m.id,[m.said,m.clue]])]
-const secrets=quest('railSecrets',table.map(([at,id,[said,clue]])=>({at,id,said,clue})))
-kit.quest=secrets;kit.hide=(i,ctx)=>i<3?east.hide(i,ctx):west.hide(i,ctx)
+const secrets=quest('railSecrets',clues(lineFound,stations))
+kit.quest=secrets;kit.hide=(i,ctx)=>stations[i].hide(ctx)
 const sceneSparks=line.sparks
 const mapSecrets=runner(railSecrets({T,scene,root,camera,kit:{group,mesh,box,ball,cyl,lit,light,gold,snow,red,dark,sprite,halo,place},moon:moonlight,cableCars,peaks,items,track,sparks:sceneSparks,reduce,sfx:(n,d)=>window.Carols?.sfx(n,d),say:secrets.say}),secrets,{reduce,sparks:sceneSparks,sky:Object.assign((k,p)=>p.set(Math.sin(angle+(k%4-1.5)*.45)*5,9+k%3*1.6,Math.cos(angle+(k%4-1.5)*.45)*5),{scale:2.6,ground:3})})
 const arrival=document.createElement('button')

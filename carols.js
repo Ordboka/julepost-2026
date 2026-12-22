@@ -198,10 +198,6 @@ const FX={
  baa:t=>bleat(t,392),baaa:t=>bleat(t,311),
  tram:t=>{for(const d of [0,.24])strike(1865,t+d,.07,[[1,1,.7],[2.76,.4,.35]],fx)},
  toll:t=>[196,247,220,147,196].forEach((f,i)=>strike(f,t+i*.62,.13,[[.5,.45,3],[1,1,2.6],[1.19,.5,2],[1.5,.3,1.5],[2,.4,1.3],[2.74,.2,.7]],fx)),
- orchestra:t=>{const bow=(f,at,dur,v)=>{const o=ac.createOscillator(),b=ac.createBiquadFilter(),g=ac.createGain();o.type='sawtooth';o.frequency.value=f;b.type='lowpass';b.frequency.value=1500;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v,at+Math.min(.12,dur*.3));g.gain.linearRampToValueAtTime(0,at+dur);o.connect(b).connect(g);g.connect(fx);g.connect(verb);o.start(at);o.stop(at+dur+.05);o.onended=()=>g.disconnect()}
-  for(const [f,d] of [[220,0],[440,.12],[441.6,.3],[659,.5]])bow(f,t+d,1.5-d,.02)
-  // Joy to the World, its first line.
-  let at=t+1.6;for(const [n,b] of [[74,1],[73,.75],[71,.25],[69,1.5],[67,.5],[66,1],[64,1],[62,1.6]]){for(const [k,v] of [[0,.032],[-12,.02],[4,.008]])bow(hz(n+k),at,b*.42+.08,v);at+=b*.42}},
  crunch:t=>{for(let i=0;i<4;i++)hiss(t+i*.075,{f:2300-i*250,q:1.1,vol:.2,dur:.06});strike(170,t,.06,[[1,1,.1]],fx)},
  plop:t=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(260,t);o.frequency.exponentialRampToValueAtTime(920,t+.1);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.0001,t+.16);o.connect(g).connect(fx);o.start(t);o.stop(t+.2)},
  saucer:t=>[523,659,784,988,1175,1319,1568,1976].forEach((f,i)=>strike(f,t+i*.11,.05,GLASS,fx)),
@@ -218,7 +214,6 @@ const FX={
  geese:t=>{for(let i=0;i<4;i++){const s=t+i*.19+Math.random()*.05,o=ac.createOscillator(),g=ac.createGain(),b=ac.createBiquadFilter(),f=i%2?400:470;o.type='sawtooth';b.type='bandpass';b.frequency.value=1000;b.Q.value=2.5;o.frequency.setValueAtTime(f*.8,s);o.frequency.linearRampToValueAtTime(f,s+.05);o.frequency.linearRampToValueAtTime(f*.72,s+.15);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.045,s+.03);g.gain.exponentialRampToValueAtTime(.0001,s+.16);o.connect(b).connect(g);g.connect(fx);g.connect(verb);o.start(s);o.stop(s+.2);o.onended=()=>g.disconnect()}},
  twinkle:t=>[7,12,16,19,24].forEach((n,i)=>strike(hz(72+n),t+i*.11,.045,GLASS,fx)),
  drum:t=>[0,.75,1.05,1.5].forEach((d,i)=>{strike(i%2?98:72,t+d,.2,[[1,1,.5],[1.6,.3,.2]],fx);hiss(t+d,{f:300,q:.8,vol:.04,dur:.06})}),
- lantern:t=>[0,7,12,4,16,19].forEach((n,i)=>strike(hz(67+n),t+i*.12,.055,BOX,fx)),
  choir:t=>[[60,64,67,72],[65,69,72,77],[67,71,74,79],[60,67,72,76]].forEach((c,j)=>c.forEach((n,k)=>{const s=t+j*1.5,o=ac.createOscillator(),v=ac.createOscillator(),d=ac.createGain(),g=ac.createGain(),b=ac.createBiquadFilter();o.type='triangle';o.frequency.value=hz(n);v.frequency.value=4.6+k*.3;d.gain.value=hz(n)*.006;v.connect(d).connect(o.frequency);b.type='lowpass';b.frequency.value=1500;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.026,s+.35);g.gain.setValueAtTime(.026,s+1.15);g.gain.linearRampToValueAtTime(0,s+1.8);o.connect(b).connect(g);g.connect(fx);g.connect(verb);o.start(s);v.start(s);o.stop(s+1.85);v.stop(s+1.85);o.onended=()=>g.disconnect()})),
  cable:t=>{[0,.5].forEach(d=>[[1,1,1.4],[2.7,.4,.7],[5.1,.2,.3]].forEach(p=>strike(880,t+d,.04,[p],fx)));[0,3,7,10,14].forEach((n,i)=>strike(hz(65+n),t+.8+i*.14,.04,GLASS,fx))},
  marimba:t=>[12,16,19,16,21,19,16,12,14,16,19,16,14,12,9,7,12,16,19,16,21,24,21,19,16,19,16,14,12,7,12,12].forEach((n,i)=>{strike(hz(60+n),t+.25+i*.262,.085,WOOD,fx);if(i%4===0)strike(hz(48+[0,5,7,0][(i>>2)%4]),t+.25+i*.262,.1,WOOD,fx)}),

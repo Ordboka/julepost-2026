@@ -8,9 +8,7 @@ import {skies} from './skies.js'
 import {makeEarth} from './earth.js'
 import {miniature} from './miniatures.js'
 import {quest,runner,handClock} from './quest.js'
-import * as east from './place-secrets-1.js'
-import * as west from './place-secrets-2.js'
-import {landings} from './moments.js'
+import {landings,clues} from './stops/index.js'
 import {found as skyFound,skySecrets} from './sky-secrets.js'
 const canvas=$('#globe'),renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true})
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.05,190)
@@ -213,9 +211,8 @@ const air=skies({root,group,mesh,ball,box,cone,disk,rod,vec,geo,arc,nodes,island
 air.changed=()=>{sync();gift.lastChild.textContent=air.delivered.size+' / 6'}
 let reins=null,glide=null
 // Three secrets around the Earth, two at every landing.
-const table=[...Object.entries(skyFound).map(e=>[-1,...e]),...Object.entries(east.found).map((e,i)=>[i,...e]),...Object.entries(west.found).map((e,i)=>[i+3,...e]),...landings.map((m,i)=>[i,m.id,[m.said,m.clue]])]
-const secrets=quest('skySecrets',table.map(([at,id,[said,clue]])=>({at,id,said,clue})))
-const hide=(i,ctx)=>i<3?east.hide(i,ctx):west.hide(i,ctx),beyond=new T.Sphere(vec(),R),touch=vec()
+const secrets=quest('skySecrets',clues(skyFound,landings))
+const hide=(i,ctx)=>landings[i].hide(ctx),beyond=new T.Sphere(vec(),R),touch=vec()
 const mapSecrets=runner(skySecrets({T,scene,root,camera,R,geo,arc,nodes,kit:{group,mesh,box,ball,cone,disk,rod,thread,sprite,paint,hot,lit,light,gold,snow,red,fir,ink,present,vec},team,deer,sparks,reduce,sfx:(n,d)=>window.Carols?.sfx(n,d),say:secrets.say}),secrets,{reduce,sparks,
  // Nothing on the far side of the Earth can be tapped.
  wall:r=>r.intersectSphere(beyond,touch)?touch.distanceTo(r.origin)+.5:1e9,
