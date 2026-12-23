@@ -39,7 +39,7 @@ const inPass=p=>p>=PASS&&p<END
 const LAST=pages.length-1
 const startOf=c=>3+2*c,endOf=c=>4+2*c
 
-// Progress is shared with the pixel village, so both versions remember the same visits.
+// The three worlds and the living room read the same progress.
 let progress=[new Set(),new Set(),new Set()],found=new Set(),choice='',read={},level=1
 try{
  const st=JSON.parse(localStorage.villageLevels)
@@ -142,8 +142,7 @@ const R={
    return `<li><button data-act="toc" data-to="${startOf(c)}" ${open?'':'aria-disabled="true"'} class="${open?c===now()?'now':'':'locked'}"><span class="roman">${ch.roman}</span><span class="t">${worlds[c]}<small>${open?(c===now()?`<b>${progress[c].size||c?'Carry on here':'Start here'}</b> · `:'')+ch.sub:'Opens after Chapter '+CH[c-1].word}</small></span><span class="dots" aria-label="${progress[c].size} of 6 met">${[0,1,2,3,4,5].map(k=>`<i class="${progress[c].has(k)?'on':''}"></i>`).join('')}</span><span class="pg">${open?startOf(c):'🔒'}</span></button></li>`}).join('')}
   <li><button data-act="toc" data-to="${GIFT}" class="${allDone()?choice?'':'now':'locked'}" ${allDone()?'':'aria-disabled="true"'}><span class="roman">✦</span><span class="t">The Gift<small>${choice?'You chose '+esc(choice):allDone()?'<b>Waiting under the tree</b>':'Opens after Chapter Three'}</small></span><span></span><span class="pg">${allDone()?GIFT:'🔒'}</span></button></li>
   </ol><ol class="toc more"><li><button data-act="home"><span class="roman">⌂</span><span class="t">Home for Christmas<small>${allDone()?'Come and sit down':'A room that fills up as you go'}</small></span><span></span><span class="pg">→</span></button></li>
-  ${Passport.rows(PASS)}</ol>
-  <a class="alt" href="classic.html">Prefer the pixel village? Walk it instead →</a>${folio(2)}</div>`,
+  ${Passport.rows(PASS)}</ol>${folio(2)}</div>`,
 
  'open-art':({c},n)=>`<figure class="pic-page"><button class="pic portal" data-act="intro" data-c="${c}"><img src="plate${c}.png" alt="${worlds[c]}"></button><figcaption><b>${worlds[c]}</b><span>${mode==='single'?'Tap for the introduction':'Tap the picture to enter'}</span></figcaption>${folio(n)}</figure>`,
  'open-text':({c},n)=>`<div class="inner opener"><div class="kick">Chapter ${CH[c].word}</div><div class="roman-big">${CH[c].roman}</div><h2>${worlds[c]}</h2>
@@ -159,7 +158,7 @@ const R={
   <h3>Christmas notes</h3><div class="notes">${[0,1,2].map(k=>found.has(k)?`<button class="envtile" data-act="note" data-note="${k}"><span>✉</span>Note ${k+1}</button>`:`<button class="envtile missing" data-act="enter" data-c="${k}"><span>?</span>${secretsIn(k)} of ${[9,15,15][k]} secrets found in ${NOTE_WHERE[k]}</button>`).join('')}</div>
   <p class="sign">With love,<br>Benjamin</p><button class="plain" data-act="home">Sit by the fire for a while →</button>${folio(n)}</div>`,
  back:()=>`<div class="endpaper back"><div class="bookplate"><div class="exl">Read it again</div>
-  <button data-act="toc" data-to="2">Back to the contents</button><button data-act="home">Home for Christmas</button><button data-act="toc" data-to="${PASS}">Travel passport</button><a class="alt" href="classic.html">Walk the pixel village</a></div></div>`,
+  <button data-act="toc" data-to="2">Back to the contents</button><button data-act="home">Home for Christmas</button><button data-act="toc" data-to="${PASS}">Travel passport</button></div></div>`,
  ...Passport.render
 }
 function noteAt(id){return id in NOTES?NOTES[id]:null}

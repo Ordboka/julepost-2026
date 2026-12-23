@@ -4,7 +4,7 @@ const $=s=>document.querySelector(s),modal=$('dialog'),reduce=matchMedia('(prefe
 let pen=null,ctx=null,last=0,unlockedAt=-5000,px=0,py=0,route=[],target=-1,held=-1
 let level=1,progress=[new Set(),new Set(),new Set()],found=new Set(),choice='',sound=false,audio,seen
 const notes=3
-// Same storage keys as the pixel village, so progress carries between the two versions.
+// The book and the living room read the same storage keys.
 try{
  const state=JSON.parse(localStorage.villageLevels)
  found=new Set(state.found)
