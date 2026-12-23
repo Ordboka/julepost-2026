@@ -22,7 +22,8 @@ with sync_playwright() as p:
    click('[data-act=enter]')
    a.wait_for_function('!!window.snowGlobe')
    print(w,a.locator('h1').inner_text(),flush=True)
-   if i!=2:click('#shake')
+   if i==0:click('#shake')
+   else:assert a.locator('#shake').is_hidden()
    for k in range(6):
     click('#people button:nth-child('+str(k+1)+')')
     # Every guide waits inside a scene first: a cabin, a station or a landing.

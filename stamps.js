@@ -1,5 +1,5 @@
 // Twelve small stamps for the travel passport, one for every stop. The pictures never say where
-// they are; the name and one true thing about the place wait under a fold in album.js.
+// they are; the name and one true thing about the place wait under a fold in passport.js.
 const Stamps=(()=>{
 const n=v=>Math.round(v*10)/10,range=k=>[...Array(k).keys()],tau=Math.PI*2
 const r=(x,y,w,h,f,a='')=>`<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="${f}" ${a}/>`

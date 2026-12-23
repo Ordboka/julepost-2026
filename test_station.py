@@ -21,6 +21,6 @@ with sync_playwright() as pw:
   page.wait_for_selector('#arrival')
  page.tap('#shake')
  page.wait_for_selector('#arrival',state='hidden')
- assert page.locator('#shake').inner_text()=='Ride'
+ assert page.locator('#shake').is_hidden()
  assert not errors,errors
  print('Guide, gift, conversation and map passed')

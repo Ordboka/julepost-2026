@@ -576,7 +576,7 @@ function doorstep(i,done){
  if(near)stepOut(0)
  const g=guides[i],narrow=camera.aspect<1;mode='focus';focusIndex=i;calling=i;callAt=clock
  // If a room cannot be fetched, the conversation still opens at the door.
- const talkHere=()=>{calling=-1;rooms.undazzle();window.dadsCamera?.stop();done()},ready=rooms.load(i).then(()=>true,()=>false)
+ const talkHere=()=>{calling=-1;rooms.undazzle();done()},ready=rooms.load(i).then(()=>true,()=>false)
  const inside=()=>ready.then(ok=>{if(calling!==i)return;if(!ok)return talkHere();return rooms.enter(i).then(()=>{calling=-1;fly=null;lastInput=clock;if(!reduce)ding(784,988,1319)})}).catch(e=>{console.error(e);talkHere()})
  flyTo(porch(i,narrow),near?1.5:1.35,()=>{
   if(calling!==i)return
@@ -720,11 +720,11 @@ function frame(ms){
   g.v.left.rotation.z=-.38-Math.sin(now*1.3+g.phase)*.06*m
   g.v.head.rotation.y=Math.sin(now*.6+g.phase)*.35*m
   const d=camera.position.distanceTo(g.m.position),s=THREE.MathUtils.clamp(d/27,.22,1.4)*(active?1.15:1)
-  g.m.scale.set(2.25*s,.8*s,1);g.m.visible=calling!==i&&!window.dadsCamera?.framing;g.m.position.y=g.spot.y+2.5+Math.sin(now*2+g.phase)*.06*m
+  g.m.scale.set(2.25*s,.8*s,1);g.m.visible=calling!==i;g.m.position.y=g.spot.y+2.5+Math.sin(now*2+g.phase)*.06*m
   g.m.material.opacity=mode==='focus'&&i!==focusIndex?.35:1
  })
  const ds=camera.position.distanceTo(treeSign.position),ts=THREE.MathUtils.clamp(ds/24,.3,1.6)
- treeSign.scale.set(2.25*ts,.8*ts,1);treeSign.visible=seen.size===6&&!window.dadsCamera?.framing
+ treeSign.scale.set(2.25*ts,.8*ts,1);treeSign.visible=seen.size===6
  twinkles.forEach((b,n)=>{if(n<4)b.material.emissiveIntensity=1.4+Math.sin(now*2.2+n*1.7)*1.2*m})
  if(seen.size===6){star.rotation.y=now*.8*m;starGlow.scale.setScalar(3+Math.sin(now*3)*.4*m)}
  else starMat.emissiveIntensity+=((.5+seen.size*.25)-starMat.emissiveIntensity)*dt*2

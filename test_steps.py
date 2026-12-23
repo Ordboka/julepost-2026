@@ -37,8 +37,8 @@ with sync_playwright() as p:
   for _ in range(2):a.goto(U);a.wait_for_selector('[data-act=continue]')
   click('[data-act=continue]');a.wait_for_selector('.leaf',state='detached')
   assert 'Chapter II' in text('#where')
-  # The room and the parcels can be opened before the gift. Back from there leads to the contents, not to the cover.
-  a.goto(U+'index.html?page=13');a.wait_for_selector('.slot .toc');assert 'Carry on here' in text('.toc .now') and 'Railway' in text('.toc .now')
+  # The room can be opened before the gift. Back from there leads to the contents, not to the cover.
+  a.goto(U+'index.html?page=11');a.wait_for_selector('.slot .toc');assert 'Carry on here' in text('.toc .now') and 'Railway' in text('.toc .now')
   # Dad may also step off at a station of his own choice.
   a.goto(U+'globe.html?chapter=2');world();assert text('#next')=='Ride to the first stop →'
   a.locator('#people button').nth(3).click();a.wait_for_function("document.querySelector('#next').textContent==='Meet Max →'");click('#next')

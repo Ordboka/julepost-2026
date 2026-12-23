@@ -4,12 +4,12 @@ import {trace} from './terrain.js'
 import {toyland} from './toyland.js'
 
 // Everything the sleigh meets on its way round the Earth: weather, night, neighbours in the
-// air and presents on their way down. sleigh.js keeps the steering; this only decorates it.
+// air and presents on their way down. sleigh.js flies the route; this only decorates it.
 const tau=Math.PI*2,{clamp,smoothstep:smooth,lerp}=T.MathUtils
 // Longitude, latitude and brightness of the world's larger clusters of light.
 const cities=[-.1,51.5,9,2.3,48.9,9,4.6,51.5,9,9,48.7,6,7,51.4,9,13.4,52.5,6,9.2,45.5,8,12.5,41.9,6,-3.7,40.4,7,2.2,41.4,5,-9.1,38.7,5,18,59.3,4,10.7,59.9,4,5.3,60.4,2,10.4,63.4,2,12.6,55.7,5,25,60.2,4,21,52.2,5,19,47.5,5,30.5,50.4,5,37.6,55.8,8,30.3,59.9,5,29,41,8,23.7,38,5,31.2,30,9,31,27,4,32.6,25.7,3,35.2,31.9,6,44.4,33.3,5,51.4,35.7,7,55.3,25.2,7,46.7,24.7,5,39,12,2,38.7,9,4,36.8,-1.3,4,28,-26.2,7,18.4,-33.9,5,3.4,6.5,7,7.5,9,4,-.2,5.6,4,-17.4,14.7,3,-7.6,33.6,5,10.2,36.8,4,72.9,19,9,77.2,28.6,9,88.4,22.6,8,80.3,13,7,77.6,13,7,67,24.9,7,74.3,31.5,7,90.4,23.8,8,79.9,6.9,3,100.5,13.7,8,106.8,-6.2,9,112.7,-7.3,6,101.7,3.1,6,103.8,1.3,7,106.7,10.8,7,105.8,21,6,121,14.6,8,120.7,15,4,114.1,22.4,9,113.3,23.1,9,121.5,31.2,9,120.2,30.3,7,116.4,39.9,9,117.2,39.1,7,104.1,30.7,7,114.3,30.6,6,108.9,34.3,5,121.5,25,6,127,37.5,9,129,35.2,6,139.7,35.7,10,135.5,34.7,9,136.9,35.2,7,141.4,43,4,130.4,33.6,5,151.2,-33.9,7,145,-37.8,7,153,-27.5,5,138.6,-34.9,3,115.9,-32,4,174.8,-36.8,4,-74,40.7,10,-71,42.4,7,-77,38.9,8,-75.2,40,7,-84.4,33.7,7,-80.2,25.8,7,-87.6,41.9,9,-83,42.3,6,-79.4,43.7,7,-73.6,45.5,5,-71.2,46.8,3,-97,32.8,8,-95.4,29.8,8,-90,30,4,-93.3,45,5,-105,39.7,5,-112,33.4,6,-118.2,34,10,-122.3,37.7,8,-122.3,47.6,6,-122.7,45.5,4,-123.1,49.3,5,-99.1,19.4,9,-103.3,20.7,5,-100.3,25.7,5,-96.7,17.1,3,-90.5,14.6,4,-82.4,23.1,4,-74.1,4.7,6,-66.9,10.5,5,-77,-12,6,-79.9,-2.2,4,-70.7,-33.5,7,-58.4,-34.6,9,-56.2,-34.9,4,-46.6,-23.5,10,-43.2,-22.9,8,-47.9,-15.8,5,-38.5,-12.9,5,-34.9,-8,5,-51.2,-30,5,-49.3,-25.4,5]
 
-export function skies({root,group,mesh,ball,box,cone,disk,rod,vec,geo,arc,nodes,islands,present,earth,land,R,sparks,lit,say}){
+export function skies({root,group,mesh,ball,box,cone,disk,rod,vec,geo,arc,nodes,islands,present,earth,land,R,sparks,lit}){
  let seed=771
  const random=()=>(seed=seed*16807%2147483647)/2147483647
  const sound=(name,delay)=>window.Carols?.sfx(name,delay),temp=vec(),spin=new T.Quaternion(),basis=new T.Matrix4()
@@ -79,21 +79,12 @@ export function skies({root,group,mesh,ball,box,cone,disk,rod,vec,geo,arc,nodes,
   g.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(n*9),3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('sheet',new T.Float32BufferAttribute(sheet,1));g.setIndex(ix)
   for(const d of [1,-1]){const o=mesh(root,g,polar);o.scale.y=d;o.frustumCulled=false;o.renderOrder=2}
  }
- // Aurora hoops sit on the route between the stars and give a gentle push.
- const hoops=[],shimmer=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{t:{value:0}},
-  vertexShader:'varying vec2 q;varying float f;void main(){q=uv;vec4 p=modelViewMatrix*vec4(position,1.);f=abs(dot(normalize(normalMatrix*normal),normalize(-p.xyz)));gl_Position=projectionMatrix*p;}',
-  fragmentShader:'varying vec2 q;varying float f;uniform float t;void main(){float k=.5+.5*sin(q.x*18.85-t*2.6);gl_FragColor=vec4(mix(vec3(.2,1.,.66),vec3(.66,.46,1.),k)+.25*f,(.35+.65*f)*(.7+.3*sin(q.x*50.+t*5.)));}'})
- const hoopGeo=new T.TorusGeometry(.64,.034,10,64),veil=new T.CircleGeometry(.62,40),sheen=new T.MeshBasicMaterial({color:'#5dffc0',transparent:true,opacity:.07,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending}),gates=group(root);gates.visible=false
- for(let j=0;j<6;j++)for(const f of nodes[j].angleTo(nodes[(j+1)%6])>1.5?[.37,.63]:[.37]){
-  const a=nodes[j],b=nodes[(j+1)%6],p=arc(a,b,f),o=group(gates);o.position.copy(p).multiplyScalar(R+1.29);mesh(o,hoopGeo,shimmer);mesh(o,veil,sheen)
-  hoops.push({o,p,way:b.clone().addScaledVector(p,-p.dot(b)).normalize(),used:-9})
- }
  const face=(o,p,h)=>{const s=h.clone().cross(p).normalize();o.quaternion.setFromRotationMatrix(basis.makeBasis(s,p,s.clone().cross(p)))}
- // A skein of geese. Fly close and they fall in beside the sleigh for a while.
+ // A skein of geese. They pass high over the route.
  const flock=group(root),geese=[],goose=fuse((()=>{const g=new T.Group(),grey='#c4b09a',b=ball(g,grey,.1);b.scale.set(.2,.1,.1);rod(g,'#3c3438',vec(.14,.02,0),vec(.4,.09,0),.032);ball(g,'#3c3438',.056,.42,.1,0);ball(g,'#fff4e4',.036,.4,.08,0).scale.z=.058;cone(g,'#e8903c',.026,.09,.5,.1,0).rotation.z=-Math.PI/2;ball(g,'#fff4e4',.06,-.17,0,0).scale.set(.1,.05,.075);return g})())
  const wing=fuse((()=>{const g=new T.Group(),s=new T.Shape();s.moveTo(-.09,0);s.lineTo(.08,0);s.quadraticCurveTo(.12,.16,.03,.24);s.lineTo(-.17,.43);s.quadraticCurveTo(-.1,.2,-.09,0);mesh(g,new T.ShapeGeometry(s),new T.MeshStandardMaterial({color:'#d8c5ae',side:T.DoubleSide})).rotation.x=Math.PI/2;return g})())
  for(let k=0;k<7;k++){const o=group(flock,-.3*Math.ceil(k/2),0,(k%2?1:-1)*.27*Math.ceil(k/2)),wings=[1,-1].map(d=>{const w=group(o);w.add(wing.clone());w.scale.z=d;return w});o.add(goose.clone());geese.push({o,wings,k})}
- const skein={p:geo(12,14),h:vec(),until:0,rest:0,high:1.75};skein.h.copy(geo(10,60)).addScaledVector(skein.p,-skein.p.dot(geo(10,60))).normalize()
+ const skein={p:geo(12,14),h:vec(),high:1.8};skein.h.copy(geo(10,60)).addScaledVector(skein.p,-skein.p.dot(geo(10,60))).normalize()
  // Two striped balloons carry early risers with a basket of parcels.
  const balloons=[[4,.56,.27,'#c8283a'],[1,.42,-.3,'#1f8a7a']].map(([j,f,off,c],n)=>{
   const a=nodes[j],b=nodes[(j+1)%6],p=arc(a,b,f).addScaledVector(a.clone().cross(b).normalize(),off).normalize(),o=group(root),g=group(o)
@@ -110,9 +101,9 @@ export function skies({root,group,mesh,ball,box,cone,disk,rod,vec,geo,arc,nodes,
   g.setAttribute('position',new T.BufferAttribute(new Float32Array(N*6),3).setUsage(T.DynamicDrawUsage));g.setAttribute('age',new T.BufferAttribute(new Float32Array(N*2),1).setUsage(T.DynamicDrawUsage));g.setAttribute('edge',new T.BufferAttribute(new Float32Array(N*2).map((_,k)=>k%2?1:-1),1));g.setIndex(ix)
   const o=new T.Mesh(g,ribbon);o.frustumCulled=false;o.renderOrder=2;o.visible=false;root.add(o);return {o,d,list:[]}
  })
- // Presents under silk, shared by hand drops and the automatic deliveries.
- const silk=['#fff4da','#e2434f'].map(color=>new T.MeshStandardMaterial({color,side:T.DoubleSide,roughness:.8})),parcels=[],delivered=new Set(),paper=['#c31c31','#155241','#7e4996','#286c97','#d98a1f']
- let count=0,strayed=false,ahead=null,eye=null
+ // Presents under silk, sent ahead of the sleigh at every stop.
+ const silk=['#fff4da','#e2434f'].map(color=>new T.MeshStandardMaterial({color,side:T.DoubleSide,roughness:.8})),parcels=[],paper=['#c31c31','#155241','#7e4996','#286c97','#d98a1f']
+ let count=0,eye=null
  // Hearts and stars drawn toward the viewer, so they read from anywhere above the Earth.
  function bloom(p,shape,scale,palette,delay=0,n=150){
   if(!eye)return
@@ -125,78 +116,32 @@ export function skies({root,group,mesh,ball,box,cone,disk,rod,vec,geo,arc,nodes,
    sparks.spark(p,x.clone().multiplyScalar(u).addScaledVector(y,v).addScaledVector(z,w).multiplyScalar(scale*1.6*(k%4?1:.62)),colors[k%3],eye.t+delay,1.6+Math.random()*.6,0)
   }
  }
- function parcel(from,to,{stop=-1,time=1.5,quiet=false}={}){
+ function parcel(from,to,time){
   const g=group(root);g.position.copy(from);present(g,0,-.1,0,paper[count++%5])
   const chute=group(g,0,.5,0);for(let k=0;k<8;k++)chute.add(new T.Mesh(new T.SphereGeometry(.4,3,5,k*Math.PI/4,Math.PI/4,0,1.35),silk[k%2]))
   for(let k=0;k<4;k++)rod(chute,'#4a3328',vec(.38*Math.cos(k*tau/4),.08,.38*Math.sin(k*tau/4)),vec(0,-.42,0),.007)
-  parcels.push({g,chute,from:from.clone(),to:to.clone(),stop,time,age:0,quiet});sound('throw')
+  parcels.push({g,chute,from:from.clone(),to:to.clone(),time,age:0});sound('throw')
  }
- function land_(o){
-  sound('land');o.landed=true
-  if(o.quiet){bloom(o.to.clone().multiplyScalar(1.06),'star',.8,0,0,100);return}
-  if(o.stop<0){sparks.puff(o.to,{n:20,speed:.7,color:'#ffe2a0',life:.8,gravity:0});if(!strayed){strayed=true;say('Somebody will have a nice surprise there.')}return}
-  const fresh=!delivered.has(o.stop);delivered.add(o.stop);bloom(o.to.clone().multiplyScalar(1.05),'ball',.9,o.stop);sound('deliver')
-  // Thanks rise from the square and open where the pilot can see them.
-  if(ahead){bloom(ahead(),['heart','star','ball'][o.stop%3],.95,o.stop+1,.2,190);sound('boom',.25)}
-  api.changed?.()
-  if(!fresh)return say('A second present. Lucky them!')
-  say(delivered.size<6?'Right on target! '+delivered.size+' of 6 presents delivered.':'All six presents delivered. Well flown, Dad!')
-  if(delivered.size===6&&ahead)for(let k=0;k<8;k++){bloom(ahead(((k*2)%5-2)*.95,(k%3)*.5),['star','ball','heart'][k%3],1.15,k,1.3+k*.42);sound('boom',1.3+k*.42)}
- }
+ function land_(o){sound('land');o.landed=true;bloom(o.to.clone().multiplyScalar(1.06),'star',.8,0,0,100)}
  const api={
-  delivered,
-  // Over a stop the present finds its own way to the square; anywhere else it drifts to the ground.
-  drop(from,position,heading,near){
-   if(parcels.filter(o=>!o.landed).length>3)return
-   const to=near>=0?islands[near].position.clone().addScaledVector(nodes[near],.15):position.clone().addScaledVector(heading,.2).normalize().multiplyScalar(R+.12)
-   parcel(from,to,{stop:near,time:near>=0?1.25:1.7})
-  },
-  deliver(from,i,time){parcel(from,islands[i].position.clone().addScaledVector(nodes[i],.2),{stop:i,time,quiet:true})},
-  start(position,heading,t){skein.p.copy(position).applyAxisAngle(position.clone().cross(heading).normalize(),.95);skein.p.addScaledVector(heading.clone().cross(position),.12).normalize();skein.h.copy(heading).addScaledVector(skein.p,-heading.dot(skein.p)).normalize();skein.until=skein.rest=0;hoops.forEach(h=>h.used=-9)},
-  update(t,dt,{reins,position,heading,team,flying,camera}){
-   sun.value.copy(geo(-20,-52-t*.7));air.time.value=shimmer.uniforms.t.value=ribbon.uniforms.t.value=t
-   cover.rotation.y=t*.0035;air.drift.value=cover.rotation.y/tau;play(t);gates.visible=!!reins;flock.visible=flying>.5||!!reins
+  deliver(from,i,time){parcel(from,islands[i].position.clone().addScaledVector(nodes[i],.2),time)},
+  update(t,dt,{position,heading,team,flying,camera}){
+   sun.value.copy(geo(-20,-52-t*.7));air.time.value=ribbon.uniforms.t.value=t
+   cover.rotation.y=t*.0035;air.drift.value=cover.rotation.y/tau;play(t);flock.visible=flying>.5
    const side=heading.clone().cross(position)
    if(camera){eye=camera;eye.t=t}
-   ahead=reins?(x=-.95,y=0)=>position.clone().multiplyScalar(R+2.05+y).addScaledVector(heading,2.8).addScaledVector(side,x):null
-   if(reins){
-    // Skim a cloud and it curls up behind the runners.
-    const mine=position.clone().applyAxisAngle(vec(0,1,0),-cover.rotation.y)
-    for(const c of clouds)if(c.p.angleTo(mine)<.085*c.size+.03){
-     if(t-c.met>6){sound('whoosh');c.met=t}
-     if(Math.random()<dt*22)for(const d of [-1,1]){temp.copy(heading).multiplyScalar(-.25).addScaledVector(side,d*(.35+Math.random()*.4)).addScaledVector(position,.3+Math.random()*.5);sparks.spark(team.position.clone().addScaledVector(position,-.3).addScaledVector(side,d*.14),temp,'#8fa6d8',t,.9,0,1.8)}
-    }
-    for(const h of hoops){
-     const gap=h.p.angleTo(position);h.o.visible=gap<1.7
-     if(!h.o.visible)continue
-     h.o.scale.setScalar(smooth(1.7-gap,0,.35)*(1+.05*Math.sin(t*2+h.p.x*9)+.5*clamp(1-(t-h.used)*1.6,0,1)))
-     // Turn to meet the sleigh, whichever way it comes.
-     h.o.quaternion.identity();const w=gap<.9?heading:h.way,z=w.clone().addScaledVector(h.p,-w.dot(h.p)).normalize();h.want??=new T.Quaternion();h.want.setFromRotationMatrix(basis.makeBasis(h.p.clone().cross(z),h.p,z));h.now??=h.want.clone();h.now.slerp(h.want,1-Math.exp(-dt*3));h.o.quaternion.copy(h.now)
-     if(gap<.115&&t-h.used>3){h.used=t;reins.boost=1;sound('ring');for(let k=0;k<54;k++){const a=k*tau/54;temp.copy(side).multiplyScalar(Math.cos(a)).addScaledVector(h.p,Math.sin(a));sparks.spark(h.o.position.clone().addScaledVector(temp,.62),temp.multiplyScalar(.7).addScaledVector(heading,.8),k%3?'#5dffc0':'#b98cff',t,1.1,0,1.4)}}
-    }
-   }
    if(flock.visible){
-    const s=skein,gap=s.p.angleTo(position)
-    if(reins&&t>s.rest&&t>s.until&&gap<.42){s.until=t+15;s.rest=t+34;sound('geese');say('The geese are coming along for a while.')}
-    if(t<s.until&&reins){
-     const want=position.clone().addScaledVector(side,-.17).addScaledVector(heading,.27).normalize();s.p.lerp(want,1-Math.exp(-dt*1.9)).normalize();s.h.lerp(heading,1-Math.exp(-dt*2.5))
-     if(Math.random()<dt*.16)sound('geese')
-    }else{
-     if(reins&&gap>1.7){s.p.copy(position).applyAxisAngle(position.clone().cross(heading).normalize(),1.3).addScaledVector(side,.3*Math.sin(t)).normalize();s.h.copy(heading)}
-     s.p.addScaledVector(s.h,.15*dt).normalize();s.h.applyAxisAngle(s.p,.1*dt*Math.sin(t*.13))
-    }
+    const s=skein;s.p.addScaledVector(s.h,.15*dt).normalize();s.h.applyAxisAngle(s.p,.1*dt*Math.sin(t*.13))
     s.h.addScaledVector(s.p,-s.h.dot(s.p)).normalize()
-    s.high+=((t<s.until?1.5:1.8)-s.high)*(1-Math.exp(-dt));flock.position.copy(s.p).multiplyScalar(R+s.high+.05*Math.sin(t*1.3));face(flock,s.p,s.h);flock.scale.setScalar(.8)
+    flock.position.copy(s.p).multiplyScalar(R+s.high+.05*Math.sin(t*1.3));face(flock,s.p,s.h);flock.scale.setScalar(.8)
     for(const {o,wings,k} of geese){o.position.y=.05*Math.sin(t*1.7+k);wings.forEach((w,q)=>w.rotation.x=(q?1:-1)*(-.3+.85*Math.sin(t*8.5+k*.8)))}
    }
    for(const b of balloons){
     b.o.position.copy(b.p).multiplyScalar(R+.72+.06*Math.sin(t*.7+b.n*2));b.o.quaternion.setFromUnitVectors(vec(0,1,0),b.p).multiply(spin.setFromAxisAngle(vec(0,1,0),t*.12))
     // From the globe view they stand up like everything else on the map.
     b.flame.scale.set(1,.6+.7*Math.max(0,Math.sin(t*1.1+b.n))*(.8+.2*Math.sin(t*23)),1);b.arm.rotation.z=.5*Math.sin(t*6)
-    if(reins&&b.p.angleTo(position)<.4&&t-b.met>25){b.met=t;say('“Merry Christmas!” call the balloonists.');sound('twinkle');bloom(b.o.position.clone().multiplyScalar(1.17),'heart',.6,1,0,110)}
    }
    // Stardust and ribbons follow whenever the sleigh is properly under way.
-   ribbon.uniforms.boost.value+=((reins?.boost||0)-ribbon.uniforms.boost.value)*(1-Math.exp(-dt*5))
    for(const r of trail){
     r.o.visible=flying>.6&&t>0;if(!r.o.visible){r.list.length=0;continue}
     const p=vec(-1.45,-.33,r.d*.255).applyMatrix4(team.matrixWorld);if(r.list[0]&&r.list[0].p.distanceTo(p)>1.4)r.list.length=0
@@ -204,7 +149,7 @@ export function skies({root,group,mesh,ball,box,cone,disk,rod,vec,geo,arc,nodes,
     const P=r.o.geometry.attributes.position,A=r.o.geometry.attributes.age
     for(let k=0;k<N;k++){const q=r.list[Math.min(k,r.list.length-1)],age=clamp((t-q.t)/.95,0,1),w=.06*(1-age*.6);P.setXYZ(k*2,q.p.x-q.s.x*w,q.p.y-q.s.y*w,q.p.z-q.s.z*w);P.setXYZ(k*2+1,q.p.x+q.s.x*w,q.p.y+q.s.y*w,q.p.z+q.s.z*w);A.setX(k*2,age);A.setX(k*2+1,age)}
     P.needsUpdate=A.needsUpdate=true
-    if(Math.random()<dt*34){temp.set(Math.random()-.5,Math.random()-.5,Math.random()-.5).multiplyScalar(.28);sparks.spark(p,temp,reins?.boost>.1?'#6dffc4':Math.random()>.4?'#ffd98a':'#fff6dc',t,.9+Math.random()*.7,0,1.2)}
+    if(Math.random()<dt*34){temp.set(Math.random()-.5,Math.random()-.5,Math.random()-.5).multiplyScalar(.28);sparks.spark(p,temp,Math.random()>.4?'#ffd98a':'#fff6dc',t,.9+Math.random()*.7,0,1.2)}
    }
    for(let k=parcels.length;k--;){
     const o=parcels[k];o.age+=dt;const f=Math.min(1,o.age/o.time),n=o.to.clone().normalize()

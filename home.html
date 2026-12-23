@@ -7,12 +7,11 @@
 <meta name="theme-color" content="#1c0f12">
 <title>Home for Christmas · For Dad</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%23a8262d%27/%3E%3Cpath d=%27M16 5l-8 13h5l-6 9h18l-6-9h5z%27 fill=%27%23f1cd7c%27/%3E%3C/svg%3E">
-<link rel="stylesheet" href="globe.css?v=6">
-<link rel="stylesheet" href="home.css?v=2">
-<link rel="stylesheet" href="camera.css?v=1">
+<link rel="stylesheet" href="globe.css?v=7">
+<link rel="stylesheet" href="home.css?v=3">
 </head>
 <body class="hearth">
-<canvas id="globe" tabindex="0" role="img" aria-label="A timber living room on Christmas Eve, seen from an armchair. Drag or use the arrow keys to look around, and tap things to try them. Everything in the room is also listed in the panel."></canvas>
+<canvas id="globe" tabindex="0" role="img" aria-label="A timber living room on Christmas Eve, seen from an armchair. Drag or use the arrow keys to look around, and tap things to try them. Press Tab for the same things as a list."></canvas>
 <div class="vignette" aria-hidden="true"></div>
 <div id="veil" aria-hidden="true"></div>
 <main>
@@ -20,20 +19,20 @@
   <small>✦  THE LAST PAGE  /  Christmas Eve</small>
   <h1>Home for Christmas</h1>
   <p id="story"></p>
-  <header><strong>Ornaments</strong><span id="score">0 / 18</span><button id="sound" aria-pressed="false">♫ Off</button></header>
+  <header><strong>Guides met</strong><span id="score">0 / 18</span><button id="sound" aria-pressed="false">♫ Off</button></header>
  </section>
  <div class="tray">
-  <div id="people"></div>
-  <p id="hint" aria-live="polite"></p>
+  <div id="progress"></div>
+  <div id="people" role="group" aria-label="Things in the room"></div>
   <nav class="dock" aria-label="Room controls">
    <button id="map">Book</button>
-   <button id="home" title="See the whole room"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5L12 4l8.5 7.5M6 10v9.5h12V10M10 19.500v-5h4v5"/></svg><span class="lbl">Room</span></button>
-   <button id="lamps" aria-pressed="true" title="Dim the lamps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3.500h8l3 9H5zM12 12.500v8M8.500 20.500h7M16 12.500v3"/></svg><span class="lbl">Lamps</span></button>
+   <button id="home" title="Back to the whole room" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5L12 4l8.5 7.5M6 10v9.5h12V10M10 19.500v-5h4v5"/></svg><span class="lbl">Room</span></button>
    <button id="next"></button>
   </nav>
   <p class="foot">Drag to look around · scroll or pinch to lean in · <a id="classic" href="index.html?page=2">contents</a></p>
  </div>
 </main>
+<p id="hint" aria-live="polite"></p>
 <button id="rise" hidden>Back to the panel</button>
 <div id="tag" aria-hidden="true"></div>
 <p id="nogl" hidden>The room needs WebGL, which this browser has switched off. Your ornaments, keepsakes and letters are still in the list.</p>
@@ -41,11 +40,7 @@
 <script src="academy.js?v=3"></script>
 <script src="models.js?v=3"></script>
 <script src="carols.js?v=5"></script>
-<script src="memory.js?v=1"></script>
-<script src="twelve-days.js?v=2"></script>
-<script src="prints.js?v=2"></script>
-<script src="home-camera.js?v=1"></script>
-<script src="camera.js?v=2"></script>
-<script type="module" src="home.js?v=2"></script>
+<script src="memory.js?v=2"></script>
+<script type="module" src="home.js?v=3"></script>
 </body>
 </html>

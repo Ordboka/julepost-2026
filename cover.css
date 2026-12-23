@@ -7,8 +7,8 @@
 .scene .lit .fall,.scene .lit .puff{fill:#fff0cf}
 .scene .beam{fill:#ffe9a8;opacity:.55}
 .scene .caps{fill:none;stroke:#fff6e8;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
-.scene .waiting,.scene .now{fill:#ffcf6c40;stroke:#ffe9ae;stroke-width:2;stroke-linejoin:round;animation:coverglow 3.2s ease-in-out infinite}
-.scene .had{fill:#d6b15e66}.scene .spent{opacity:.55}
+.scene .waiting{fill:#ffcf6c40;stroke:#ffe9ae;stroke-width:2;stroke-linejoin:round;animation:coverglow 3.2s ease-in-out infinite}
+.scene .had{fill:#d6b15e66}
 .scene .burst{fill:none;stroke:#ffe39a;stroke-width:1.7;stroke-linecap:round;animation:coverburst 3.6s ease-out infinite}
 .scene .bulb{animation:coverglow 2.8s ease-in-out infinite}
 .scene .fall{animation:coverfall 5s linear infinite}

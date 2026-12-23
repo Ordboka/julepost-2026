@@ -244,8 +244,8 @@ const sceneSparks=line.sparks
 const mapSecrets=runner(railSecrets({T,scene,root,camera,kit:{group,mesh,box,ball,cyl,lit,light,gold,snow,red,dark,sprite,halo,place},moon:moonlight,cableCars,peaks,items,track,sparks:sceneSparks,reduce,sfx:(n,d)=>window.Carols?.sfx(n,d),say:secrets.say}),secrets,{reduce,sparks:sceneSparks,sky:Object.assign((k,p)=>p.set(Math.sin(angle+(k%4-1.5)*.45)*5,9+k%3*1.6,Math.cos(angle+(k%4-1.5)*.45)*5),{scale:2.6,ground:3})})
 const arrival=document.createElement('button')
 arrival.id='arrival';arrival.hidden=true;document.body.append(arrival)
-arrival.onclick=()=>{if(local)visit(focus);else if(line?.docked>=0)visit(line.docked)}
-let local=null,platformTime=0,stepped=false
+arrival.onclick=()=>{if(local)visit(focus)}
+let local=null,platformTime=0
 const sceneHint=reduce?'Drag to look around · Tap the guide or gifts':'Tap to throw snowballs, or tap the sky!'
 function disembark(ms){
  if(!scenes.has(focus)){
@@ -255,7 +255,7 @@ function disembark(ms){
  layout()
  arrival.hidden=false;Steps.greet(arrival,focus)
  canvas.setAttribute('aria-label','Look around the station. Tap the guide or gifts, or press Enter to talk.')
- $('#shake').textContent=stepped?'Ride':'Map';$('#shake').title=stepped?'Back to the train':'Return to the railway'
+ $('#shake').hidden=false
  $('#hint').textContent=sceneHint+(reduce?'':' '+(local.invite||''))
  if(!reduce)canvas.animate([{opacity:.18},{opacity:1}],{duration:410,easing:'ease-out'})
  ding(784,988,1175)
@@ -264,8 +264,7 @@ function layout(){
  const W=innerWidth,H=innerHeight,sec=$('section').getBoundingClientRect(),tray=$('.tray').getBoundingClientRect()
  const left=W>820?tray.right:0,top=W>820?0:sec.bottom,height=W>820?H:Math.max(H*.3,tray.top-top)
  local?.layout(W,H,left,top,W-left,height)
- arrival.style.left=(W+left)/2+'px';arrival.style.top=top+height-(line?.driving?W-left<560?196:210:65)+'px'
- line?.layout(W,(W+left)/2,top,W-left,height)
+ arrival.style.left=(W+left)/2+'px';arrival.style.top=top+height-65+'px'
  renderer.setPixelRatio(look.ratio());renderer.setSize(W,H,false)
  camera.aspect=W/H;camera.setViewOffset(W,H,-left/2,H/2-top-height/2,W,H)
  fit=Math.max(8.25*H/(W-left),7.15*H/height)/Math.tan(camera.fov*Math.PI/360)
@@ -274,25 +273,22 @@ function layout(){
 function sync(){
  labels.forEach((s,i)=>{s.material.color.set(seen.has(i)?'#58ff90':'white');if(links[i])links[i].visible=seen.has(i)})
  envelope.material.opacity=found.has(level-1)?.55:1
- mail.visible=earned()&&!line?.driving
+ mail.visible=earned()
 }
-let riding=false,travel=null,train=.38,shipAngle=-.65,blend=0
-const mix=T.MathUtils.lerp,forward=new T.Vector3(),target=new T.Vector3(),target2=new T.Vector3(),flight=new T.Vector3(),destination=new T.Vector3()
+let travel=null,train=.38,shipAngle=-.65,blend=0
+const mix=T.MathUtils.lerp,forward=new T.Vector3(),target=new T.Vector3(),flight=new T.Vector3(),destination=new T.Vector3()
 function reset(){
  local?.hidden.leave();secrets.at(-1);local=null;arrival.hidden=true
  canvas.setAttribute('aria-label','Rotate the railway and tap a station to enter.')
- $('#shake').title='Ride the train'
- zoom=1;pitch=rail?.5:.72;focus=null;riding=false;travel=null;gazeX=gazeY=0
- if(line?.driving){line.start(false);canvas.classList.remove('steering');layout()}
- $('#shake').textContent=rail?'Ride':'Fly'
+ zoom=1;pitch=rail?.5:.72;focus=null;travel=null
+ $('#shake').hidden=true
 }
 function aim(i,done){
  if(i===6)return done()
  if(local&&focus===i){arrival.hidden=true;done();return}
- stepped=!!line?.driving||!!local&&stepped
  reset();focus=i
  $('#hint').textContent='Next stop · '+workshop[i].product
- $('#shake').textContent='Map'
+ $('#shake').hidden=false
  const a=Math.atan2(items[i].position.x,items[i].position.z)
  const from=rail?train:shipAngle
  let delta=((a-from)%tau+tau)%tau
@@ -300,22 +296,13 @@ function aim(i,done){
  travel={from,to:from+delta,start:performance.now(),elapsed:0,duration:reduce?0:1.12+delta*.14,done}
  if(!reduce)ding(...(rail?[440,554,659]:[392,587,784,1175]))
 }
-function spin(){
- if(local||travel){const again=local&&stepped&&!reduce;reset();info();if(!again)return}
- if(riding){reset();info();return}
- riding=true;stepped=false;zoom=1
- $('#shake').textContent='Map';$('#shake').title='Return to the map'
- if(rail&&!reduce){line.start(true);canvas.classList.add('steering');layout();canvas.focus({preventScroll:true})}
- else $('#hint').textContent=rail?'Tap a passing station to stop there.':'Tap a planet to approach it.'
- ding(523,784,1047)
-}
 $('#home').onclick=()=>{if(local)return local.reset();reset();goal=0;info()}
-$('#shake').onclick=spin
+$('#shake').onclick=()=>{reset();info()}
 window.snowGlobe={sync,focus:aim,released:()=>{
  if(local&&!modal.open){
   arrival.hidden=false
-  $('#hint').textContent=stepped?'Drag to look around · Ride returns to the train':'Drag to look around · Map returns to the railway'
- }else if(!travel&&!local&&!riding)reset()
+  $('#hint').textContent='Drag to look around · Map returns to the railway'
+ }else if(!travel&&!local)reset()
 }}
 
 const ray=new T.Raycaster()
@@ -330,7 +317,7 @@ function hit(e){
 function secretAt(e,only){
  const x=e.clientX/innerWidth*2-1,y=1-e.clientY/innerHeight*2
  if(local)return local.secret(ray,x,y,only)
- if(line.driving||travel||riding)return false
+ if(travel)return false
  ray.setFromCamera(new T.Vector2(x,y),camera);const a=mapSecrets.pick(ray)
  if(!a||hit(e)!==undefined&&!a.first)return false
  if(!only)mapSecrets.tap(a)
@@ -347,20 +334,13 @@ canvas.onpointermove=e=>{
   }
   return
  }
- if(line?.driving){
-  // Lean out of the cab for a look around.
-  const dx=e.clientX-drag.x,dy=e.clientY-drag.y
-  if(Math.abs(dx)+Math.abs(dy)>6||drag.moved){drag.moved=true;gazeX=T.MathUtils.clamp(gazeX-dx*.005,-1.5,1.5);gazeY=T.MathUtils.clamp(gazeY+dy*.02,-2.4,5);drag.x=e.clientX;drag.y=e.clientY}
-  return
- }
- if(riding&&Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>6){reset();info()}
  goal=angle=drag.a+(e.clientX-drag.x)*.009;pitch=T.MathUtils.clamp(drag.p+(e.clientY-drag.y)*.005,.23,1.35)
 }
 canvas.onpointercancel=()=>drag=null
 canvas.onpointerup=e=>{
  if(!drag)return
  const tap=!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8;drag=null
- if(tap&&!travel){const i=hit(e);if((local?i==null:true)&&secretAt(e))return;if(!local&&!line.driving&&(i==null||i===7)&&trace?.tap(ray))return;if(local&&i==null)return void local.play(ray,e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);if(i===8)readNote(level-1);else if(i===7)line?.driving?line.whistle():spin();else if(i!=null)visit(i)}
+ if(tap&&!travel){const i=hit(e);if((local?i==null:true)&&secretAt(e))return;if(!local&&(i==null||i===7)&&trace?.tap(ray))return;if(local&&i==null)return void local.play(ray,e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);if(i===8)readNote(level-1);else if(i===7)line?.whistle();else if(i!=null)visit(i)}
 }
 canvas.addEventListener('pointerdown',e=>{
  if(e.pointerType==='touch')pointers.set(e.pointerId,[e.clientX,e.clientY])
@@ -380,22 +360,16 @@ canvas.addEventListener('pointermove',e=>{
 for(const name of ['pointerup','pointercancel'])canvas.addEventListener(name,e=>pointers.delete(e.pointerId))
 canvas.onwheel=e=>{e.preventDefault();if(local)return local.scale(Math.exp(-e.deltaY*.001));zoom=T.MathUtils.clamp(zoom-e.deltaY*.001,.7,1.65)}
 canvas.onkeydown=e=>{
- if(e.key==='Enter')return local?visit(focus):line?.docked>=0&&line.driving?arrival.onclick():nextStop()
+ if(e.key==='Enter')return local?visit(focus):nextStop()
  if(e.key==='Escape'){reset();info();return}
  if(local&&e.key.startsWith('Arrow')){
   e.preventDefault();local.move(({ArrowLeft:-36,ArrowRight:36})[e.key]||0,({ArrowUp:-30,ArrowDown:30})[e.key]||0);return
  }
- if(line?.driving){if(e.key==='ArrowRight')gazeX=Math.min(1.5,gazeX+.3);if(e.key==='ArrowLeft')gazeX=Math.max(-1.5,gazeX-.3);return}
  if(e.key==='ArrowRight')goal+=tau/6
  if(e.key==='ArrowLeft')goal-=tau/6
 }
-let lastFrame=0,followAngle=0,chugging=0,gazeX=0,gazeY=0,lean=0
+let lastFrame=0,followAngle=0,chugging=0
 if(line){
- line.onDock=i=>{
-  arrival.hidden=i<0
-  if(i>=0)arrival.textContent='Step off · '+workshop[i].product+' →'
- }
- line.onWake(()=>{gazeX=gazeY=0})
  if(reduce)line.still()
 }
 const clock=handClock(renderer,look,ms=>draw(ms,true))
@@ -406,8 +380,8 @@ function draw(ms,byHand){
  const dt=Math.min(.18,(ms-lastFrame)/1000);lastFrame=ms
  const t=reduce?0:ms*.001
  if(!modal.open&&!drag&&!reduce&&focus===null){
-  if(rail)train=line.move(dt,train,riding?.49:.2)
-  else shipAngle+=dt*(riding?.66:.28)
+  if(rail)train=line.move(dt,train,.2)
+  else shipAngle+=dt*.28
  }
  const chug=!local&&!reduce&&rail&&travel?1:0
  if(chug!==chugging)window.Carols?.mood({chug:chugging=chug})
@@ -424,7 +398,7 @@ function draw(ms,byHand){
   return
  }
  angle+=(goal-angle)*(reduce?1:1-Math.exp(-dt*7))
- const active=riding||focus!==null
+ const active=focus!==null
  blend+=((active?1:0)-blend)*(reduce?1:1-Math.exp(-dt*4.5))
  const y=rail?1.45:0,d=fit*(rail?1.87:1.06)/zoom
  camera.position.set(d*Math.cos(pitch)*Math.sin(angle),y+d*Math.sin(pitch),d*Math.cos(pitch)*Math.cos(angle))
@@ -439,20 +413,14 @@ function draw(ms,byHand){
   cars.forEach((car,i)=>place(car,train-(i+1)*.276,track))
   wheels.forEach(w=>w.rotation.z=-train*34)
   if(!reduce){engine.updateMatrixWorld(true);line.scenery(dt,t,train)}
-  windows.forEach((o,i)=>o.material.opacity=seen.has(i)||line.delivered(i)?.95:.15)
+  windows.forEach((o,i)=>o.material.opacity=seen.has(i)?.95:.15)
   const dist=fit*.39/zoom
   const a=train-Math.min(.7,dist*.047)
   const r=track+dist*.67
   flight.set(Math.sin(a)*r,2+dist*.53,Math.cos(a)*r)
   const ahead=train+(focus===null?.21:0)
   destination.set(Math.sin(ahead)*10.9,1.48,Math.cos(ahead)*10.9)
-  if(line.driving){
-   // Ride along just outside the viaduct, looking down the line. Speed pulls the camera back.
-   lean+=(line.speed-lean)*(1-Math.exp(-dt*2.5))
-   const wide=fit/(innerWidth<600?21:18.5)/zoom,back=(.52+lean*.16)*Math.min(1.2,wide)-gazeX,out=12+7*wide,shake=line.jolt*.09*Math.sin(t*50)
-   flight.set(Math.sin(train-back)*out,2.4+5*wide+lean*.8+gazeY+shake,Math.cos(train-back)*out)
-   destination.set(Math.sin(train+.22-gazeX*.12)*11,.9,Math.cos(train+.22-gazeX*.12)*11)
-  }
+
  }else{
   sparks.forEach((o,i)=>o.rotation.y=t*.34+i)
   motors.forEach((o,i)=>o.rotation.y=t*(.59+i*.15))
@@ -480,14 +448,11 @@ function draw(ms,byHand){
   }
  }
  labels.forEach((s,i)=>{
-  const near=line?.driving&&line.docked!==i&&(((i+.5)*tau/6-train+.05)%tau+tau)%tau<1.02
-  s.visible=(blend<.24||near)&&!window.dadsCamera?.framing
-  const size=rail&&near?s.getWorldPosition(target2).distanceTo(flight)*(innerWidth<600?.1:.125):(rail?5.1:2.76)*(innerWidth<600?1.23:1)
+  s.visible=blend<.24
+  const size=(rail?5.1:2.76)*(innerWidth<600?1.23:1)
   s.scale.set(size,size*.245,1)
-  // A sign slides away before it reaches the row of presents.
-  s.material.opacity=line?.driving?T.MathUtils.clamp(((1-s.getWorldPosition(target2).project(camera).y)/2*innerHeight-line.roof-14)/22,0,1):1
  })
- mail.visible=earned()&&!line.driving
+ mail.visible=earned()
  mapSecrets.update(ms*.001,dt)
  mail.position.y=(rail?3.35:2.65)+.16*Math.sin(t*2.3)
  dust.position.y=rail?-(t*.42)%8:0;dust.rotation.y=t*.009

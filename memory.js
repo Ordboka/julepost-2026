@@ -1,5 +1,5 @@
 // What the present remembers. Every part of the site keeps its own small record in this browser, and
-// this file reads them for each other: who has been met, which parcels are open and what day it is.
+// this file reads them for each other: who has been met, and what day it is.
 // It never writes. Empty, damaged or blocked storage reads as a first visit.
 const Memory=(()=>{
 const read=(k,d)=>{try{return JSON.parse(localStorage[k])??d}catch{return d}}
@@ -21,7 +21,6 @@ function visits(){
  return [0,1,2].map(c=>whole(v[c],6))
 }
 const met=(c,i)=>visits()[c].has(i)
-function parcels(){const p=read('twelveDays',{});return {opened:whole(p.opened,12),done:whole(p.done,12)}}
 // A pretend date follows along from page to page.
 const link=url=>{if(!shift)return url;const [path,hash]=url.split('#');return path+(path.includes('?')?'&':'?')+'date='+asked[0]+(hash?'#'+hash:'')}
 
@@ -45,6 +44,6 @@ function neighbour(c,i){
  const [w,k]=n[0].split('-').map(Number)
  return met(w,k)?`<p class="aside">${n[1]}</p>`:''
 }
-return {now,day,season,visits,met,parcels,link,neighbour}
+return {now,day,season,visits,met,link,neighbour}
 })()
 window.Memory=Memory

@@ -3,7 +3,7 @@ import {fuse} from '../scenery.js'
 
 // The landmark answers a tap (its scene is in scenes.js); the secret hides nearby. See quest.js.
 export const landmark={id:'peaks',said:'The evening blush is called arrebol, and everyone takes the same photo.',clue:'The snow far above the city is ready to have its picture taken.',dur:9,still:3.4}
-export const secret={id:'commuter',said:'True story: a street dog here rode the bus alone, and had regular stops.',clue:'One passenger in the queue is wagging.'}
+export const secret={id:'commuter',said:'They say a street dog here rides the bus alone, and has regular stops.',clue:'One passenger in the queue is wagging.'}
 export const hide=commuter
 // The deck where a queue waits, and where a cabin of the little branch line stops for it. scenes.js strings the rope.
 export const DECK=.42,HALT=[4.5,2.87,1.4]
